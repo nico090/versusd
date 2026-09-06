@@ -1,0 +1,31 @@
+name: chequeos de repo
+
+# Corre en cada push que toque el proyecto Unity o las herramientas.
+# No necesita Unity ni licencia: son chequeos estructurales sobre los archivos.
+# La compilacion de C# (Tools/check-compile.ps1) necesita Library/ScriptAssemblies,
+# que esta gitignoreado, asi que esa corre en local y no aca.
+
+on:
+  push:
+    paths:
+      - "com.unity.multiplayer.samples.coop/Assets/**"
+      - "com.unity.multiplayer.samples.coop/ProjectSettings/**"
+      - "Tools/**"
+      - ".github/workflows/repo-checks.yml"
+  pull_request:
+    paths:
+      - "com.unity.multiplayer.samples.coop/Assets/**"
+      - "com.unity.multiplayer.samples.coop/ProjectSettings/**"
+      - "Tools/**"
+      - ".github/workflows/repo-checks.yml"
+  workflow_dispatch:
+
+jobs:
+  estructura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chequeos estructurales
+        shell: pwsh
+        run: ./Tools/check-repo.ps1

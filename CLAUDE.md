@@ -1,0 +1,120 @@
+# VersusD
+
+Arena PvP de deathmatch con bots, portada del sample **BossRoom** de Unity desde
+Netcode for GameObjects a **Mirror**, con arquitectura de servidor dedicado.
+
+La arquitectura de red, la API del master server y la guía de deploy están en
+[`ARCHITECTURE.md`](ARCHITECTURE.md). Este archivo es el mapa del repo, las trampas
+conocidas y cómo se verifica un cambio.
+
+---
+
+## Mapa
+
+| Carpeta | Qué es |
+|---------|--------|
+| `com.unity.multiplayer.samples.coop/` | El proyecto Unity: cliente y servidor dedicado son **el mismo build**. El nombre es heredado del sample; no es un paquete. |
+| `master-server/` | Backend FastAPI + MongoDB: auth, lobbies y spawn on-demand de contenedores de game server. |
+| `relay-server/` | Light Reflective Mirror, para jugar sin abrir puertos. |
+| `Tools/` | Chequeos que corren sin Unity. |
+| `docs/` | Checklist de humo y planes. `docs/plans/archive/` es historia, no la fuente de verdad. |
+
+Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
+
+| Assembly | Contenido |
+|----------|-----------|
+| `Unity.BossRoom.Gameplay` | Acciones, personajes, estado de juego, bots y UI. Es el monolito: ~183 archivos. |
+| `Unity.BossRoom.ConnectionManagement` | Máquina de estados de conexión. |
+| `Unity.BossRoom.Mirror` | NetworkManager propio y adaptaciones del port. |
+| `Unity.BossRoom.MasterServer` | Cliente REST del master server. |
+| `Unity.BossRoom.Editor` | Pases de Editor que **mutan assets**. Leer la sección de abajo antes de tocarlos. |
+
+Escenas vivas: `Startup → MainMenu → CharSelect → BossRoom → PostGame`.
+`BossRoom.unity` es la arena (nombre heredado). Las de `Scenes/BossRoom/` son del
+dungeon coop viejo y ya no las referencia nada.
+
+---
+
+## Verificar un cambio
+
+Unity pide **6000.0.52f1** y esa versión no suele estar instalada, así que no se puede
+compilar por batchmode. En su lugar:
+
+```powershell
+pwsh Tools/check-compile.ps1     # compila Gameplay y Editor con Roslyn, sin abrir Unity
+pwsh Tools/check-repo.ps1        # metas, asmdef, SyncVars condicionales, escenas del build
+```
+
+`check-compile` referencia los DLL de `Library/ScriptAssemblies`, así que compila contra la
+versión de Mirror y TMP que el proyecto realmente usa. Necesita que Unity haya abierto el
+proyecto al menos una vez; por eso corre en local y **no** en CI. `check-repo` sí corre en CI.
+
+Ninguno de los dos reemplaza probar el juego: [`docs/SMOKE.md`](docs/SMOKE.md).
+
+---
+
+## Trampas del port a Mirror
+
+Todas estas costaron un ciclo de debug. Casi todas **solo fallan en servidor dedicado**, no
+en host P2P: si probás como host, no las vas a ver.
+
+**El servidor dedicado no es un cliente.** Los hooks de `[SyncVar(hook=...)]` de Mirror corren
+solo en clientes (y en el host, porque también es cliente). En un DS headless puro **nunca
+corren**. Cualquier lógica de servidor colgada de un hook está muerta ahí. Patrón de arreglo:
+disparar el evento desde el setter de la propiedad bajo `isServer && !isClient`.
+
+**Nunca poner un SyncVar bajo `#if`.** El DS es build release y el cliente es el Editor: el
+Weaver genera `OnSerialize` distintos y todo spawn falla con `size mismatch`. `check-repo.ps1`
+lo detecta.
+
+**`NetworkAnimator` manejado por el server no llega a los clientes en headless.** Las
+animaciones se disparan desde el lado cliente, en `Action.OnStartClient`.
+
+**Componentes vestigiales de NGO.** El port dejó `NetworkIdentity` y `NetworkTransform` de NGO
+que Mirror ignora en silencio: el server mueve el objeto y el cliente no ve nada. No aparecen
+como script faltante porque el paquete de NGO sigue en `Library/PackageCache`. Hay un audit en
+el menú `Boss Room / Mirror Audit / Run Full Audit`.
+
+**Mirror limpia los handlers del cliente en cada desconexión.** `NetworkClient.Shutdown()` hace
+`handlers.Clear()` y `ClearSpawners()`. Cualquier cosa registrada fuera de `RegisterClientMessages`
+tiene que re-registrarse al arrancar el cliente, o la segunda partida del proceso queda muda y el
+cliente se desconecta solo con `Unknown message id` — que se lee como problema de red y no lo es.
+
+**El `connectionId` de Mirror no sirve para identificar al cliente a sí mismo.** En un cliente
+remoto `LocalConnectionId` es siempre `0`. Para que un cliente se reconozca en una lista, usar el
+**PlayerId** del master server.
+
+---
+
+## Editar assets
+
+**Con Unity abierto, editar un `.prefab`, `.asset` o `.unity` en disco no llega al build.** Unity
+serializa su copia en memoria y pisa el disco. Preferir siempre un fix en C# que resuelva el valor
+en runtime desde una fuente única. Si hay que tocar el asset igual: cerrar Unity antes, o
+`Reimport` sobre el asset.
+
+**Los pases de Editor son destructivos.** Guardan "backups" en ScriptableObjects, y un assembly
+roto ya los vació una vez, dejando que un pase grabara el estado equivocado como original. Reglas:
+nunca re-correr un pase para "arreglar" algo si su backup puede estar vacío, y que el prefab —no el
+backup— sea el testigo de si el pase ya se aplicó.
+
+---
+
+## Convenciones
+
+- Los `.meta` viajan **siempre** con su archivo. Mover un `.cs` sin su `.cs.meta` cambia el GUID y
+  rompe cada prefab y escena que lo referencia. `check-repo.ps1` lo detecta.
+- Un tipo de cambio por commit: no mezclar mover archivos con editar código.
+- Si cambió C# del servidor, hace falta **rebuild + redeploy del DS** para probarlo. Incluso un
+  cambio que no toca serialización.
+- El código y los comentarios nuevos van en español, como el resto del proyecto.
+
+---
+
+## Master server
+
+```
+cd master-server
+docker compose up -d                              # API en :8001, Mongo en :27018
+.venv-test/Scripts/python.exe -m pytest            # tests
+```
