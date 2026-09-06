@@ -52,3 +52,8 @@ com.unity.multiplayer.samples.coop/.utmp/
 com.unity.multiplayer.samples.coop/iosbuild/
 com.unity.multiplayer.samples.coop/windowsbuild/
 com.unity.multiplayer.samples.coop/*_BurstDebugInformation_DoNotShip/
+
+# ── Backups que dejan los pases de Editor ──
+# Se guardaban en la raiz y terminaban versionados. Que escriban en Builds/ o en temp.
+_*_backup_*/
+_*_backup_*.json
