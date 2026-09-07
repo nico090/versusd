@@ -30,8 +30,10 @@ Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
 | `Unity.BossRoom.Editor` | Pases de Editor que **mutan assets**. Leer la sección de abajo antes de tocarlos. |
 
 Escenas vivas: `Startup → MainMenu → CharSelect → BossRoom → PostGame`.
-`BossRoom.unity` es la arena (nombre heredado). Las de `Scenes/BossRoom/` son del
-dungeon coop viejo y ya no las referencia nada.
+`BossRoom.unity` es la arena (nombre heredado). `Scenes/BossRoom/` **no es una carpeta de
+escenas**: es la carpeta de bake que Unity genera para la arena. Lo que hay ahí —
+`LightingData.asset`, `GoodBaking.lighting`, `NavMesh-DungeonNavMesh 2.asset` y los seis
+lightmaps— lo usa `BossRoom.unity` en vivo, pese al nombre. No borrar por el nombre.
 
 ---
 
