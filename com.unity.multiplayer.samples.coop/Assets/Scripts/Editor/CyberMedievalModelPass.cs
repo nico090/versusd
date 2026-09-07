@@ -77,7 +77,7 @@ namespace Unity.BossRoom.Editor
     /// </remarks>
     public static class CyberMedievalModelPass
     {
-        const string k_VikingPrefabFolder = "Assets/PolyRonin/Viking Warrior Weapons Pack/Prefabs";
+        const string k_VikingPrefabFolder = "Assets/ThirdParty/PolyRonin/Viking Warrior Weapons Pack/Prefabs";
         const string k_CharacterGraphicsFolder = "Assets/Prefabs/CharGFX/CharacterGraphics";
         const string k_BackupPath = "Assets/Prefabs/CharGFX/ModelSwapBackup.asset";
         const string k_GeneratedFolder = "Assets/Prefabs/CharGFX/Generated";

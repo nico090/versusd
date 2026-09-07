@@ -33,7 +33,7 @@ namespace Unity.BossRoom.Editor
         const string k_CharacterFolder = "Assets/Prefabs/CharGFX/CharacterGraphics";
         const string k_GearFolder = "Assets/Prefabs/CharGFX";
         const string k_GeneratedFolder = "Assets/Prefabs/CharGFX/Generated";
-        const string k_VikingPrefabFolder = "Assets/PolyRonin/Viking Warrior Weapons Pack/Prefabs";
+        const string k_VikingPrefabFolder = "Assets/ThirdParty/PolyRonin/Viking Warrior Weapons Pack/Prefabs";
 
         // Names used for everything this pass creates, so 'Remove' can find them and re-running
         // replaces rather than stacks.
