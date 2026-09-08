@@ -21,7 +21,8 @@
     asmdef propios en orden de dependencia y con las mismas referencias que declara cada
     asmdef, asi que si pasa, las listas de referencias estan completas.
 
-    Deja afuera los assembly de test, que necesitan otro perfil de compilacion.
+    Incluye los assembly de test: sus DLL sueltos —nunit— se resuelven desde PackageCache y
+    los shims netfx de Unity cubren el mscorlib que esos builds net40 esperan.
 
 .EXAMPLE
     pwsh Tools/check-compile.ps1
@@ -71,6 +72,7 @@ $Csc       = Join-Path $UnityRoot 'Editor/Data/DotNetSdkRoslyn/csc.dll'
 $UnityMgd  = Join-Path $UnityRoot 'Editor/Data/Managed'
 $NetStd    = Join-Path $UnityRoot 'Editor/Data/NetStandard/ref/2.1.0'
 $PkgCache  = Join-Path $UnityProj 'Library/PackageCache'
+$NetFxShims = Join-Path $UnityRoot 'Editor/Data/NetStandard/compat/2.1.0/shims/netfx'
 
 if (-not (Test-Path $ScriptAsm)) {
     Write-Host 'SALTEADO: no existe Library/ScriptAssemblies.' -ForegroundColor Yellow
@@ -137,28 +139,26 @@ function Sort-ByDependency {
 }
 
 if ($All) {
-    # Los assembly de test quedan afuera. Su nunit.framework.dll es el build net40, que pide
-    # mscorlib, y aca se compila contra las referencias NetStandard 2.1 que usa el juego.
-    # Hacerlos entrar significaria compilar con otro perfil entero para cuatro archivos de
-    # test heredados. Se los puede pedir a mano con -Assembly y falla explicando esto.
     $targets = $AllAsmdefs | Where-Object {
-        ($_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*') -and
-        $_.BaseName -notlike '*.Tests.*' -and $_.BaseName -notlike '*.Tests'
+        $_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*'
     }
 } elseif ($Assembly) {
-    $targets = @()
+    # Se arrastran las dependencias propias: con referencias estrictas, pedir un assembly
+    # suelto sin lo que tiene debajo da errores que no existen.
+    $wanted = [System.Collections.Generic.HashSet[string]]::new()
     foreach ($name in $Assembly) {
         $match = $AllAsmdefs | Where-Object { $_.BaseName -eq $name }
         if (-not $match) { throw "No existe un asmdef llamado '$name' bajo Assets/." }
-        $targets += $match
+        [void]$wanted.Add($name)
+        foreach ($dep in (Get-OwnClosure $name)) { [void]$wanted.Add($dep) }
     }
+    $targets = $AllAsmdefs | Where-Object { $wanted.Contains($_.BaseName) }
 } else {
-    # Por defecto, lo mismo que -All. Una lista a mano no sirve: con referencias estrictas
+    # Por defecto, todos los propios. Una lista a mano no sirve: con referencias estrictas
     # cada assembly necesita compilados a los que tiene debajo, asi que elegir un subconjunto
-    # es elegir falsos negativos. Son dieciocho y tardan segundos.
+    # es elegir falsos negativos. Tardan segundos.
     $targets = $AllAsmdefs | Where-Object {
-        ($_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*') -and
-        $_.BaseName -notlike '*.Tests.*' -and $_.BaseName -notlike '*.Tests'
+        $_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*'
     }
 }
 
@@ -222,11 +222,19 @@ function Invoke-CompileAsmdef {
     # Los usan los assembly de test para nunit.framework.dll, que vive en PackageCache y no
     # en ScriptAssemblies. Sin esto un assembly de test no compila aca aunque este bien.
     try { $asmJson = Get-Content $Asmdef.FullName -Raw | ConvertFrom-Json } catch { $asmJson = $null }
+    $hasPrecompiled = $false
     foreach ($pre in @($asmJson.precompiledReferences)) {
         if (-not $pre) { continue }
         $hit = Get-ChildItem $PkgCache -Recurse -Filter $pre -File -ErrorAction SilentlyContinue |
             Select-Object -First 1
-        if ($hit) { $refPaths += $hit.FullName }
+        if ($hit) { $refPaths += $hit.FullName; $hasPrecompiled = $true }
+    }
+
+    # Esos DLL sueltos suelen ser builds net40 —nunit lo es— y sus tipos dicen venir de
+    # mscorlib, que en un compilado NetStandard no existe. Unity trae shims justo para eso.
+    # Solo se agregan a los assembly que los necesitan: sumarlos a todos duplicaria tipos.
+    if ($hasPrecompiled -and (Test-Path $NetFxShims)) {
+        $refPaths += @(Get-ChildItem $NetFxShims -Filter '*.dll' -File | ForEach-Object { $_.FullName })
     }
     $refPaths += @(Get-ChildItem (Join-Path $UnityMgd 'UnityEngine') -Filter 'UnityEngine*.dll' -File -ErrorAction SilentlyContinue |
         ForEach-Object { $_.FullName })
