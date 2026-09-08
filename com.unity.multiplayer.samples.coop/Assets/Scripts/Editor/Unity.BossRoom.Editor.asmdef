@@ -4,6 +4,7 @@
     "references": [
         "Mirror",
         "Unity.BossRoom.Gameplay",
+        "VersusD.UI",
         "Unity.BossRoom.Mirror",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"

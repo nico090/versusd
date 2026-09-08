@@ -1,0 +1,29 @@
+{
+    "name": "VersusD.UI",
+    "rootNamespace": "",
+    "references": [
+        "Mirror",
+        "Unity.TextMeshPro",
+        "Unity.BossRoom.Gameplay",
+        "Unity.BossRoom.Infrastructure",
+        "Unity.BossRoom.ApplicationLifecycle.Messages",
+        "Unity.BossRoom.Audio",
+        "Unity.BossRoom.CameraUtils",
+        "Unity.BossRoom.ConnectionManagement",
+        "Unity.BossRoom.MasterServer",
+        "Unity.BossRoom.Utils",
+        "Unity.Multiplayer.Samples.Utilities",
+        "Unity.Cinemachine",
+        "Unity.InputSystem",
+        "VContainer"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
