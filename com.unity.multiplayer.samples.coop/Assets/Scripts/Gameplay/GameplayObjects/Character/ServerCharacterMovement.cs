@@ -1,12 +1,12 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Navigation;
+using VersusD.Gameplay.Configuration;
+using VersusD.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     public enum MovementState
     {

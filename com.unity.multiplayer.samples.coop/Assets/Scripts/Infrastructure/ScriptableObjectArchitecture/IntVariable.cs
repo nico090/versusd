@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     [CreateAssetMenu]
     public class IntVariable : ScriptableObject

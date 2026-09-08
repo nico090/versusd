@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     [Serializable]
     public class ActionConfig

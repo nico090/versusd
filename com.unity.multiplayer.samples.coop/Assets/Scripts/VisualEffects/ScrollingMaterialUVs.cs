@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.VisualEffects
+namespace VersusD.VisualEffects
 {
     public class ScrollingMaterialUVs : MonoBehaviour
     {

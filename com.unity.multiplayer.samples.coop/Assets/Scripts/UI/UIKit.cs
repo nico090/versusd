@@ -4,7 +4,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// The widget kit every screen this project builds from code is assembled out of: canvases,

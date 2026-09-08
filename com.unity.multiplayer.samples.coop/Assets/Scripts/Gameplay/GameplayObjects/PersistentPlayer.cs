@@ -1,13 +1,13 @@
 using System;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.Utils;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
+using VersusD.Utils;
 using Unity.Multiplayer.Samples.BossRoom;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// NetworkBehaviour that represents a player connection and is the "Default Player Prefab" inside Mirror's

@@ -1,9 +1,9 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.Configuration;
+using VersusD.Utils;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Common data and RPCs for the CharSelect stage.

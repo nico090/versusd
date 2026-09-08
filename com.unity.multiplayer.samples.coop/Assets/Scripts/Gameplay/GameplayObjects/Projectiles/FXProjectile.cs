@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// Logic that handles an FX-based pretend-missile.

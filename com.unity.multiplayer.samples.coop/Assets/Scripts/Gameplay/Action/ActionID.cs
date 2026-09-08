@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// This struct is used by Action system (and GameDataSource) to refer to a specific action in runtime.

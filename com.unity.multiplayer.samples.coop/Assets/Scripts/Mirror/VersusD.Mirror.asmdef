@@ -1,9 +1,9 @@
 {
-    "name": "Unity.BossRoom.Mirror",
-    "rootNamespace": "Unity.BossRoom.Mirror",
+    "name": "VersusD.Mirror",
+    "rootNamespace": "VersusD.Mirror",
     "references": [
-        "Unity.BossRoom.MasterServer",
-        "Unity.BossRoom.ConnectionManagement",
+        "VersusD.MasterServer",
+        "VersusD.ConnectionManagement",
         "Unity.Multiplayer.Samples.Utilities",
         "Mirror"
     ],

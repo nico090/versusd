@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using Mirror;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Connection state corresponding to a host starting up. Starts the host when entering the state. If successful,

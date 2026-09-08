@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// Action responsible for creating a physics-based thrown object.

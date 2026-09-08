@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
 using TMPro;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.MasterServer;
+using VersusD.ConnectionManagement;
+using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class SessionUIMediator : MonoBehaviour
     {

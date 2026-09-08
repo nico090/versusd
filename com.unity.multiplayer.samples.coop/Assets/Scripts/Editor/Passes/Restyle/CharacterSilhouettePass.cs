@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>Original bone scales, so the silhouette pass can be undone.</summary>
     public class SilhouetteBackup : ScriptableObject

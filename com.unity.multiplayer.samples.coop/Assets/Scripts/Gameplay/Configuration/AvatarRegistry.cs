@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Configuration
+namespace VersusD.Gameplay.Configuration
 {
     /// <summary>
     /// This ScriptableObject will be the container for all possible Avatars inside BossRoom.

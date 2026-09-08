@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     public class BufferedMessageChannel<T> : MessageChannel<T>, IBufferedMessageChannel<T>
     {

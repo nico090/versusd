@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     public class PrefabSpawner : MonoBehaviour
     {

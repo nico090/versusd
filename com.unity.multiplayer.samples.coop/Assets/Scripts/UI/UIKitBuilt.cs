@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Marks a subtree that <see cref="UIKit"/> built, and which is therefore already dressed.

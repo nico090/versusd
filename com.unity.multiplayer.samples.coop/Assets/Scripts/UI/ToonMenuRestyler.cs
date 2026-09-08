@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Walks the menu canvases and dresses whatever it finds in <see cref="ToonMenuSkin"/>:

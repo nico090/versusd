@@ -4,7 +4,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// Desktop camera rotation: hold the <b>middle mouse button</b> (press the wheel) and move the

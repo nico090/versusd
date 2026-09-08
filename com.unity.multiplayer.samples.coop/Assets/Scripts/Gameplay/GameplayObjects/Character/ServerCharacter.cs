@@ -1,16 +1,16 @@
 using System;
 using System.Collections;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character.AI;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects.Character.AI;
 using Unity.Multiplayer.Samples.BossRoom;
 using UnityEngine;
 using UnityEngine.Serialization;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// Contains all NetworkVariables, RPCs and server-side logic of a character.

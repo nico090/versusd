@@ -2,12 +2,12 @@ using System;
 using System.Collections;
 using System.Text;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.MasterServer;
+using VersusD.ConnectionManagement;
+using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace Unity.BossRoom.Mirror
+namespace VersusD.Mirror
 {
     /// <summary>
     /// Mirror NetworkAuthenticator that validates connecting players via the Master Server.

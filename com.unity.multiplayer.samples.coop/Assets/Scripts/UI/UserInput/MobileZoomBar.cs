@@ -1,12 +1,12 @@
 using Mirror;
-using Unity.BossRoom.CameraUtils;
+using VersusD.CameraUtils;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// An on-screen vertical zoom bar for touch devices, pinned to the right edge of the screen.

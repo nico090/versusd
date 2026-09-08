@@ -1,10 +1,10 @@
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.UI;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.UI;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// Draws where the shot is going to go: a line from the character along the current aim, ending

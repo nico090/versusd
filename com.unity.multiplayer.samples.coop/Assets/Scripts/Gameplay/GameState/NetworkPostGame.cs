@@ -2,7 +2,7 @@ using System;
 using Mirror;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     public class NetworkPostGame : NetworkBehaviour
     {

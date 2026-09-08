@@ -1,14 +1,8 @@
 {
-    "name": "Unity.BossRoom.DebugCheats",
+    "name": "VersusD.CameraUtils",
     "rootNamespace": "",
     "references": [
-        "Mirror",
-        "Unity.BossRoom.Infrastructure",
-        "Unity.BossRoom.Gameplay",
-        "Unity.BossRoom.ConnectionManagement",
-        "Unity.Multiplayer.Samples.Utilities",
-        "VContainer",
-        "Unity.InputSystem"
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

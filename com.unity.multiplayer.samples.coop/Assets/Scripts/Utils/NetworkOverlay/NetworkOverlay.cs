@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Utils.Editor
+namespace VersusD.Utils.Editor
 {
     public class NetworkOverlay : MonoBehaviour
     {

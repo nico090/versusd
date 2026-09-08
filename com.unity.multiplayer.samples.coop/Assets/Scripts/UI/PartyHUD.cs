@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.Gameplay.UserInput;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.UserInput;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
 using TMPro;
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Provides logic for the Party HUD with information on the player and allies

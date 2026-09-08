@@ -1,12 +1,12 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.Configuration;
+using VersusD.Infrastructure;
 using UnityEngine;
 using UnityEngine.Serialization;
-using Avatar = Unity.BossRoom.Gameplay.Configuration.Avatar;
+using Avatar = VersusD.Gameplay.Configuration.Avatar;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// NetworkBehaviour component to send/receive GUIDs from server to clients.

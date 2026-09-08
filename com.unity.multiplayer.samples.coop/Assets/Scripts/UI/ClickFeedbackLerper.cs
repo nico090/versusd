@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class ClickFeedbackLerper : MonoBehaviour
     {

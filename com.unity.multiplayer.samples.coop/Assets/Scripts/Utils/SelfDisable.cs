@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     /// <summary>
     /// Will Disable this game object once active after the delay duration has passed.

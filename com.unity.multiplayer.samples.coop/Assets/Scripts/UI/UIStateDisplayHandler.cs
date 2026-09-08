@@ -1,13 +1,13 @@
 using System.Collections;
 using Mirror;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Class designed to only run on a client. Add this to a world-space prefab to display health or name on UI.

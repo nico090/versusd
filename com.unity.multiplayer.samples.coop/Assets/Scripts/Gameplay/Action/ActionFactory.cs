@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects;
 using UnityEngine.Pool;
 using Object = UnityEngine.Object;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     public static class ActionFactory
     {

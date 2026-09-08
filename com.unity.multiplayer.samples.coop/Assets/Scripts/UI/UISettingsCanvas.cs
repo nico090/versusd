@@ -1,11 +1,11 @@
 using System;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
+using VersusD.ConnectionManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Controls the special Canvas that has the settings icon and the settings window.

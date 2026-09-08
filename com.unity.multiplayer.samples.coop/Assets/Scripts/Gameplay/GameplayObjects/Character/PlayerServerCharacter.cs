@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using Unity.BossRoom.ConnectionManagement;
+using VersusD.ConnectionManagement;
 using Unity.Multiplayer.Samples.BossRoom;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     [RequireComponent(typeof(ServerCharacter))]
     public class PlayerServerCharacter : NetworkBehaviour

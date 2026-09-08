@@ -2,11 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// Component responsible for spawning prefab clones in waves on the server.

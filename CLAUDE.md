@@ -23,13 +23,13 @@ Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
 
 | Assembly | Contenido |
 |----------|-----------|
-| `Unity.BossRoom.Gameplay` | Acciones, personajes, estado de juego y configuración. 109 archivos. |
+| `VersusD.Gameplay` | Acciones, personajes, estado de juego y configuración. 109 archivos. |
 | `VersusD.UI` | Toda la UI, el input del jugador y las pantallas de menú y CharSelect. 71 archivos. |
 | `VersusD.Bots` | Los bots, como conexiones Mirror falsas. 5 archivos. |
-| `Unity.BossRoom.ConnectionManagement` | Máquina de estados de conexión. |
-| `Unity.BossRoom.Mirror` | NetworkManager propio y adaptaciones del port. |
-| `Unity.BossRoom.MasterServer` | Cliente REST del master server. |
-| `Unity.BossRoom.Editor` | Pases de Editor que **mutan assets**. Leer la sección de abajo antes de tocarlos. |
+| `VersusD.ConnectionManagement` | Máquina de estados de conexión. |
+| `VersusD.Mirror` | NetworkManager propio y adaptaciones del port. |
+| `VersusD.MasterServer` | Cliente REST del master server. |
+| `VersusD.Editor` | Pases de Editor que **mutan assets**. Leer la sección de abajo antes de tocarlos. |
 
 Las flechas entre assembly van en una sola dirección: `VersusD.UI` y `VersusD.Bots`
 conocen a `Gameplay`, nunca al revés. Cuando el gameplay necesita algo de ellos, pasa por

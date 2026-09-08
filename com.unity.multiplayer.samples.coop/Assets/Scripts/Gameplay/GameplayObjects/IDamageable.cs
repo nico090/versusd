@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// Generic interface for damageable objects in the game. This includes ServerCharacter, as well as other things like

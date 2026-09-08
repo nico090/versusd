@@ -1,17 +1,18 @@
 {
-    "name": "Unity.BossRoom.Editor",
+    "name": "VersusD.ConnectionManagement",
     "rootNamespace": "",
     "references": [
         "Mirror",
-        "Unity.BossRoom.Gameplay",
-        "VersusD.UI",
-        "Unity.BossRoom.Mirror",
-        "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.RenderPipelines.Core.Runtime"
+        "Mirror.Transports",
+        "kcp2k",
+        "LRM",
+        "Unity.Multiplayer.Samples.Utilities",
+        "VersusD.Infrastructure",
+        "VersusD.Utils",
+        "VContainer",
+        "VersusD.MasterServer"
     ],
-    "includePlatforms": [
-        "Editor"
-    ],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

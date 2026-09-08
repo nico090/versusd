@@ -1,15 +1,15 @@
 using System;
 using System.Collections;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Server specialization of Character Select game state.

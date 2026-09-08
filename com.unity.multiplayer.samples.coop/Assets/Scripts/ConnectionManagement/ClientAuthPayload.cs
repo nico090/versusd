@@ -1,4 +1,4 @@
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Credentials the client hands to Mirror's NetworkAuthenticator during the
@@ -7,7 +7,7 @@ namespace Unity.BossRoom.ConnectionManagement
     ///
     /// Lives in the ConnectionManagement assembly (not the Mirror one) so the
     /// ConnectionMethod can populate it without a circular asmdef reference; the
-    /// authenticator in Unity.BossRoom.Mirror reads it back.
+    /// authenticator in VersusD.Mirror reads it back.
     /// </summary>
     public static class ClientAuthPayload
     {

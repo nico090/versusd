@@ -2,7 +2,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.CameraUtils
+namespace VersusD.CameraUtils
 {
     public class CameraController : MonoBehaviour
     {

@@ -3,7 +3,7 @@ using kcp2k;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Network settings for internet play, applied in code at startup rather than left to the

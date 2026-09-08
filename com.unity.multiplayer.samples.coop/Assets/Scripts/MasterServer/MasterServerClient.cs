@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace Unity.BossRoom.MasterServer
+namespace VersusD.MasterServer
 {
     /// <summary>
     /// Low-level HTTP client for the Master Server REST API.

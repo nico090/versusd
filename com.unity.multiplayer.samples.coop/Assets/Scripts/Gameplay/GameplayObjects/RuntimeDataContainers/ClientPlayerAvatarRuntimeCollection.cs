@@ -1,9 +1,9 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// A runtime list of <see cref="PersistentPlayer"/> objects that is populated both on clients and server.

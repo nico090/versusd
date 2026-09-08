@@ -2,7 +2,7 @@ using System;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// MonoBehaviour containing only one SyncVar which represents this object's health.

@@ -1,16 +1,11 @@
 {
-    "name": "Unity.BossRoom.ConnectionManagement",
-    "rootNamespace": "",
+    "name": "VersusD.DedicatedServer",
+    "rootNamespace": "VersusD.DedicatedServer",
     "references": [
         "Mirror",
-        "Mirror.Transports",
-        "kcp2k",
-        "LRM",
         "Unity.Multiplayer.Samples.Utilities",
-        "Unity.BossRoom.Infrastructure",
-        "Unity.BossRoom.Utils",
-        "VContainer",
-        "Unity.BossRoom.MasterServer"
+        "VersusD.MasterServer",
+        "VersusD.ConnectionManagement"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

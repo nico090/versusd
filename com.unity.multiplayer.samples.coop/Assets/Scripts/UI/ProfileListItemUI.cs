@@ -1,10 +1,10 @@
 using System;
 using TMPro;
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class ProfileListItemUI : MonoBehaviour
     {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     public enum WinState
     {

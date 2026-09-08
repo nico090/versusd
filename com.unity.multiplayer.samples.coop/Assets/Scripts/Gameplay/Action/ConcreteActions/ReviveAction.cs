@@ -1,12 +1,12 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     [CreateAssetMenu(menuName = "BossRoom/Actions/Revive Action")]
     public class ReviveAction : Action

@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.CameraUtils;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.CameraUtils;
+using VersusD.Gameplay.GameplayObjects.Character;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// Touch camera rotation: drag anywhere on the right half of the screen that isn't a character

@@ -1,12 +1,12 @@
 using System;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using Mirror;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Connection state corresponding to a listening host. Handles incoming client connections. When shutting down or

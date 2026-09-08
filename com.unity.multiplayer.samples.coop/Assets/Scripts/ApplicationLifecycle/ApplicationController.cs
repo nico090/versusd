@@ -1,18 +1,18 @@
 using System;
 using System.Collections;
-using Unity.BossRoom.ApplicationLifecycle.Messages;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameState;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.MasterServer;
-using Unity.BossRoom.Utils;
+using VersusD.ApplicationLifecycle.Messages;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameState;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
+using VersusD.MasterServer;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
 using VContainer.Unity;
 
-namespace Unity.BossRoom.ApplicationLifecycle
+namespace VersusD.ApplicationLifecycle
 {
     /// <summary>
     /// Entry point and root DI scope. Unity Services and session management removed

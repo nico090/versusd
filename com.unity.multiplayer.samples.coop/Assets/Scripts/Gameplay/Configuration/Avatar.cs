@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Infrastructure;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Configuration
+namespace VersusD.Gameplay.Configuration
 {
     /// <summary>
     /// This ScriptableObject defines a Player Character for BossRoom. It defines its CharacterClass field for

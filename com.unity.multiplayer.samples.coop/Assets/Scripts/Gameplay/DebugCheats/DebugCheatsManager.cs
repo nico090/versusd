@@ -1,8 +1,8 @@
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using Mirror;
@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
 
-namespace Unity.BossRoom.DebugCheats
+namespace VersusD.DebugCheats
 {
     public class DebugCheatsManager : NetworkBehaviour
     {

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.AnimationCallbacks
+namespace VersusD.Gameplay.GameplayObjects.AnimationCallbacks
 {
     /// <summary>
     /// This is attached to each layer in the animator's state machines that needs to be able

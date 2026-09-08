@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     public class MessageChannel<T> : IMessageChannel<T>
     {

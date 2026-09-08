@@ -1,11 +1,11 @@
 using System.IO;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.Configuration;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
 using UnityEditor;
 using UnityEngine;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// One-click installer for the three added hero powers: the Rogue's Twisting Slash, the Mage's
@@ -264,7 +264,7 @@ namespace Unity.BossRoom.Editor
                 return 0;
             }
 
-            var component = gameDataSource.GetComponent<Unity.BossRoom.Gameplay.GameplayObjects.GameDataSource>();
+            var component = gameDataSource.GetComponent<VersusD.Gameplay.GameplayObjects.GameDataSource>();
             if (component == null)
             {
                 Debug.LogError("[NewPowers] GameDataSource.prefab has no GameDataSource component.");

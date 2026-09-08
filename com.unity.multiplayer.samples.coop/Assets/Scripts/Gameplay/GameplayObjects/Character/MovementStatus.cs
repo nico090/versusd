@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// Describes how the character's movement should be animated: as standing idle, running normally,

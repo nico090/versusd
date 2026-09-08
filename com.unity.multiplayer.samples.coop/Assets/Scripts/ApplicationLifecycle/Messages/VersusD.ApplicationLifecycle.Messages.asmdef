@@ -1,9 +1,7 @@
 {
-    "name": "Unity.BossRoom.CameraUtils",
+    "name": "VersusD.ApplicationLifecycle.Messages",
     "rootNamespace": "",
-    "references": [
-        "Unity.Cinemachine"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

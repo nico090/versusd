@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
-using Unity.BossRoom.MasterServer;
-using Unity.BossRoom.Utils;
+using VersusD.MasterServer;
+using VersusD.Utils;
 using Mirror;
 using kcp2k;
 using LightReflectiveMirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// ConnectionMethod contains all setup needed to prepare Mirror to be ready to start a connection,

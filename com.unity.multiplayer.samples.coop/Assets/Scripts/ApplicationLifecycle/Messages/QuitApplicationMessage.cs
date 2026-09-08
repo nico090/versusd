@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.ApplicationLifecycle.Messages
+namespace VersusD.ApplicationLifecycle.Messages
 {
     public struct QuitApplicationMessage
     {

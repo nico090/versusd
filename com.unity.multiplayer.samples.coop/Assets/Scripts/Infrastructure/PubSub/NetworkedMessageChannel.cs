@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     /// <summary>
     /// A networked channel whose client-side handler can be put back after Mirror drops it.

@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     // Session code display removed — direct IP / Master Server migration.
     public class RoomNameBox : MonoBehaviour

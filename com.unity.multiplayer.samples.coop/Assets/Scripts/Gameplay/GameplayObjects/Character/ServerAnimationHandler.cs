@@ -1,9 +1,9 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
+using VersusD.Gameplay.Configuration;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     public class ServerAnimationHandler : NetworkBehaviour
     {

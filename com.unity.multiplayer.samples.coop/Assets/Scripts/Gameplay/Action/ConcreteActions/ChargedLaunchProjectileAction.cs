@@ -1,10 +1,10 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// A version of LaunchProjectileAction that can be "powered up" by holding down the attack key.

@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character.AI
+namespace VersusD.Gameplay.GameplayObjects.Character.AI
 {
 
     /// <summary>

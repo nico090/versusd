@@ -1,6 +1,6 @@
 using Mirror;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     /// <summary>
     /// Utility helpers to look up NetworkIdentity objects by netId, mirroring the NGO

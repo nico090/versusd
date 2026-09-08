@@ -1,12 +1,12 @@
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.UI;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.UI;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 using VContainer.Unity;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Main menu state. Shows LoginUI first; main menu buttons are gated until authenticated.

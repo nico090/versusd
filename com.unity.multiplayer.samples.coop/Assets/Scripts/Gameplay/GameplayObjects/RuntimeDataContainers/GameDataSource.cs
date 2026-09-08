@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     public class GameDataSource : MonoBehaviour
     {

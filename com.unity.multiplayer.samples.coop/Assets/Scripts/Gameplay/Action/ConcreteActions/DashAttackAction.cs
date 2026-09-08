@@ -1,10 +1,10 @@
 using System;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// Causes the attacker to teleport near a target spot, then perform a melee attack. The client

@@ -1,7 +1,9 @@
 {
-    "name": "Unity.BossRoom.ApplicationLifecycle.Messages",
+    "name": "VersusD.Audio",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "VersusD.Utils"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

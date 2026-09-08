@@ -1,10 +1,10 @@
 using System;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Subscribes to connection status messages to display them through the popup panel.

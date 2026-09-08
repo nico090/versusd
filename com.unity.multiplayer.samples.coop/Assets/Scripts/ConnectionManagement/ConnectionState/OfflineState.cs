@@ -1,13 +1,13 @@
 using System;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Utils;
+using VersusD.ConnectionManagement;
+using VersusD.Utils;
 using Unity.Multiplayer.Samples.Utilities;
 using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Connection state corresponding to when the NetworkManager is shut down. From this state we can transition to the

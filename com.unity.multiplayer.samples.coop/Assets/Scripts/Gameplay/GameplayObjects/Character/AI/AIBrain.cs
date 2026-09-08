@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.Actions;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character.AI
+namespace VersusD.Gameplay.GameplayObjects.Character.AI
 {
     /// <summary>
     /// Handles enemy AI. Contains AIStateLogics that handle some of the details,

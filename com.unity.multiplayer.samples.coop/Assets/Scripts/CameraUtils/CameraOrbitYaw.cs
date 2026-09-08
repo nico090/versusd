@@ -1,7 +1,7 @@
 using Unity.Cinemachine;
 using UnityEngine;
 
-namespace Unity.BossRoom.CameraUtils
+namespace VersusD.CameraUtils
 {
     /// <summary>
     /// Publishes the gameplay camera's orbit yaw, in world degrees, for building a camera-relative

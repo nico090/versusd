@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// Action that plays while a character is Stunned. The character does nothing... just sits there.

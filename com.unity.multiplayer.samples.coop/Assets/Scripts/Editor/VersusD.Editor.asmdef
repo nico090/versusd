@@ -1,12 +1,17 @@
 {
-    "name": "Unity.BossRoom.Infrastructure",
+    "name": "VersusD.Editor",
     "rootNamespace": "",
     "references": [
         "Mirror",
-        "Unity.TextMeshPro",
-        "VContainer"
+        "VersusD.Gameplay",
+        "VersusD.UI",
+        "VersusD.Mirror",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
-    "includePlatforms": [],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

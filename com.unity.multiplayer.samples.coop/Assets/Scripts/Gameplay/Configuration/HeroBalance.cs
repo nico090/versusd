@@ -1,8 +1,8 @@
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Configuration
+namespace VersusD.Gameplay.Configuration
 {
     /// <summary>
     /// The PvP balance pass for the hero classes (section 7 of the deathmatch design doc).

@@ -1,7 +1,7 @@
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using Mirror;
 
-namespace Unity.BossRoom.Gameplay.Messages
+namespace VersusD.Gameplay.Messages
 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 

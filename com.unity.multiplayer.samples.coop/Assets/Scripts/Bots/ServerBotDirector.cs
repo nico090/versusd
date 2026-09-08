@@ -1,8 +1,8 @@
-using Unity.BossRoom.Gameplay.GameState;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameState;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Bots
+namespace VersusD.Gameplay.Bots
 {
     /// <summary>
     /// Conecta <see cref="ServerBotManager"/> con la interfaz que espera el gameplay.

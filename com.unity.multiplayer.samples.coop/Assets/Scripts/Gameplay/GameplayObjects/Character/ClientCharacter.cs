@@ -1,12 +1,12 @@
 using System;
 using Mirror;
-using Unity.BossRoom.CameraUtils;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Utils;
+using VersusD.CameraUtils;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.Actions;
+using VersusD.Utils;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// <see cref="ClientCharacter"/> is responsible for displaying a character on the client's screen based on state information sent by the server.

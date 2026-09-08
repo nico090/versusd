@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.VisualEffects
+namespace VersusD.VisualEffects
 {
     /// <summary>
     /// This script randomly varies a light source to create a flickering effect.

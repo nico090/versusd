@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character.AI
+namespace VersusD.Gameplay.GameplayObjects.Character.AI
 {
     public class IdleAIState : AIState
     {

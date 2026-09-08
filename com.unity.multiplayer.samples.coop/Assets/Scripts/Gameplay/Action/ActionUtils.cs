@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     public static class ActionUtils
     {

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Text;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameState;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameState;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Client-side in-game HUD for the PvPvE deathmatch: countdown timer (with the x2 marker during

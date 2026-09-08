@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     public struct NetworkGuid
     {

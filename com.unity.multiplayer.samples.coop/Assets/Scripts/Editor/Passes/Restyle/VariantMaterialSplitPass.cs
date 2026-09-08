@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// Gives one hero variant its own copy of a material its twin shares, so the two can be

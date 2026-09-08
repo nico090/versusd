@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// Hand-authored weapon placement, captured from the Editor and treated as authoritative.

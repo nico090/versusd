@@ -1,4 +1,4 @@
-namespace Unity.BossRoom.Gameplay.Configuration
+namespace VersusD.Gameplay.Configuration
 {
     /// <summary>
     /// The phases a deathmatch match moves through. Server-authoritative, synced to clients so

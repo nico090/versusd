@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.Pool;
 
-namespace Unity.BossRoom.Infrastructure
+namespace VersusD.Infrastructure
 {
     /// <summary>
     /// Object Pool for networked objects. Reuses objects instead of allocating new memory on each spawn.

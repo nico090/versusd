@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.VisualEffects;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
+using VersusD.VisualEffects;
 using Mirror;
 using UnityEngine;
-using BlockingMode = Unity.BossRoom.Gameplay.Actions.BlockingModeType;
+using BlockingMode = VersusD.Gameplay.Actions.BlockingModeType;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// The abstract parent class that all Actions derive from.

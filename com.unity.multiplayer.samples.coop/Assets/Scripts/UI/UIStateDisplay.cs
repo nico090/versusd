@@ -1,9 +1,9 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Utils;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Class containing references to UI children that we can display. Both are disabled by default on prefab.

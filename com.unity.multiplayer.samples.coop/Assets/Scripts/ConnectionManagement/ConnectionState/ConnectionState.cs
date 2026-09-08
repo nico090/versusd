@@ -1,10 +1,10 @@
 using System;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Base class representing a connection state.

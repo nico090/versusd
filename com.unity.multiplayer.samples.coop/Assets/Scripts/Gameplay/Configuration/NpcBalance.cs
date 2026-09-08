@@ -1,7 +1,7 @@
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Configuration
+namespace VersusD.Gameplay.Configuration
 {
     /// <summary>
     /// Central tuning for how strong the monsters (NPCs) are.

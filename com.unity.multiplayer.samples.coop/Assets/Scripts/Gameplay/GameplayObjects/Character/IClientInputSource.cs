@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Gameplay.Actions;
+using VersusD.Gameplay.Actions;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// Lo unico que el gameplay necesita saber del input del jugador: que alguien pidio una

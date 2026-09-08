@@ -5,7 +5,7 @@ using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Live network readout, so an online failure can be described instead of guessed at.

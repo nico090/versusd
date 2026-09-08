@@ -1,8 +1,8 @@
 using System;
-using Unity.BossRoom.Audio;
+using VersusD.Audio;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Audio
+namespace VersusD.Gameplay.GameplayObjects.Audio
 {
     /// <summary>
     /// Simple class to play game theme on scene load

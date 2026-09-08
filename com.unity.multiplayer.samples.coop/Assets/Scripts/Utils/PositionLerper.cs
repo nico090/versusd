@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     /// <summary>
     /// Utility struct to linearly interpolate between two Vector3 values. Allows for flexible linear interpolations

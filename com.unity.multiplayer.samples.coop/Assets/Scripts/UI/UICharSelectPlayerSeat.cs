@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.GameState;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameState;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Controls one of the eight "seats" on the character-select screen (the boxes along the bottom).

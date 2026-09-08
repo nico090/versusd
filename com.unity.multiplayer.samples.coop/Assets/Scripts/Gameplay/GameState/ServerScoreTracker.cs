@@ -1,13 +1,13 @@
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Server-only component that listens to death events and applies the PvPvE deathmatch

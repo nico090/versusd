@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.Gameplay.UI;
+using VersusD.Gameplay.UI;
 using TMPro;
-using Unity.BossRoom.ConnectionManagement;
+using VersusD.ConnectionManagement;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
 using VContainer;
-using Avatar = Unity.BossRoom.Gameplay.Configuration.Avatar;
+using Avatar = VersusD.Gameplay.Configuration.Avatar;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Client specialization of the Character Select game state. Mainly controls the UI during character-select.

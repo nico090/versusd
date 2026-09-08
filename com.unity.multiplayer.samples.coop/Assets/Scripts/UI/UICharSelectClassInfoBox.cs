@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.Gameplay.Configuration;
+using VersusD.Gameplay.Configuration;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Controls the "information box" on the character-select screen.

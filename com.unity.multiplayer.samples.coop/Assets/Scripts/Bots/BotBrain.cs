@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 using Random = UnityEngine.Random;
 
-namespace Unity.BossRoom.Gameplay.Bots
+namespace VersusD.Gameplay.Bots
 {
     /// <summary>
     /// Server-side "hands" of a bot: it looks around, walks, aims and presses the same buttons a
@@ -17,7 +17,7 @@ namespace Unity.BossRoom.Gameplay.Bots
     /// <para>Attached at runtime to a bot's avatar by <see cref="ServerBotManager.TryAttachBrain"/>,
     /// so nothing needs to be wired into the player prefab and a human's avatar is untouched.</para>
     ///
-    /// <para>Deliberately not built on <see cref="Unity.BossRoom.Gameplay.GameplayObjects.Character.AI.AIBrain"/>:
+    /// <para>Deliberately not built on <see cref="VersusD.Gameplay.GameplayObjects.Character.AI.AIBrain"/>:
     /// that one drives monsters, and its rules are monster rules — it only attacks characters it
     /// "hates", it refuses to consider NPCs as foes at all, and it closes to melee on everything.
     /// A bot has to behave like a hero in a free-for-all: hold a class-appropriate distance, kite,

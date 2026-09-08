@@ -1,9 +1,9 @@
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// This class is the first step in AoE ability. It will update the initial input visuals' position and will be in charge

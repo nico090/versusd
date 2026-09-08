@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.MasterServer
+namespace VersusD.MasterServer
 {
     [Serializable]
     public class AuthRequest

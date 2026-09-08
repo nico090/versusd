@@ -1,12 +1,12 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
 using UnityEngine.Animations;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     /// <summary>
     /// Action for picking up "Heavy" items. For simplicity, this class will perform both the pickup (reparenting) of a

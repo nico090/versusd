@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Pops a menu card in when it appears: a short scale-up that overshoots and settles.

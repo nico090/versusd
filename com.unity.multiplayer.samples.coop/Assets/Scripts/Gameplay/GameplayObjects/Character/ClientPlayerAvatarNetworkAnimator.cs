@@ -1,7 +1,7 @@
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// Instantiates the player avatar graphics on the client when the avatar GUID is known.

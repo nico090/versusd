@@ -1,8 +1,8 @@
-using Unity.BossRoom.Infrastructure;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using UnityEngine;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     public struct SessionPlayerData : ISessionPlayerData
     {

@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// A floating on-screen movement joystick for touch devices. It builds its own UI at

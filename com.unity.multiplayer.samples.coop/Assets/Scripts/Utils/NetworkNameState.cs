@@ -2,7 +2,7 @@ using System;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     /// <summary>
     /// NetworkBehaviour containing only one SyncVar string which represents this object's name.

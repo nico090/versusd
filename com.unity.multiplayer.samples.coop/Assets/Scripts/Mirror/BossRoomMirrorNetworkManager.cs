@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
+using VersusD.ConnectionManagement;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEditor;
 #endif
 
-namespace Unity.BossRoom.Mirror
+namespace VersusD.Mirror
 {
     /// <summary>
     /// Bridges Mirror's NetworkManager lifecycle into ConnectionManager's state machine.

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Connection state corresponding to when a client is attempting to connect to a server. Starts the client when

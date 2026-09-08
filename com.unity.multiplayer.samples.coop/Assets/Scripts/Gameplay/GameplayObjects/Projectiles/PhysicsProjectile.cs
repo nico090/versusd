@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.Utils;
-using Unity.BossRoom.VisualEffects;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
+using VersusD.Utils;
+using VersusD.VisualEffects;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     public class PhysicsProjectile : NetworkBehaviour
     {

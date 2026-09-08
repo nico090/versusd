@@ -1,9 +1,9 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.UserInput;
+using VersusD.Gameplay.UserInput;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Responsible for managing and creating a feedback icon where the player clicked to move

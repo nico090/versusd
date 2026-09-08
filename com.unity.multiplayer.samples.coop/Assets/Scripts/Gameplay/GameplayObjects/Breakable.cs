@@ -1,10 +1,10 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Infrastructure;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// This script handles the logic for a simple "single-shot" breakable object like a pot, or

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     // NetworkSimulator was tied to Unity Multiplayer Tools / NGO transport.
     // Disabled after Mirror migration.

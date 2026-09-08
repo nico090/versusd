@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.UserInput;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.UserInput;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
-using SkillTriggerStyle = Unity.BossRoom.Gameplay.UserInput.ClientInputSender.SkillTriggerStyle;
+using Action = VersusD.Gameplay.Actions.Action;
+using SkillTriggerStyle = VersusD.Gameplay.UserInput.ClientInputSender.SkillTriggerStyle;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Provides logic for a Hero Action Bar with attack, skill buttons and a button to open emotes panel

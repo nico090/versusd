@@ -1,12 +1,7 @@
 {
-    "name": "Unity.BossRoom.Utils",
+    "name": "VersusD.Navigation",
     "rootNamespace": "",
-    "references": [
-        "Mirror",
-        "Unity.TextMeshPro",
-        "Unity.Collections",
-        "Unity.InputSystem"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

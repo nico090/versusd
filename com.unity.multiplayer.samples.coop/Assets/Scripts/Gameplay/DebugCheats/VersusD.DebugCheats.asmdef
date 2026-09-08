@@ -1,11 +1,14 @@
 {
-    "name": "Unity.BossRoom.DedicatedServer",
-    "rootNamespace": "Unity.BossRoom.DedicatedServer",
+    "name": "VersusD.DebugCheats",
+    "rootNamespace": "",
     "references": [
         "Mirror",
+        "VersusD.Infrastructure",
+        "VersusD.Gameplay",
+        "VersusD.ConnectionManagement",
         "Unity.Multiplayer.Samples.Utilities",
-        "Unity.BossRoom.MasterServer",
-        "Unity.BossRoom.ConnectionManagement"
+        "VContainer",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

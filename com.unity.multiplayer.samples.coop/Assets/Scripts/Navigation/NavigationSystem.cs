@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Navigation
+namespace VersusD.Navigation
 {
     /// <summary>
     /// This system exists to coordinate path finding and navigation functionality in a scene.

@@ -1,8 +1,8 @@
 using UnityEditor;
 using UnityEngine;
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// Gives the minor enemies the component that makes killing them worth points.

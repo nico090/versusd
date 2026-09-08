@@ -1,10 +1,10 @@
 using System;
-using Unity.BossRoom.Audio;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Audio;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Audio
+namespace VersusD.Gameplay.GameplayObjects.Audio
 {
     /// <summary>
     /// Simple class to restart game theme on main menu load

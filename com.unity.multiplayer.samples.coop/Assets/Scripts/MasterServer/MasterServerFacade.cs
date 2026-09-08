@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace Unity.BossRoom.MasterServer
+namespace VersusD.MasterServer
 {
     /// <summary>
     /// High-level facade over the Master Server REST API.

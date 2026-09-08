@@ -1,11 +1,11 @@
 using System.Collections;
 using Mirror;
-using Unity.BossRoom.Gameplay.Configuration;
+using VersusD.Gameplay.Configuration;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Server-only: puts the boss in the middle of the map once, when the match clock reaches

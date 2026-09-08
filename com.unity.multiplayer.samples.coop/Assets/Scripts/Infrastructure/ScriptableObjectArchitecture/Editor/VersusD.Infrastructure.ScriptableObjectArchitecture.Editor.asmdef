@@ -1,8 +1,13 @@
 {
-    "name": "Unity.BossRoom.Navigation",
+    "name": "VersusD.Infrastructure.ScriptableObjectArchitecture.Editor",
     "rootNamespace": "",
-    "references": [],
-    "includePlatforms": [],
+    "references": [
+        "Unity.TextMeshPro",
+        "VersusD.Infrastructure"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

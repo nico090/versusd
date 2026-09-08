@@ -1,11 +1,11 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// This class contains both client and server logic for a door that is opened when a player stands on a floor switch.

@@ -1,14 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.DedicatedServer;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.Utils;
+using VersusD.ConnectionManagement;
+using VersusD.DedicatedServer;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
+using VersusD.Utils;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
@@ -17,7 +17,7 @@ using UnityEngine.Serialization;
 using VContainer;
 using Random = UnityEngine.Random;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     /// <summary>
     /// Server specialization of core BossRoom game logic.

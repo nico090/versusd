@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.GameState;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameState;
+using VersusD.Infrastructure;
 using Unity.Multiplayer.Samples.BossRoom;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Unity.BossRoom.Gameplay.Bots
+namespace VersusD.Gameplay.Bots
 {
     /// <summary>
     /// Server-only. Fills a match with bots that join, pick a character and play like any other
@@ -24,7 +24,7 @@ namespace Unity.BossRoom.Gameplay.Bots
     ///
     /// <para>Created from code rather than placed in a scene, so it reaches a dedicated-server
     /// build without an Editor session — the same reason
-    /// <see cref="Unity.BossRoom.Gameplay.Configuration.DeathmatchRules"/> lives in code.</para>
+    /// <see cref="VersusD.Gameplay.Configuration.DeathmatchRules"/> lives in code.</para>
     /// </remarks>
     public class ServerBotManager : MonoBehaviour
     {

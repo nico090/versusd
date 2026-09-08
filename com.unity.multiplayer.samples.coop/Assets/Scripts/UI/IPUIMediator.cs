@@ -1,14 +1,14 @@
 using System;
 using System.Net;
 using System.Text.RegularExpressions;
-using Unity.BossRoom.Gameplay.Configuration;
+using VersusD.Gameplay.Configuration;
 using TMPro;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class IPUIMediator : MonoBehaviour
     {

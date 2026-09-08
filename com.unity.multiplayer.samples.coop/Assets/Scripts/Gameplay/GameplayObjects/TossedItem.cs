@@ -1,10 +1,10 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     public class TossedItem : NetworkBehaviour
     {

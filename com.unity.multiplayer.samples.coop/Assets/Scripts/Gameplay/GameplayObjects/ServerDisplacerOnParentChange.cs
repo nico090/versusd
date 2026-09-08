@@ -3,7 +3,7 @@ using Mirror;
 using UnityEngine;
 using UnityEngine.Animations;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     public class ServerDisplacerOnParentChange : NetworkBehaviour
     {

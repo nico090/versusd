@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace Unity.BossRoom.VisualEffects
+namespace VersusD.VisualEffects
 {
     /// <summary>
     /// Utility script attached to special-effects prefabs. These prefabs are

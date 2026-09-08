@@ -1,8 +1,11 @@
 {
-    "name": "Unity.BossRoom.Audio",
+    "name": "VersusD.Utils",
     "rootNamespace": "",
     "references": [
-        "Unity.BossRoom.Utils"
+        "Mirror",
+        "Unity.TextMeshPro",
+        "Unity.Collections",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

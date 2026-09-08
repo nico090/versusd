@@ -1,14 +1,14 @@
 using System;
 using Mirror;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.GameState;
-using Unity.BossRoom.Gameplay.Messages;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameState;
+using VersusD.Gameplay.Messages;
+using VersusD.Infrastructure;
+using VersusD.Utils;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects
+namespace VersusD.Gameplay.GameplayObjects
 {
     /// <summary>
     /// Server-only component which publishes a message once the LifeState changes.

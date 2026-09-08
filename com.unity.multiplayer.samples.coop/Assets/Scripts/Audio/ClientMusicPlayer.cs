@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.Audio
+namespace VersusD.Audio
 {
     /// <summary>
     /// Music player that handles start of boss battle, victory and restart

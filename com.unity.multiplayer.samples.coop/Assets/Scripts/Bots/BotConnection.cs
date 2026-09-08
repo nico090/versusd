@@ -2,7 +2,7 @@ using System;
 using Mirror;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Bots
+namespace VersusD.Gameplay.Bots
 {
     /// <summary>
     /// A Mirror server connection with no transport behind it, used to represent a bot.

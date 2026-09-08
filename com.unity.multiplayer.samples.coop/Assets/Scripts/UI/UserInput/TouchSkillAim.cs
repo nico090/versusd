@@ -1,8 +1,8 @@
-using Unity.BossRoom.CameraUtils;
+using VersusD.CameraUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Unity.BossRoom.Gameplay.UserInput
+namespace VersusD.Gameplay.UserInput
 {
     /// <summary>
     /// Touch aiming: press a skill button, drag out of it to swing the aim around, release to fire.

@@ -1,8 +1,8 @@
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.Audio;
 
-namespace Unity.BossRoom.Audio
+namespace VersusD.Audio
 {
     /// <summary>
     /// Initializes the game's AudioMixer to use volumes stored in preferences. Provides

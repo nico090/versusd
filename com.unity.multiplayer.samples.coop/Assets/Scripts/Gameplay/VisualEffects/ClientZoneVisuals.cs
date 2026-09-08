@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Mirror;
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameState;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameState;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.VisualEffects
+namespace VersusD.Gameplay.VisualEffects
 {
     /// <summary>
     /// Draws the effect zones the server publishes, as discs on the ground.

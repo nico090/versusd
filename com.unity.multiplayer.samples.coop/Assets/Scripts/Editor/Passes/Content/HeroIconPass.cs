@@ -1,9 +1,9 @@
 using System.IO;
 using UnityEditor;
 using UnityEngine;
-using Action = Unity.BossRoom.Gameplay.Actions.Action;
+using Action = VersusD.Gameplay.Actions.Action;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// Draws proper icons for the three new powers — Twisting Slash, Meteor, Frost Nova — and

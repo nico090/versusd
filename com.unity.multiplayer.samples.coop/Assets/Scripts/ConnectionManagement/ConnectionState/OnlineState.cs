@@ -1,4 +1,4 @@
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     /// <summary>
     /// Base class representing an online connection state.

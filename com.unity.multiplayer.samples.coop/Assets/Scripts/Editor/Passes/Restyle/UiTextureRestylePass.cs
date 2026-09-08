@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
-using Unity.BossRoom.Gameplay.UI;
+using VersusD.Gameplay.UI;
 using UnityEditor;
 using UnityEngine;
 
-namespace Unity.BossRoom.Editor
+namespace VersusD.Editor
 {
     /// <summary>
     /// Repaints the sample's hand-drawn UI sprites in this project's own look.

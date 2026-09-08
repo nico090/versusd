@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.ApplicationLifecycle.Messages;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ApplicationLifecycle.Messages;
+using VersusD.ConnectionManagement;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class UIQuitPanel : MonoBehaviour
     {

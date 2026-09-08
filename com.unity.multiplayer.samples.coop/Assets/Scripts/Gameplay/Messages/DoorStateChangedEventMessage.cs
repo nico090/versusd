@@ -1,4 +1,4 @@
-namespace Unity.BossRoom.Gameplay.Messages
+namespace VersusD.Gameplay.Messages
 {
     public struct DoorStateChangedEventMessage
     {

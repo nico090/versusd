@@ -1,12 +1,12 @@
 using System;
 using TMPro;
-using Unity.BossRoom.MasterServer;
+using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// The first screen of the game: the wordmark, and a card that logs a player in, registers

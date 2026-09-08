@@ -1,9 +1,9 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// UI object that visually represents an object's health. Visuals are updated when the NetworkHealthState reports a change.

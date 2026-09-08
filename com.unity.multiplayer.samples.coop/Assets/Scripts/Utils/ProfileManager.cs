@@ -9,7 +9,7 @@ using System.Text;
 
 using UnityEngine;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     public class ProfileManager
     {

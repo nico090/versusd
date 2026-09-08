@@ -3,9 +3,9 @@
     "rootNamespace": "",
     "references": [
         "Mirror",
-        "Unity.BossRoom.Gameplay",
-        "Unity.BossRoom.ConnectionManagement",
-        "Unity.BossRoom.Infrastructure",
+        "VersusD.Gameplay",
+        "VersusD.ConnectionManagement",
+        "VersusD.Infrastructure",
         "Unity.Multiplayer.Samples.Utilities"
     ],
     "includePlatforms": [],

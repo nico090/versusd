@@ -1,7 +1,11 @@
 {
-    "name": "Unity.BossRoom.MasterServer",
-    "rootNamespace": "Unity.BossRoom.MasterServer",
-    "references": [],
+    "name": "VersusD.Infrastructure",
+    "rootNamespace": "",
+    "references": [
+        "Mirror",
+        "Unity.TextMeshPro",
+        "VContainer"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

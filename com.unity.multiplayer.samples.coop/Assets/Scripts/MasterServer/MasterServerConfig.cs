@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unity.BossRoom.MasterServer
+namespace VersusD.MasterServer
 {
     [CreateAssetMenu(fileName = "MasterServerConfig", menuName = "BossRoom/MasterServerConfig")]
     public class MasterServerConfig : ScriptableObject

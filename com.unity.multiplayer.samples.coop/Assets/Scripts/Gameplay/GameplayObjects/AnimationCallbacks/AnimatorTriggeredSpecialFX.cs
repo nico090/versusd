@@ -1,8 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.VisualEffects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.VisualEffects;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -11,7 +11,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 #endif
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.AnimationCallbacks
+namespace VersusD.Gameplay.GameplayObjects.AnimationCallbacks
 {
     /// <summary>
     /// Instantiates and maintains graphics prefabs and sound effects. They're triggered by entering

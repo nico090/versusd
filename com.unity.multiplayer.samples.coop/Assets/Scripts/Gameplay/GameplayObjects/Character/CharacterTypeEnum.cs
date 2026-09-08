@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
+namespace VersusD.Gameplay.GameplayObjects.Character
 {
     /// <summary>
     /// This corresponds to a CharacterClass ScriptableObject data object, containing the core gameplay data for

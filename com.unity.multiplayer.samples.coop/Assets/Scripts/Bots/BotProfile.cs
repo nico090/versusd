@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Unity.BossRoom.Gameplay.Bots
+namespace VersusD.Gameplay.Bots
 {
     /// <summary>
     /// The five bot personalities. A personality decides <i>how</i> a bot plays — which class it
@@ -164,7 +164,7 @@ namespace Unity.BossRoom.Gameplay.Bots
     /// </summary>
     /// <remarks>
     /// Lives in code (with an env-var override) rather than in a ScriptableObject for the same
-    /// reason as <see cref="Unity.BossRoom.Gameplay.Configuration.DeathmatchRules"/>: an asset
+    /// reason as <see cref="VersusD.Gameplay.Configuration.DeathmatchRules"/>: an asset
     /// edited on disk can be silently replaced by the Editor's cached copy when the dedicated
     /// server build is made, so asset-only tuning does not reliably reach the server.
     /// </remarks>

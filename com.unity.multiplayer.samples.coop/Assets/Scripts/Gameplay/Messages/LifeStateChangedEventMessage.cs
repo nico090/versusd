@@ -1,8 +1,8 @@
-using Unity.BossRoom.Gameplay.GameplayObjects;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects.Character;
 using Mirror;
 
-namespace Unity.BossRoom.Gameplay.Messages
+namespace VersusD.Gameplay.Messages
 {
     public struct LifeStateChangedEventMessage : NetworkMessage
     {

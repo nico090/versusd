@@ -1,9 +1,9 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.VisualEffects;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.VisualEffects;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     public partial class ChargedShieldAction
     {

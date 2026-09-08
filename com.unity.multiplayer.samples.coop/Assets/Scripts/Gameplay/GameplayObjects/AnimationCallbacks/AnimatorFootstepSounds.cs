@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Gameplay.GameplayObjects.AnimationCallbacks
+namespace VersusD.Gameplay.GameplayObjects.AnimationCallbacks
 {
     /// <summary>
     /// Plays one of a few sound effects, on a loop, based on a variable in an Animator.

@@ -1,9 +1,9 @@
 using System;
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.GameplayObjects;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class ClientBossRoomLoadingScreen : ClientLoadingScreen
     {

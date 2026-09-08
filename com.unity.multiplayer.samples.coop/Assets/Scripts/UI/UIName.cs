@@ -1,9 +1,9 @@
 using System;
 using TMPro;
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// UI object that visually represents an object's name. Visuals are updated when NetworkNameState reports a change.

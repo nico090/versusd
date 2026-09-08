@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Unity.BossRoom.Utils
+namespace VersusD.Utils
 {
     /// This utility help showing Network statistics at runtime.
     ///

@@ -1,12 +1,12 @@
 using System;
-using Unity.BossRoom.ConnectionManagement;
+using VersusD.ConnectionManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// The in-game menu: a pause button in the corner of the HUD, the panel it opens (resume,

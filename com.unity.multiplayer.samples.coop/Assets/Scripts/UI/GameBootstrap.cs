@@ -1,10 +1,10 @@
-using Unity.BossRoom.CameraUtils;
-using Unity.BossRoom.Gameplay.UserInput;
-using Unity.BossRoom.Gameplay.VisualEffects;
+using VersusD.CameraUtils;
+using VersusD.Gameplay.UserInput;
+using VersusD.Gameplay.VisualEffects;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// El único arranque del cliente: qué sistemas se instalan, en qué orden, y una sola vez

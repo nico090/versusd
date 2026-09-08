@@ -1,9 +1,9 @@
 using TMPro;
-using Unity.BossRoom.MasterServer;
+using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// One room in the public room list: its name, how full it is, and whether it is private.

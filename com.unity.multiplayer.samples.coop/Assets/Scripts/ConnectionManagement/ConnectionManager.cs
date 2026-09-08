@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Infrastructure;
-using Unity.BossRoom.MasterServer;
-using Unity.BossRoom.Utils;
+using VersusD.Infrastructure;
+using VersusD.MasterServer;
+using VersusD.Utils;
 using Mirror;
 using LightReflectiveMirror;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.ConnectionManagement
+namespace VersusD.ConnectionManagement
 {
     public enum ConnectStatus
     {

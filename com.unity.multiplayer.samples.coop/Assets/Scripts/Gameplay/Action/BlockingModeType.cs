@@ -1,6 +1,6 @@
 using System;
 
-namespace Unity.BossRoom.Gameplay.Actions
+namespace VersusD.Gameplay.Actions
 {
     [System.Serializable]
     public enum BlockingModeType

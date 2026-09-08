@@ -1,12 +1,12 @@
 using System;
 using System.Threading.Tasks;
 using Mirror;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.MasterServer;
+using VersusD.ConnectionManagement;
+using VersusD.MasterServer;
 using Unity.Multiplayer.Samples.Utilities;
 using UnityEngine;
 
-namespace Unity.BossRoom.DedicatedServer
+namespace VersusD.DedicatedServer
 {
     /// <summary>
     /// Attach to a persistent GameObject in the dedicated-server scene.

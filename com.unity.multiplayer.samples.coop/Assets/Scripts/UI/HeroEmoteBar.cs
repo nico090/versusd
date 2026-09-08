@@ -1,11 +1,11 @@
 using System;
-using Unity.BossRoom.Gameplay.UserInput;
-using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.GameplayObjects;
+using VersusD.Gameplay.UserInput;
+using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameplayObjects;
 using UnityEngine;
-using SkillTriggerStyle = Unity.BossRoom.Gameplay.UserInput.ClientInputSender.SkillTriggerStyle;
+using SkillTriggerStyle = VersusD.Gameplay.UserInput.ClientInputSender.SkillTriggerStyle;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Provides logic for a Hero Emote Bar

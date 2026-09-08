@@ -1,8 +1,8 @@
-using Unity.BossRoom.MasterServer;
+using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class SessionJoiningUI : MonoBehaviour
     {

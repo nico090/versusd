@@ -1,10 +1,10 @@
 using Mirror;
-using Unity.BossRoom.Utils;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// Small "how do I play this" card pinned to the bottom-left corner while a match is running.

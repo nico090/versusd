@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Unity.BossRoom.Gameplay.Actions;
-using Unity.BossRoom.Gameplay.Configuration;
-using Unity.BossRoom.Gameplay.GameState;
-using Unity.BossRoom.Gameplay.UserInput;
-using Unity.BossRoom.Utils;
+using VersusD.Gameplay.Actions;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameState;
+using VersusD.Gameplay.UserInput;
+using VersusD.Utils;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     /// <summary>
     /// The floating control tutorial shown during <see cref="MatchPhase.Warmup"/>: one line at a

@@ -1,12 +1,12 @@
 using System;
 using System.Collections;
 using TMPro;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Infrastructure;
+using VersusD.ConnectionManagement;
+using VersusD.Infrastructure;
 using UnityEngine;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class IPConnectionWindow : MonoBehaviour
     {

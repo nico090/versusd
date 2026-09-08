@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.DedicatedServer;
-using Unity.BossRoom.Gameplay.Actions;
+using VersusD.ConnectionManagement;
+using VersusD.DedicatedServer;
+using VersusD.Gameplay.Actions;
 using Unity.Multiplayer.Samples.BossRoom;
 using Unity.Multiplayer.Samples.Utilities;
 using Mirror;
@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.GameState
+namespace VersusD.Gameplay.GameState
 {
     [RequireComponent(typeof(NetcodeHooks))]
     public class ServerPostGameState : GameStateBehaviour

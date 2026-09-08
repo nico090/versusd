@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using Unity.BossRoom.ConnectionManagement;
-using Unity.BossRoom.Gameplay.GameState;
+using VersusD.ConnectionManagement;
+using VersusD.Gameplay.GameState;
 using TMPro;
 using Mirror;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 
-namespace Unity.BossRoom.Gameplay.UI
+namespace VersusD.Gameplay.UI
 {
     public class PostGameUI : MonoBehaviour
     {
