@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.Multiplayer.Samples.Utilities",
+        "VersusD.Bots",
         "VersusD.ConnectionManagement",
         "VersusD.Gameplay",
         "VersusD.Infrastructure",
