@@ -83,8 +83,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         float m_TravelSincePress;
         float m_NextStateLog;   // TEMPORARY, with k_Diagnostics.
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // Un escritorio con pantalla tactil -- o el Editor con la simulacion de
             // touch encendida -- registra un dispositivo Touchscreen aunque se juegue

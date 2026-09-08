@@ -47,8 +47,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         Vector2 m_Origin;      // screen-space anchor where the touch began
         float m_Radius;        // max handle travel in pixels
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // No point on platforms without touch (desktop editor with no touch simulation, etc.).
             // Un escritorio con pantalla tactil -- o el Editor con la simulacion de

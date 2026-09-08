@@ -19,8 +19,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
     {
         readonly List<RaycastResult> m_Results = new List<RaycastResult>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             var go = new GameObject("UIClickDiagnostics");
             DontDestroyOnLoad(go);

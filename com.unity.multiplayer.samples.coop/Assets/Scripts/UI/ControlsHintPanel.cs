@@ -45,8 +45,7 @@ namespace Unity.BossRoom.Gameplay.UI
         bool m_BuiltExpanded;
         int m_BuiltScreenHeight;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             if (Application.isMobilePlatform)
             {

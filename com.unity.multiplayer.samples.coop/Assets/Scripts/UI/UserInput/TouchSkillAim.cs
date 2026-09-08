@@ -68,8 +68,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         // Editor-with-a-mouse case. See TryGetActivePointer for why tracking it matters.
         int m_TouchId = -1;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             if (!IsAvailable)
             {

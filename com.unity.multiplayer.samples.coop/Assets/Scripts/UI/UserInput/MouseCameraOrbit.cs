@@ -38,8 +38,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         CinemachineOrbitalFollow m_OrbitalFollow;
         bool m_Dragging;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             if (Application.isMobilePlatform)
             {

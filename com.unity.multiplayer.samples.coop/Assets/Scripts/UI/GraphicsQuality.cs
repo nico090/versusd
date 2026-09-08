@@ -26,16 +26,10 @@ namespace Unity.BossRoom.Gameplay.UI
         /// <summary>What a fresh install runs at.</summary>
         const string k_DefaultLevelName = "High";
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void ApplyStoredLevel()
+        public static void Install()
         {
             // The dedicated server renders nothing, and its own platform default (Server: 0) is
             // the right answer for it. Raising it would only cost the host machine work.
-            if (Application.isBatchMode)
-            {
-                return;
-            }
-
             int level = IndexOf(ClientPrefs.GetGraphicsQuality());
             if (level < 0)
             {

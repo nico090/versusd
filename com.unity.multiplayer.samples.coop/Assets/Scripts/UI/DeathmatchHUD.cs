@@ -26,8 +26,7 @@ namespace Unity.BossRoom.Gameplay.UI
         /// <c>+=</c> es por el domain reload del Editor, que reinicia los estaticos pero no
         /// siempre en el orden que uno espera.
         /// </remarks>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Install()
+        public static void Install()
         {
             NetworkGameState.ClientStarted -= EnsureInstance;
             NetworkGameState.ClientStarted += EnsureInstance;

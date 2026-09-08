@@ -46,11 +46,10 @@ namespace Unity.BossRoom.Gameplay.VisualEffects
         readonly Dictionary<int, GameObject> m_Live = new Dictionary<int, GameObject>();
         readonly List<int> m_Stale = new List<int>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // A dedicated server runs this same build headless and draws nothing.
-            if (Application.isBatchMode || s_Instance != null)
+            if (s_Instance != null)
             {
                 return;
             }

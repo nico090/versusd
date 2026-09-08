@@ -49,10 +49,9 @@ namespace Unity.BossRoom.Gameplay.UI
         Button m_Button;
         TextMeshProUGUI m_Caption;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
-            if (Application.isBatchMode || s_Instance != null)
+            if (s_Instance != null)
             {
                 return;
             }

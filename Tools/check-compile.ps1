@@ -17,7 +17,19 @@
     Por defecto compila Gameplay y Editor.
 
 .PARAMETER All
-    Compila todos los asmdef propios del proyecto.
+    Compila todos los asmdef propios del proyecto, en orden alfabetico. Sirve para mirar, no
+    como gate: da falsos positivos que la lista por defecto no tiene, por dos razones.
+
+    El orden alfabetico no es el de dependencias, asi que un assembly puede compilarse contra
+    el DLL viejo de Library de otro que todavia no se recompilo en esta corrida.
+
+    Y csc recibe todos los DLL disponibles, no solo los que el asmdef declara, asi que un
+    namespace propio puede tapar a uno del paquete. Pasa hoy con
+    `Unity.BossRoom.ConnectionManagement`: usa `Mirror.NetworkMessage` del paquete, y como su
+    asmdef no referencia `Unity.BossRoom.Mirror`, en Unity resuelve bien. Aca ese namespace
+    esta visible y lo tapa. No es un error del codigo.
+
+    Los assembly de test tampoco compilan aca: falta NUnit en las referencias.
 
 .EXAMPLE
     pwsh Tools/check-compile.ps1
@@ -44,6 +56,7 @@ $OutDir    = Join-Path $env:TEMP 'versusd-compile-check'
 # corrida (ver $FreshDlls), asi que las dependencias van primero.
 $DefaultAssemblies = @(
     'Unity.BossRoom.Gameplay'
+    'Unity.BossRoom.CameraUtils'
     'VersusD.UI'
     'VersusD.Bots'
     'Unity.BossRoom.Editor'

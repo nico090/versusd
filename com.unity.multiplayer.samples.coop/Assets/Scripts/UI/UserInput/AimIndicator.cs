@@ -50,8 +50,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         Image m_MarkerImage;
         GameObject m_Root;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             var go = new GameObject(nameof(AimIndicator));
             DontDestroyOnLoad(go);

@@ -54,10 +54,9 @@ namespace Unity.BossRoom.Gameplay.UI
             [ZoneKind.Hazard] = ("ZONA TÓXICA", "Perdés vida mientras estés adentro"),
         };
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
-            if (Application.isBatchMode || s_Instance != null)
+            if (s_Instance != null)
             {
                 return;
             }

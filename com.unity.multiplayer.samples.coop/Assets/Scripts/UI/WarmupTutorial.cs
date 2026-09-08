@@ -136,11 +136,10 @@ namespace Unity.BossRoom.Gameplay.UI
         bool m_Retired;
         float m_TargetAlpha;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // Nothing to teach on a headless dedicated server, and nothing to draw it with.
-            if (Application.isBatchMode || s_Instance != null)
+            if (s_Instance != null)
             {
                 return;
             }

@@ -71,8 +71,7 @@ namespace Unity.BossRoom.Gameplay.UI
             "Replacing existing prefab",
         };
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             var go = new GameObject(nameof(OnlineDiagnostics));
             DontDestroyOnLoad(go);

@@ -50,15 +50,9 @@ namespace Unity.BossRoom.Gameplay.UI
         Canvas m_Canvas;
         bool m_InGameplayScene;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // The dedicated server runs this same build headless and draws no UI.
-            if (Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
-            {
-                return;
-            }
-
             var host = new GameObject(nameof(PauseMenuUI));
             DontDestroyOnLoad(host);
             host.AddComponent<PauseMenuUI>();

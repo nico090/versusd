@@ -89,8 +89,7 @@ namespace Unity.BossRoom.CameraUtils
         bool m_YawOffsetLatched;
         float m_LastMeasuredYaw = float.NaN;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // Self-bootstrapping like the input widgets: no scene or prefab wiring, so the behaviour
             // can't be lost to an Editor re-import of an asset.

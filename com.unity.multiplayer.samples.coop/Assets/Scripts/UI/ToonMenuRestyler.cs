@@ -201,16 +201,10 @@ namespace Unity.BossRoom.Gameplay.UI
         float m_NextScanTime;
         bool m_InMenuScene;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // The dedicated server runs this same build headless. It draws no UI, so baking
             // textures and sweeping canvases there would be pure waste.
-            if (Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
-            {
-                return;
-            }
-
             var host = new GameObject(nameof(ToonMenuRestyler));
             DontDestroyOnLoad(host);
             host.AddComponent<ToonMenuRestyler>();

@@ -59,8 +59,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         // 0 = low/close (bottom of the bar), 1 = high/far (top). Maps straight onto VerticalAxis.
         float m_Normalized = k_DefaultVertical;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
             // Un escritorio con pantalla tactil -- o el Editor con la simulacion de
             // touch encendida -- registra un dispositivo Touchscreen aunque se juegue

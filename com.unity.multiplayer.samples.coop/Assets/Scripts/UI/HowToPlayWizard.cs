@@ -69,10 +69,9 @@ namespace Unity.BossRoom.Gameplay.UI
         Page[] m_Pages;
         int m_Index;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
+        public static void Install()
         {
-            if (Application.isBatchMode || s_Instance != null)
+            if (s_Instance != null)
             {
                 return;
             }
