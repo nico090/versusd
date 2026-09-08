@@ -13,27 +13,19 @@
     Devuelve exit code 0 si compila, 1 si hay errores.
 
 .PARAMETER Assembly
-    Nombre del asmdef a compilar, sin extension. Acepta varios separados por coma.
-    Por defecto compila Gameplay y Editor.
+    Nombre del asmdef a compilar, sin extension. Acepta varios separados por coma. Sin esto se
+    compilan todos los propios, que es lo recomendado.
 
 .PARAMETER All
-    Compila todos los asmdef propios del proyecto, en orden alfabetico. Sirve para mirar, no
-    como gate: da falsos positivos que la lista por defecto no tiene, por dos razones.
+    Ya es el comportamiento por defecto; se mantiene por compatibilidad. Compila todos los
+    asmdef propios en orden de dependencia y con las mismas referencias que declara cada
+    asmdef, asi que si pasa, las listas de referencias estan completas.
 
-    El orden alfabetico no es el de dependencias, asi que un assembly puede compilarse contra
-    el DLL viejo de Library de otro que todavia no se recompilo en esta corrida.
-
-    Y csc recibe todos los DLL disponibles, no solo los que el asmdef declara, asi que un
-    namespace propio puede tapar a uno del paquete. Pasa hoy con
-    `Unity.BossRoom.ConnectionManagement`: usa `Mirror.NetworkMessage` del paquete, y como su
-    asmdef no referencia `Unity.BossRoom.Mirror`, en Unity resuelve bien. Aca ese namespace
-    esta visible y lo tapa. No es un error del codigo.
-
-    Los assembly de test tampoco compilan aca: falta NUnit en las referencias.
+    Deja afuera los assembly de test, que necesitan otro perfil de compilacion.
 
 .EXAMPLE
     pwsh Tools/check-compile.ps1
-    pwsh Tools/check-compile.ps1 -Assembly Unity.BossRoom.Editor
+    pwsh Tools/check-compile.ps1 -Assembly VersusD.Editor
     pwsh Tools/check-compile.ps1 -All
 #>
 [CmdletBinding()]
@@ -50,22 +42,10 @@ $AssetsDir = Join-Path $UnityProj 'Assets'
 $ScriptAsm = Join-Path $UnityProj 'Library/ScriptAssemblies'
 $OutDir    = Join-Path $env:TEMP 'versusd-compile-check'
 
-# Gameplay es donde vive casi todo el codigo; Editor es donde viven los pases que
-# mutan assets, que es exactamente lo que no queremos que rompa en silencio.
-# El orden importa: un assembly se compila contra los que ya se compilaron en esta misma
-# corrida (ver $FreshDlls), asi que las dependencias van primero.
-$DefaultAssemblies = @(
-    'Unity.BossRoom.Gameplay'
-    'Unity.BossRoom.CameraUtils'
-    'VersusD.UI'
-    'VersusD.Bots'
-    'Unity.BossRoom.Editor'
-)
-
 # DLL recien compilados en esta corrida, por nombre de assembly. Existe porque
-# Library/ScriptAssemblies queda vieja apenas se parte un assembly en dos: hasta que Unity
-# recompile, el DLL de ahi todavia tiene adentro los tipos que se acaban de mover. Compilar
-# contra el se ve como un error que no existe, o peor, tapa uno que si.
+# Library/ScriptAssemblies queda vieja apenas se toca la estructura: hasta que Unity
+# recompile, los DLL de ahi tienen los tipos donde estaban antes. Compilar contra ellos se ve
+# como un error que no existe, o peor, tapa uno que si.
 $FreshDlls = @{}
 
 # --- Localizar el compilador --------------------------------------------------
@@ -90,6 +70,7 @@ $UnityRoot = Find-UnityInstall
 $Csc       = Join-Path $UnityRoot 'Editor/Data/DotNetSdkRoslyn/csc.dll'
 $UnityMgd  = Join-Path $UnityRoot 'Editor/Data/Managed'
 $NetStd    = Join-Path $UnityRoot 'Editor/Data/NetStandard/ref/2.1.0'
+$PkgCache  = Join-Path $UnityProj 'Library/PackageCache'
 
 if (-not (Test-Path $ScriptAsm)) {
     Write-Host 'SALTEADO: no existe Library/ScriptAssemblies.' -ForegroundColor Yellow
@@ -101,9 +82,68 @@ if (-not (Test-Path $ScriptAsm)) {
 $AllAsmdefs = Get-ChildItem $AssetsDir -Recurse -Filter '*.asmdef' -File |
     Where-Object { $_.FullName -notmatch '\\Assets\\Mirror\\' }
 
+function Test-OwnName { param($n) $n -like 'VersusD.*' -or $n -like 'Unity.BossRoom.*' }
+
+# Grafo de dependencias propias. Se necesita por dos razones: compilar en orden, para que
+# cada assembly vea los DLL recien generados de los que tiene debajo; y pasarle a csc solo
+# los assembly propios que su asmdef declara, que es lo que hace Unity. Tirarle todos tapa
+# errores y ademas inventa otros — un namespace propio como VersusD.Mirror puede ocultar al
+# Mirror del paquete.
+$OwnRefs = @{}
+foreach ($a in $AllAsmdefs) {
+    try { $json = Get-Content $a.FullName -Raw | ConvertFrom-Json } catch { continue }
+    if (-not $json.name -or -not (Test-OwnName $json.name)) { continue }
+    $direct = @()
+    foreach ($r in @($json.references)) {
+        if ($r -and -not $r.StartsWith('GUID:') -and (Test-OwnName $r)) { $direct += $r }
+    }
+    $OwnRefs[$json.name] = $direct
+}
+
+function Get-OwnClosure {
+    param([string] $Name)
+    $seen = [System.Collections.Generic.HashSet[string]]::new()
+    $stack = [System.Collections.Generic.Stack[string]]::new()
+    foreach ($r in @($OwnRefs[$Name])) { $stack.Push($r) }
+    while ($stack.Count -gt 0) {
+        $cur = $stack.Pop()
+        if (-not $seen.Add($cur)) { continue }
+        foreach ($r in @($OwnRefs[$cur])) { $stack.Push($r) }
+    }
+    # La coma evita que PowerShell desenrolle el HashSet y devuelva sus elementos sueltos.
+    return ,$seen
+}
+
+# Dependencias primero. Un ciclo no puede existir —Unity no lo compilaria— pero si apareciera,
+# lo que quede sin ordenar se agrega al final en vez de colgarse.
+function Sort-ByDependency {
+    param($Targets)
+    $list = @($Targets)
+    $byName = @{}
+    foreach ($t in $list) { $byName[$t.BaseName] = $t }
+    $ordered = [System.Collections.Generic.List[object]]::new()
+    $done = [System.Collections.Generic.HashSet[string]]::new()
+    $guard = 0
+    while ($ordered.Count -lt $list.Count -and $guard -lt 200) {
+        $guard++
+        foreach ($t in $list) {
+            if ($done.Contains($t.BaseName)) { continue }
+            $pending = @(@($OwnRefs[$t.BaseName]) | Where-Object { $byName.ContainsKey($_) -and -not $done.Contains($_) })
+            if ($pending.Count -eq 0) { [void]$ordered.Add($t); [void]$done.Add($t.BaseName) }
+        }
+    }
+    foreach ($t in $list) { if (-not $done.Contains($t.BaseName)) { [void]$ordered.Add($t) } }
+    return $ordered
+}
+
 if ($All) {
+    # Los assembly de test quedan afuera. Su nunit.framework.dll es el build net40, que pide
+    # mscorlib, y aca se compila contra las referencias NetStandard 2.1 que usa el juego.
+    # Hacerlos entrar significaria compilar con otro perfil entero para cuatro archivos de
+    # test heredados. Se los puede pedir a mano con -Assembly y falla explicando esto.
     $targets = $AllAsmdefs | Where-Object {
-        $_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*'
+        ($_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*') -and
+        $_.BaseName -notlike '*.Tests.*' -and $_.BaseName -notlike '*.Tests'
     }
 } elseif ($Assembly) {
     $targets = @()
@@ -113,14 +153,18 @@ if ($All) {
         $targets += $match
     }
 } else {
-    $targets = @()
-    foreach ($name in $DefaultAssemblies) {
-        $match = $AllAsmdefs | Where-Object { $_.BaseName -eq $name }
-        if ($match) { $targets += $match }
+    # Por defecto, lo mismo que -All. Una lista a mano no sirve: con referencias estrictas
+    # cada assembly necesita compilados a los que tiene debajo, asi que elegir un subconjunto
+    # es elegir falsos negativos. Son dieciocho y tardan segundos.
+    $targets = $AllAsmdefs | Where-Object {
+        ($_.BaseName -like 'Unity.BossRoom.*' -or $_.BaseName -like 'VersusD.*') -and
+        $_.BaseName -notlike '*.Tests.*' -and $_.BaseName -notlike '*.Tests'
     }
 }
 
 if (-not $targets) { throw 'No hay nada para compilar.' }
+
+$targets = Sort-ByDependency $targets
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
@@ -156,16 +200,33 @@ function Invoke-CompileAsmdef {
     $refs = [System.Collections.Generic.List[string]]::new()
     $seen = [System.Collections.Generic.HashSet[string]]::new()
 
+    # Propios: solo los que el asmdef declara, directa o transitivamente.
+    $allowedOwn = Get-OwnClosure $name
+
     $refPaths = @()
     $refPaths += @(Get-ChildItem $ScriptAsm -Filter '*.dll' -File |
-        Where-Object { $_.BaseName -ne $name } | ForEach-Object {
+        Where-Object { $_.BaseName -ne $name } |
+        Where-Object { -not (Test-OwnName $_.BaseName) -or $allowedOwn.Contains($_.BaseName) } |
+        ForEach-Object {
             if ($FreshDlls.ContainsKey($_.BaseName)) { $FreshDlls[$_.BaseName] } else { $_.FullName }
         })
-    # Un assembly nuevo todavia no tiene DLL en Library: se agrega desde lo compilado aca.
+    # Un assembly propio recien creado —o recien renombrado— todavia no tiene DLL en Library.
     foreach ($kv in $FreshDlls.GetEnumerator()) {
-        if ($kv.Key -ne $name -and -not (Test-Path (Join-Path $ScriptAsm ($kv.Key + '.dll')))) {
+        if ($kv.Key -ne $name -and $allowedOwn.Contains($kv.Key) -and
+            -not (Test-Path (Join-Path $ScriptAsm ($kv.Key + '.dll')))) {
             $refPaths += $kv.Value
         }
+    }
+
+    # precompiledReferences: DLL sueltos que el asmdef nombra por archivo, no por assembly.
+    # Los usan los assembly de test para nunit.framework.dll, que vive en PackageCache y no
+    # en ScriptAssemblies. Sin esto un assembly de test no compila aca aunque este bien.
+    try { $asmJson = Get-Content $Asmdef.FullName -Raw | ConvertFrom-Json } catch { $asmJson = $null }
+    foreach ($pre in @($asmJson.precompiledReferences)) {
+        if (-not $pre) { continue }
+        $hit = Get-ChildItem $PkgCache -Recurse -Filter $pre -File -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($hit) { $refPaths += $hit.FullName }
     }
     $refPaths += @(Get-ChildItem (Join-Path $UnityMgd 'UnityEngine') -Filter 'UnityEngine*.dll' -File -ErrorAction SilentlyContinue |
         ForEach-Object { $_.FullName })
