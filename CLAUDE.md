@@ -110,7 +110,14 @@ en runtime desde una fuente única. Si hay que tocar el asset igual: cerrar Unit
 **Los pases de Editor son destructivos.** Guardan "backups" en ScriptableObjects, y un assembly
 roto ya los vació una vez, dejando que un pase grabara el estado equivocado como original. Reglas:
 nunca re-correr un pase para "arreglar" algo si su backup puede estar vacío, y que el prefab —no el
-backup— sea el testigo de si el pase ya se aplicó.
+backup— sea el testigo de si el pase ya se aplicó. Los dos pases con backup en ScriptableObject
+ahora se niegan a correr si el asset existe pero llegó vacío, que es la firma exacta de ese modo
+de falla.
+
+Cuál corre cuándo, en qué orden y cuáles no se llevan bien está en
+[`docs/EDITOR-PASSES.md`](docs/EDITOR-PASSES.md). El resumen: los pases de `Style` son un
+pipeline numerado del 1 al 10, y hay **dos** que reescriben la forma del cuerpo
+(`CharacterSilhouettePass` y `BodyProportionPass`) que se pisan entre sí.
 
 ---
 

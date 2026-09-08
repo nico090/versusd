@@ -371,6 +371,20 @@ namespace Unity.BossRoom.Editor
             var backup = AssetDatabase.LoadAssetAtPath<SilhouetteBackup>(k_BackupPath);
             if (backup != null)
             {
+                // Un backup que existe en disco pero llega sin entradas es la firma de que el
+                // assembly estaba roto cuando Unity lo deserializo: el asset sigue ahi, su contenido
+                // no. Seguir grabaria el estado ya modificado como si fuera el original, y el Revert
+                // quedaria apuntando al restyle en vez de al stock. Ya paso una vez, y se descubre
+                // tarde: el pase no falla, solo deja de poder deshacerse.
+                if (backup.Entries.Count == 0)
+                {
+                    throw new System.InvalidOperationException(
+                        $"El backup {k_BackupPath} existe pero esta vacio. No se corre el pase: " +
+                        "grabaria el estado actual como si fuera el original. Confirma que el " +
+                        "assembly de Editor compile, y si el prefab ya esta en estado stock borra " +
+                        "el asset a mano para que el pase lo vuelva a crear.");
+                }
+
                 return backup;
             }
 
