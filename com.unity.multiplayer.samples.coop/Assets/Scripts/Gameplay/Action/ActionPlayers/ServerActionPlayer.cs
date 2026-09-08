@@ -36,11 +36,26 @@ namespace VersusD.Gameplay.Actions
         /// </summary>
         private const float k_MinSelfHealReuseSeconds = 10f;
 
+        private float GetEffectiveReuseTime(ActionConfig config)
+        {
+            return GetEffectiveReuseTime(config, m_ServerCharacter.IsNpc, m_ServerCharacter.CharacterType);
+        }
+
+        private float GetEffectiveDuration(ActionConfig config)
+        {
+            return GetEffectiveDuration(config, m_ServerCharacter.IsNpc);
+        }
+
         /// <summary>
         /// The reuse (cooldown) time actually enforced for an action: whatever its config says,
         /// but never less than the code-side floor for actions that need one.
         /// </summary>
-        private float GetEffectiveReuseTime(ActionConfig config)
+        /// <remarks>
+        /// Estatica y publica a proposito: es una decision pura sobre el config y quien lanza, y
+        /// que un poder vuelva antes de tiempo ya rompio el balance una vez. Asi se puede verificar
+        /// sin instanciar un personaje.
+        /// </remarks>
+        public static float GetEffectiveReuseTime(ActionConfig config, bool isNpc, CharacterTypeEnum characterType)
         {
             if (config.IsFriendly && config.Logic == ActionLogic.Melee)
             {
@@ -49,9 +64,9 @@ namespace VersusD.Gameplay.Actions
 
             // PvP balance floors (Rogue stealth, Tank shield). Heroes only — a monster's cooldowns
             // are its own business.
-            if (!m_ServerCharacter.IsNpc)
+            if (!isNpc)
             {
-                return HeroBalance.GetReuseTime(m_ServerCharacter.CharacterType, config.Logic, config.ReuseTimeSeconds);
+                return HeroBalance.GetReuseTime(characterType, config.Logic, config.ReuseTimeSeconds);
             }
 
             return config.ReuseTimeSeconds;
@@ -61,9 +76,9 @@ namespace VersusD.Gameplay.Actions
         /// The duration actually enforced for an action, after the PvP balance pass. 0 means
         /// "indefinite", as in <see cref="ActionConfig.DurationSeconds"/>.
         /// </summary>
-        private float GetEffectiveDuration(ActionConfig config)
+        public static float GetEffectiveDuration(ActionConfig config, bool isNpc)
         {
-            return m_ServerCharacter.IsNpc
+            return isNpc
                 ? config.DurationSeconds
                 : HeroBalance.GetDuration(config.Logic, config.DurationSeconds);
         }

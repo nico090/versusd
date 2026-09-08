@@ -53,20 +53,6 @@ namespace VersusD.Gameplay.Bots
         // room to disengage is something a bot earns by staying in the fight.
         const float k_RetreatBudgetRefillRate = 0.5f;
 
-        // A player is worth this many "metres" of preference over an NPC at the same distance:
-        // in a deathmatch a player kill is worth five imps, and imps are everywhere.
-        const float k_PlayerPreferenceMetres = 12f;
-
-        // How much closer a badly wounded foe feels to a bot that likes finishing people off.
-        const float k_WoundedPreferenceMetres = 14f;
-
-        // How much further away a foe feels for every *other* bot already fighting them. Being
-        // jumped by the whole lobby at once is the thing that makes a match unplayable, and it
-        // happens by accident: every bot scores targets the same way, so they all converge on
-        // whoever is most convenient. This much penalty is enough that the second bot goes and
-        // finds its own fight unless the crowded one is dramatically closer.
-        const float k_ContestedTargetMetres = 16f;
-
         // Every brain currently running, so a bot can tell how many of its peers are already on a
         // given foe. Server-only and tiny (a handful of bots), so a linear scan costs nothing.
         static readonly List<BotBrain> s_ActiveBrains = new List<BotBrain>();
@@ -269,28 +255,13 @@ namespace VersusD.Gameplay.Bots
                 }
 
                 Vector3 candidatePosition = candidate.physicsWrapper.Transform.position;
-                float score = Vector3.Distance(myPosition, candidatePosition);
-
-                if (candidate.IsNpc)
-                {
-                    // An uninterested bot walks past imps; an interested one treats them as a
-                    // legitimate source of points.
-                    score += k_PlayerPreferenceMetres * (1f - m_Profile.NpcInterest);
-                }
-                else
-                {
-                    score -= k_PlayerPreferenceMetres;
-                }
-
-                float healthFraction = candidate.MaxHitPoints > 0
-                    ? Mathf.Clamp01((float)candidate.HitPoints / candidate.MaxHitPoints)
-                    : 1f;
-                score -= (1f - healthFraction) * k_WoundedPreferenceMetres * m_Profile.WoundedTargetBias;
-
-                // Somebody else's fight. Without this every bot picks the same foe and the match
-                // turns into a gang-up, which is the single worst thing to be on the receiving
-                // end of — and it is nobody's decision, just four bots agreeing by accident.
-                score += k_ContestedTargetMetres * CountBotsTargeting(candidate);
+                float score = BotTargetScoring.Score(
+                    Vector3.Distance(myPosition, candidatePosition),
+                    candidate.IsNpc,
+                    BotTargetScoring.HealthFraction(candidate.HitPoints, candidate.MaxHitPoints),
+                    CountBotsTargeting(candidate),
+                    m_Profile.NpcInterest,
+                    m_Profile.WoundedTargetBias);
 
                 // Don't commit to someone on the far side of a wall.
                 if (!HasLineOfFire(myPosition, candidatePosition))

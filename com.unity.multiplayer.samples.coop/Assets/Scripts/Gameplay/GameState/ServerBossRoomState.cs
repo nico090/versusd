@@ -44,6 +44,12 @@ namespace VersusD.Gameplay.GameState
 
         private List<Transform> m_PlayerSpawnPointsList = null;
 
+        // Scratch de PickSafestSpawnPoint. Reusados porque un respawn no tiene por que generar
+        // basura, y porque los tres se llenan y vacian juntos.
+        private readonly List<Transform> m_UsableSpawnPoints = new List<Transform>();
+        private readonly List<Vector3> m_UsableSpawnPositions = new List<Vector3>();
+        private readonly List<Vector3> m_LivingOpponentPositions = new List<Vector3>();
+
         public override GameState ActiveState { get { return GameState.BossRoom; } }
 
         private const float k_WinDelay = DeathmatchRules.PostMatchDelay;
@@ -354,43 +360,39 @@ namespace VersusD.Gameplay.GameState
 
         /// <summary>
         /// Picks the spawn point that is furthest from the nearest living opponent — i.e. maximises
-        /// the minimum distance to anyone who could shoot you the moment you appear. A plain loop
-        /// over the spawn points is plenty: there are a handful of each.
+        /// the minimum distance to anyone who could shoot you the moment you appear. La eleccion en
+        /// si esta en <see cref="SpawnPointPicker"/>, que es pura; aca solo se juntan las posiciones.
         /// </summary>
         Transform PickSafestSpawnPoint(ServerCharacter respawning)
         {
-            Transform best = null;
-            float bestDistance = -1f;
-
+            m_UsableSpawnPoints.Clear();
+            m_UsableSpawnPositions.Clear();
             foreach (var candidate in m_PlayerSpawnPoints)
             {
                 if (candidate == null) continue;
+                m_UsableSpawnPoints.Add(candidate);
+                m_UsableSpawnPositions.Add(candidate.position);
+            }
 
-                float nearestOpponent = float.MaxValue;
-                foreach (var other in PlayerServerCharacter.GetPlayerServerCharacters())
-                {
-                    if (other == null || other == respawning) continue;
-                    if (other.LifeState != LifeState.Alive) continue;
-                    if (other.physicsWrapper == null) continue;
+            m_LivingOpponentPositions.Clear();
+            foreach (var other in PlayerServerCharacter.GetPlayerServerCharacters())
+            {
+                if (other == null || other == respawning) continue;
+                if (other.LifeState != LifeState.Alive) continue;
+                if (other.physicsWrapper == null) continue;
+                m_LivingOpponentPositions.Add(other.physicsWrapper.Transform.position);
+            }
 
-                    float distance = Vector3.Distance(candidate.position, other.physicsWrapper.Transform.position);
-                    if (distance < nearestOpponent)
-                    {
-                        nearestOpponent = distance;
-                    }
-                }
-
-                if (nearestOpponent > bestDistance)
-                {
-                    bestDistance = nearestOpponent;
-                    best = candidate;
-                }
+            int index = SpawnPointPicker.PickSafest(m_UsableSpawnPositions, m_LivingOpponentPositions);
+            if (index >= 0)
+            {
+                return m_UsableSpawnPoints[index];
             }
 
             // Nobody alive to hide from (or no usable points): any point will do.
-            return best != null
-                ? best
-                : (m_PlayerSpawnPoints.Length > 0 ? m_PlayerSpawnPoints[Random.Range(0, m_PlayerSpawnPoints.Length)] : null);
+            return m_PlayerSpawnPoints.Length > 0
+                ? m_PlayerSpawnPoints[Random.Range(0, m_PlayerSpawnPoints.Length)]
+                : null;
         }
 
         IEnumerator CoroGameOver(float wait)
