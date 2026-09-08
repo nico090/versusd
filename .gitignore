@@ -57,3 +57,7 @@ com.unity.multiplayer.samples.coop/*_BurstDebugInformation_DoNotShip/
 # Se guardaban en la raiz y terminaban versionados. Que escriban en Builds/ o en temp.
 _*_backup_*/
 _*_backup_*.json
+
+# Salida de compilacion del runner de tests (Tools/run-tests.ps1 lo construye en temp)
+Tools/TestRunner/obj/
+Tools/TestRunner/bin/
