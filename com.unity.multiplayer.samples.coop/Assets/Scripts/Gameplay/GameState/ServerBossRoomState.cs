@@ -303,7 +303,7 @@ namespace Unity.BossRoom.Gameplay.GameState
             SessionPlayerData? scoreData = SessionManager<SessionPlayerData>.Instance.GetPlayerData(clientId);
             string scorePlayerId = SessionManager<SessionPlayerData>.Instance.GetPlayerId(clientId);
             networkGameState.RegisterPlayer(clientId, scorePlayerId, playerName,
-                scoreData?.PlayerNumber ?? 0, Bots.ServerBotManager.IsBot(clientId));
+                scoreData?.PlayerNumber ?? 0, BotDirector.IsBot(clientId));
 
             // spawn player character
             NetworkServer.Spawn(newPlayer, conn);
@@ -311,7 +311,7 @@ namespace Unity.BossRoom.Gameplay.GameState
             // If this "player" is a bot, give its avatar a brain. A no-op for humans — their
             // avatar is driven by their own ClientInputSender. Done after the spawn so the brain
             // starts on an object that already has a netId to attack with.
-            Bots.ServerBotManager.TryAttachBrain(clientId, newPlayerCharacter);
+            BotDirector.TryAttachBrain(clientId, newPlayerCharacter);
         }
 
         void OnLifeStateChangedEventMessage(LifeStateChangedEventMessage message)
