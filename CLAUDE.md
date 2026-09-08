@@ -23,11 +23,23 @@ Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
 
 | Assembly | Contenido |
 |----------|-----------|
-| `Unity.BossRoom.Gameplay` | Acciones, personajes, estado de juego, bots y UI. Es el monolito: ~183 archivos. |
+| `Unity.BossRoom.Gameplay` | Acciones, personajes, estado de juego y configuración. 109 archivos. |
+| `VersusD.UI` | Toda la UI, el input del jugador y las pantallas de menú y CharSelect. 71 archivos. |
+| `VersusD.Bots` | Los bots, como conexiones Mirror falsas. 5 archivos. |
 | `Unity.BossRoom.ConnectionManagement` | Máquina de estados de conexión. |
 | `Unity.BossRoom.Mirror` | NetworkManager propio y adaptaciones del port. |
 | `Unity.BossRoom.MasterServer` | Cliente REST del master server. |
 | `Unity.BossRoom.Editor` | Pases de Editor que **mutan assets**. Leer la sección de abajo antes de tocarlos. |
+
+Las flechas entre assembly van en una sola dirección: `VersusD.UI` y `VersusD.Bots`
+conocen a `Gameplay`, nunca al revés. Cuando el gameplay necesita algo de ellos, pasa por
+una costura declarada de su lado: `IClientInputSource` y el evento `NetworkGameState.ClientStarted`
+para la UI, `BotDirector` para los bots. Un `using` en la dirección contraria es un ciclo y
+Unity no lo compila.
+
+`Gameplay` no se parte más sin rediseñar: acciones y personajes son mutuamente recursivos
+—26 archivos de `Action/` usan `ServerCharacter`, 35 archivos de afuera usan `Action`— y
+`Configuration` tampoco es una base, porque `CharacterClass` guarda prototipos de `Action`.
 
 Escenas vivas: `Startup → MainMenu → CharSelect → BossRoom → PostGame`.
 `BossRoom.unity` es la arena (nombre heredado). `Scenes/BossRoom/` **no es una carpeta de
