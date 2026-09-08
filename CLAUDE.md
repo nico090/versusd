@@ -17,7 +17,7 @@ conocidas y cómo se verifica un cambio.
 | `master-server/` | Backend FastAPI + MongoDB: auth, lobbies y spawn on-demand de contenedores de game server. |
 | `relay-server/` | Light Reflective Mirror, para jugar sin abrir puertos. |
 | `Tools/` | Chequeos que corren sin Unity. |
-| `docs/` | Checklist de humo y planes. `docs/plans/archive/` es historia, no la fuente de verdad. |
+| `docs/` | Checklist de humo, guias para sumar contenido y planes. `docs/plans/archive/` es historia, no la fuente de verdad. |
 
 Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
 
@@ -55,15 +55,23 @@ Unity pide **6000.0.52f1** y esa versión no suele estar instalada, así que no 
 compilar por batchmode. En su lugar:
 
 ```powershell
-pwsh Tools/check-compile.ps1     # compila Gameplay y Editor con Roslyn, sin abrir Unity
+pwsh Tools/check-compile.ps1     # compila todos los asmdef con Roslyn, sin abrir Unity
 pwsh Tools/check-repo.ps1        # metas, asmdef, SyncVars condicionales, escenas del build
+pwsh Tools/run-tests.ps1         # corre los tests, tambien sin abrir Unity
 ```
 
 `check-compile` referencia los DLL de `Library/ScriptAssemblies`, así que compila contra la
 versión de Mirror y TMP que el proyecto realmente usa. Necesita que Unity haya abierto el
 proyecto al menos una vez; por eso corre en local y **no** en CI. `check-repo` sí corre en CI.
 
-Ninguno de los dos reemplaza probar el juego: [`docs/SMOKE.md`](docs/SMOKE.md).
+`run-tests` compila `VersusD.Tests.Runtime` y ejecuta sus `[Test]` con un runner propio
+(`Tools/TestRunner`) que los invoca por reflexión sobre .NET. Cubre lo que es función pura —las
+reglas de puntaje, el punto de respawn, los pisos de cooldown y la elección de objetivo de los
+bots—, que es justo donde están los bugs que ya costaron un ciclo. Lo que necesita el Editor
+(`[UnityTest]`, una escena, un servidor levantado) se saltea y se informa al final: eso sigue
+siendo trabajo del Test Runner de Unity.
+
+Ninguno de los tres reemplaza probar el juego: [`docs/SMOKE.md`](docs/SMOKE.md).
 
 ---
 
@@ -129,6 +137,20 @@ pipeline numerado del 1 al 10, y hay **dos** que reescriben la forma del cuerpo
 - Si cambió C# del servidor, hace falta **rebuild + redeploy del DS** para probarlo. Incluso un
   cambio que no toca serialización.
 - El código y los comentarios nuevos van en español, como el resto del proyecto.
+
+---
+
+## Sumar contenido
+
+Un poder o un héroe nuevo no es un archivo: son varias cosas que tienen que quedar alineadas, y
+media alineación no da error — da un botón que no hace nada o un personaje que muere y no vuelve.
+Las dos listas están escritas:
+
+- [`docs/AGREGAR-PODER.md`](docs/AGREGAR-PODER.md)
+- [`docs/AGREGAR-HEROE.md`](docs/AGREGAR-HEROE.md)
+
+Las dos empiezan por lo mismo: el `.asset` lo escribe **el Editor**, no un editor de texto, y
+todo número de balance que importe vive en código (`HeroBalance`, `DeathmatchRules`).
 
 ---
 
