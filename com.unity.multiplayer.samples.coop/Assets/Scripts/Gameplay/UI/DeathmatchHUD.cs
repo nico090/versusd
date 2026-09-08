@@ -17,6 +17,22 @@ namespace Unity.BossRoom.Gameplay.UI
     /// </summary>
     public class DeathmatchHUD : MonoBehaviour
     {
+        /// <summary>
+        /// La HUD se engancha sola al arranque del estado de partida en el cliente.
+        /// </summary>
+        /// <remarks>
+        /// Antes era <c>NetworkGameState</c> el que llamaba a <see cref="EnsureInstance"/>. Se
+        /// invirtio para que el gameplay no dependa del assembly de UI. El <c>-=</c> antes del
+        /// <c>+=</c> es por el domain reload del Editor, que reinicia los estaticos pero no
+        /// siempre en el orden que uno espera.
+        /// </remarks>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            NetworkGameState.ClientStarted -= EnsureInstance;
+            NetworkGameState.ClientStarted += EnsureInstance;
+        }
+
         public static void EnsureInstance()
         {
             if (FindAnyObjectByType<DeathmatchHUD>() == null)

@@ -1,5 +1,4 @@
 using System;
-using Unity.BossRoom.Gameplay.UserInput;
 using Unity.BossRoom.Gameplay.GameplayObjects;
 using Unity.BossRoom.Gameplay.GameplayObjects.Character;
 using Unity.BossRoom.Infrastructure;
@@ -21,7 +20,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             base.OnStartClient(clientCharacter);
             clientCharacter.serverCharacter.TargetIdChanged += OnTargetChanged;
-            clientCharacter.serverCharacter.GetComponent<ClientInputSender>().ActionInputEvent += OnActionInput;
+            clientCharacter.serverCharacter.GetComponent<IClientInputSource>().ActionInputEvent += OnActionInput;
 
             return true;
         }
@@ -98,7 +97,7 @@ namespace Unity.BossRoom.Gameplay.Actions
             GameObject.Destroy(m_TargetReticule);
 
             clientCharacter.serverCharacter.TargetIdChanged -= OnTargetChanged;
-            if (clientCharacter.TryGetComponent(out ClientInputSender inputSender))
+            if (clientCharacter.TryGetComponent(out IClientInputSource inputSender))
             {
                 inputSender.ActionInputEvent -= OnActionInput;
             }

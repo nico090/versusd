@@ -15,7 +15,7 @@ using UnityEngine.InputSystem;
 namespace Unity.BossRoom.Gameplay.UserInput
 {
     [RequireComponent(typeof(ServerCharacter))]
-    public class ClientInputSender : NetworkBehaviour
+    public class ClientInputSender : NetworkBehaviour, IClientInputSource
     {
         const float k_MouseInputRaycastDistance = 100f;
         const float k_MoveSendRateSeconds = 0.04f;

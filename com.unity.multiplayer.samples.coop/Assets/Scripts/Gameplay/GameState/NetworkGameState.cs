@@ -3,7 +3,6 @@ using Mirror;
 using Unity.BossRoom.Gameplay.Configuration;
 using Unity.BossRoom.Gameplay.GameplayObjects;
 using Unity.BossRoom.Gameplay.GameplayObjects.Character;
-using Unity.BossRoom.Gameplay.UI;
 using UnityEngine;
 
 namespace Unity.BossRoom.Gameplay.GameState
@@ -153,9 +152,22 @@ namespace Unity.BossRoom.Gameplay.GameState
         /// </summary>
         float m_SecondAccumulator;
 
+        /// <summary>
+        /// Se dispara en cada cliente cuando arranca el estado de partida.
+        /// </summary>
+        /// <remarks>
+        /// Aca colgaba un <c>DeathmatchHUD.EnsureInstance()</c> directo, que ataba el gameplay al
+        /// assembly de UI. La HUD se suscribe sola a este evento, asi la flecha va en la direccion
+        /// unica que Unity permite: UI conoce al gameplay, no al reves.
+        ///
+        /// No corre en el servidor dedicado headless, que no es cliente y por lo tanto nunca
+        /// ejecuta <c>OnStartClient</c> — que es justo lo que se quiere: alli no hay HUD que crear.
+        /// </remarks>
+        public static event Action ClientStarted;
+
         public override void OnStartClient()
         {
-            DeathmatchHUD.EnsureInstance();
+            ClientStarted?.Invoke();
         }
 
         /// <summary>

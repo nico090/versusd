@@ -1,7 +1,6 @@
 using System;
 using Mirror;
 using Unity.BossRoom.CameraUtils;
-using Unity.BossRoom.Gameplay.UserInput;
 using Unity.BossRoom.Gameplay.Configuration;
 using Unity.BossRoom.Gameplay.Actions;
 using Unity.BossRoom.Utils;
@@ -167,7 +166,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                     m_ClientActionViz.PlayAction(ref data);
                     gameObject.AddComponent<CameraController>();
 
-                    if (m_ServerCharacter.TryGetComponent(out ClientInputSender inputSender))
+                    if (m_ServerCharacter.TryGetComponent(out IClientInputSource inputSender))
                     {
                         // anticipated actions will only be played on non-host, owning clients
                         if (!isServer)
@@ -226,7 +225,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                     m_ServerCharacter.NetLifeState.LifeStateChanged -= OnLifeStateChangedClient;
                 }
 
-                if (m_ServerCharacter.TryGetComponent(out ClientInputSender sender))
+                if (m_ServerCharacter.TryGetComponent(out IClientInputSource sender))
                 {
                     sender.ActionInputEvent -= OnActionInput;
                     sender.ClientMoveEvent -= OnMoveInput;
