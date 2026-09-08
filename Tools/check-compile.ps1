@@ -40,10 +40,19 @@ $OutDir    = Join-Path $env:TEMP 'versusd-compile-check'
 
 # Gameplay es donde vive casi todo el codigo; Editor es donde viven los pases que
 # mutan assets, que es exactamente lo que no queremos que rompa en silencio.
+# El orden importa: un assembly se compila contra los que ya se compilaron en esta misma
+# corrida (ver $FreshDlls), asi que las dependencias van primero.
 $DefaultAssemblies = @(
     'Unity.BossRoom.Gameplay'
+    'VersusD.UI'
     'Unity.BossRoom.Editor'
 )
+
+# DLL recien compilados en esta corrida, por nombre de assembly. Existe porque
+# Library/ScriptAssemblies queda vieja apenas se parte un assembly en dos: hasta que Unity
+# recompile, el DLL de ahi todavia tiene adentro los tipos que se acaban de mover. Compilar
+# contra el se ve como un error que no existe, o peor, tapa uno que si.
+$FreshDlls = @{}
 
 # --- Localizar el compilador --------------------------------------------------
 # Cualquier Unity 6 sirve: solo se usa su csc.dll y sus DLL de referencia.
@@ -135,7 +144,15 @@ function Invoke-CompileAsmdef {
 
     $refPaths = @()
     $refPaths += @(Get-ChildItem $ScriptAsm -Filter '*.dll' -File |
-        Where-Object { $_.BaseName -ne $name } | ForEach-Object { $_.FullName })
+        Where-Object { $_.BaseName -ne $name } | ForEach-Object {
+            if ($FreshDlls.ContainsKey($_.BaseName)) { $FreshDlls[$_.BaseName] } else { $_.FullName }
+        })
+    # Un assembly nuevo todavia no tiene DLL en Library: se agrega desde lo compilado aca.
+    foreach ($kv in $FreshDlls.GetEnumerator()) {
+        if ($kv.Key -ne $name -and -not (Test-Path (Join-Path $ScriptAsm ($kv.Key + '.dll')))) {
+            $refPaths += $kv.Value
+        }
+    }
     $refPaths += @(Get-ChildItem (Join-Path $UnityMgd 'UnityEngine') -Filter 'UnityEngine*.dll' -File -ErrorAction SilentlyContinue |
         ForEach-Object { $_.FullName })
 
@@ -182,6 +199,7 @@ function Invoke-CompileAsmdef {
     }
 
     Write-Host "OK     $name" -ForegroundColor Green
+    $FreshDlls[$name] = $out
     return $true
 }
 
