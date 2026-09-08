@@ -1,0 +1,20 @@
+{
+    "name": "VersusD.Bots",
+    "rootNamespace": "",
+    "references": [
+        "Mirror",
+        "Unity.BossRoom.Gameplay",
+        "Unity.BossRoom.ConnectionManagement",
+        "Unity.BossRoom.Infrastructure",
+        "Unity.Multiplayer.Samples.Utilities"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

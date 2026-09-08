@@ -45,6 +45,7 @@ $OutDir    = Join-Path $env:TEMP 'versusd-compile-check'
 $DefaultAssemblies = @(
     'Unity.BossRoom.Gameplay'
     'VersusD.UI'
+    'VersusD.Bots'
     'Unity.BossRoom.Editor'
 )
 
