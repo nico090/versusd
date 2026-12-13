@@ -33,6 +33,12 @@ eso significa: escribis un pase de Editor que lo crea, corres el pase una vez, y
 Es mas trabajo que tipear YAML, pero es la unica forma en que el valor llega al servidor
 dedicado. Lo mismo vale para modificar un poder existente.
 
+**Alternativa sin asset:** las armas de fuego de la extraccion (`FirearmAction`) no tienen
+`.asset`. `GameDataSource.BuildActionIDs` las crea con `ScriptableObject.CreateInstance` al final
+de la lista, siempre en el mismo orden, y cada una arma su `ActionConfig` en codigo. Sirve para
+un poder que no necesita prefabs de VFX ni estar en un slot de `CharacterClass`; no saltea los
+pasos 1 (el logic), 2 (la clase) y 7 (los bots).
+
 Corolario: **todo numero de balance que importe de verdad vive en codigo**, no en el asset. Ver
 `HeroBalance` y `DeathmatchRules`, y el paso 5 de abajo.
 

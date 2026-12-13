@@ -1,3 +1,5 @@
+> Reemplazado por docs/DEPLOY.md. Esto queda como historia.
+
 ========================================================================
  VersusD — Runbook de despliegue (servidor dedicado + master-server)
 ========================================================================

@@ -50,10 +50,25 @@ varias veces converge en vez de acumular.
 | 7 | Cyberpunk Post FX | `CyberpunkPostFxPass` | Assets de URP y el VolumeProfile |
 | 8 | Swap Heads To KayKit Models | `KayKitHeadPass` | Cabezas de héroes y enemigos |
 | 9 | Split Variant Materials | `VariantMaterialSplitPass` | Un material compartido entre gemelos |
-| 10 | Restyle UI Textures | `UiTextureRestylePass` | Sprites de UI del sample |
+| 10 | ~~Restyle UI Textures~~ (retirado) | `UiTextureRestylePass` | Sprites de UI del sample |
+| 11 | Toon Post FX (colores de Caminito) | `ToonPostFxPass` | El VolumeProfile compartido |
 
-`DO EVERYTHING` corre 1, 2, 5, 3, 4, 6 y 7. Los pasos **8, 9 y 10 se corren a mano**: no están
-en el botón.
+`DO EVERYTHING` corre 1, 2, 5, 3, 4, 6 y 7. Los pasos **8, 9, 10 y 11 se corren a mano**: no
+están en el botón.
+
+El **11** es el look toon con los colores de Caminito (saturación alta, sombras azuladas, luces
+de sol, sin grano ni aberración) y va **después** del 7, porque los dos escriben el mismo perfil
+y gana el último. Antes de tocar nada guarda un `_toon_postfx_backup_<fecha>.json` al lado de la
+carpeta del proyecto, y si no lo puede escribir no toca nada. `Revert Toon Post FX...` pide cuál
+backup usar: el de la **primera** corrida es el estado anterior. El resto del estilo (UI toon,
+tinte de barra, bufanda, cancha, tribuna) vive en
+runtime y no necesita ningún pase.
+
+El **10** está retirado: los PNG de `Assets/Textures/UI` ahora los dibuja
+`Tools/ui-textures/redondear.py` (redondos, planos, paleta de `docs/ARTE.md`), y el pase pintaría
+encima el violeta viejo. El menú pide confirmación antes de correr. Para rehacer los PNG:
+`git checkout -- com.unity.multiplayer.samples.coop/Assets/Textures/UI` y volver a correr el
+script (extrae los glifos de los PNG viejos, así que no se corre sobre su propia salida).
 
 Apoyos que no son pasos: `HeroAccentPalette` es el único lugar donde se definen los colores de
 acento, y `WeaponPlacementStore` guarda la colocación de armas hecha a mano y la trata como

@@ -3,8 +3,9 @@
 Arena PvP de deathmatch con bots, portada del sample **BossRoom** de Unity desde
 Netcode for GameObjects a **Mirror**, con arquitectura de servidor dedicado.
 
-La arquitectura de red, la API del master server y la guía de deploy están en
-[`ARCHITECTURE.md`](ARCHITECTURE.md). Este archivo es el mapa del repo, las trampas
+La arquitectura (piezas, dueño de cada dato, flujo de una partida, API del master) está en
+[`ARCHITECTURE.md`](ARCHITECTURE.md); el deploy, en [`docs/DEPLOY.md`](docs/DEPLOY.md); el plan
+de optimización y orden, en [`docs/plans/PLAN-OPTIMIZACION-Y-ORDEN.md`](docs/plans/PLAN-OPTIMIZACION-Y-ORDEN.md). Este archivo es el mapa del repo, las trampas
 conocidas y cómo se verifica un cambio.
 
 ---
