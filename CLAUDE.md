@@ -17,16 +17,16 @@ conocidas y cómo se verifica un cambio.
 | `com.unity.multiplayer.samples.coop/` | El proyecto Unity: cliente y servidor dedicado son **el mismo build**. El nombre es heredado del sample; no es un paquete. |
 | `master-server/` | Backend FastAPI + MongoDB: auth, lobbies y spawn on-demand de contenedores de game server. |
 | `relay-server/` | Light Reflective Mirror, para jugar sin abrir puertos. |
-| `Tools/` | Chequeos que corren sin Unity. |
+| `Tools/` | Chequeos que corren sin Unity, `partir-clase.py` y los generadores de iconos, retratos y texturas de UI. |
 | `docs/` | Checklist de humo, guias para sumar contenido y planes. `docs/plans/archive/` es historia, no la fuente de verdad. |
 
 Dentro de Unity, casi todo el código vive en `Assets/Scripts/`:
 
 | Assembly | Contenido |
 |----------|-----------|
-| `VersusD.Gameplay` | Acciones, personajes, estado de juego y configuración. 109 archivos. |
-| `VersusD.UI` | Toda la UI, el input del jugador y las pantallas de menú y CharSelect. 71 archivos. |
-| `VersusD.Bots` | Los bots, como conexiones Mirror falsas. 5 archivos. |
+| `VersusD.Gameplay` | Acciones, personajes, estado de juego, configuración y la capa visual en runtime. 166 archivos. |
+| `VersusD.UI` | Toda la UI, el input del jugador y las pantallas de menú, CharSelect, bolso y vestuario. 98 archivos. |
+| `VersusD.Bots` | Los bots, como conexiones Mirror falsas. 10 archivos. |
 | `VersusD.ConnectionManagement` | Máquina de estados de conexión. |
 | `VersusD.Mirror` | NetworkManager propio y adaptaciones del port. |
 | `VersusD.MasterServer` | Cliente REST del master server. |
@@ -89,6 +89,11 @@ disparar el evento desde el setter de la propiedad bajo `isServer && !isClient`.
 **Nunca poner un SyncVar bajo `#if`.** El DS es build release y el cliente es el Editor: el
 Weaver genera `OnSerialize` distintos y todo spawn falla con `size mismatch`. `check-repo.ps1`
 lo detecta.
+
+**Ni en un archivo `partial` secundario.** Varias clases de red están partidas en
+`Clase.Algo.cs` (`ServerCharacter`, `NetworkGameState`). Con partial, el orden de los campos
+entre archivos lo decide el compilador: todos los SyncVar van en el archivo principal.
+`check-repo.ps1` también lo detecta, y `Tools/partir-clase.py` nunca los mueve.
 
 **`NetworkAnimator` manejado por el server no llega a los clientes en headless.** Las
 animaciones se disparan desde el lado cliente, en `Action.OnStartClient`.
