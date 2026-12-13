@@ -15,7 +15,12 @@
                              (Editor) y no en el servidor dedicado (build release), asi
                              que el Weaver genera OnSerialize distintos y todo spawn
                              falla con "size mismatch". Ya paso una vez.
+                             Tambien falla un SyncVar en un archivo partial secundario
+                             (Clase.Algo.cs): el orden de campos entre archivos lo decide
+                             el compilador, y cliente y DS tienen que coincidir.
       4. escenas del build - toda escena listada en EditorBuildSettings existe en disco.
+      5. archivos grandes  - solo avisa: un .cs propio de mas de 1000 lineas es candidato
+                             a partirse con partial (docs/plans/PLAN-OPTIMIZACION-Y-ORDEN.md).
 
     Exit code 0 si esta todo bien, 1 si hay algo roto.
 
@@ -159,6 +164,8 @@ if ($badRefs -eq 0 -and $problems.Count -eq 0) {
 Write-Section '3. SyncVar condicionales'
 
 $syncVarHits = [System.Collections.Generic.List[string]]::new()
+$partialHits = [System.Collections.Generic.List[string]]::new()
+$bigFiles    = [System.Collections.Generic.List[string]]::new()
 # El separador se escribe [\\/] a proposito: este script tambien corre en el runner Linux.
 $csFiles = Get-ChildItem $AssetsDir -Recurse -Filter '*.cs' -File |
     Where-Object { $_.FullName -notmatch '[\\/]Assets[\\/]Mirror[\\/]' -and $_.FullName -notmatch '[\\/]Assets[\\/]ThirdParty[\\/]' }
@@ -166,14 +173,26 @@ $csFiles = Get-ChildItem $AssetsDir -Recurse -Filter '*.cs' -File |
 foreach ($f in $csFiles) {
     $depth = 0
     $n = 0
+    # Clase.Algo.cs con un Clase.cs al lado: es un partial secundario.
+    $isSecondaryPartial = $false
+    if ($f.Name -match '^([A-Za-z_][A-Za-z0-9_]*)\.[A-Za-z0-9_]+\.cs$') {
+        $isSecondaryPartial = Test-Path (Join-Path $f.DirectoryName "$($Matches[1]).cs")
+    }
     foreach ($line in [IO.File]::ReadLines($f.FullName)) {
         $n++
         $t = $line.TrimStart()
         if ($t.StartsWith('#if'))     { $depth++; continue }
         if ($t.StartsWith('#endif'))  { if ($depth -gt 0) { $depth-- }; continue }
-        if ($depth -gt 0 -and ($t.StartsWith('[SyncVar') -or $t -match '\bSyncList<' -or $t -match '\bSyncDictionary<')) {
+        $isSync = $t.StartsWith('[SyncVar') -or $t -match '\bSyncList<' -or $t -match '\bSyncDictionary<'
+        if ($depth -gt 0 -and $isSync) {
             $syncVarHits.Add("$($f.FullName.Substring($UnityProj.Length + 1)):$n") | Out-Null
         }
+        if ($isSecondaryPartial -and $isSync) {
+            $partialHits.Add("$($f.FullName.Substring($UnityProj.Length + 1)):$n") | Out-Null
+        }
+    }
+    if ($n -gt 1000 -and $f.FullName -match '[\\/]Assets[\\/]Scripts[\\/]') {
+        $bigFiles.Add("$($f.FullName.Substring($UnityProj.Length + 1)) ($n lineas)") | Out-Null
     }
 }
 
@@ -185,6 +204,15 @@ if ($syncVarHits.Count -gt 0) {
     $syncVarHits | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
 } else {
     Write-Host "  OK  $($csFiles.Count) archivos, ningun SyncVar compilado condicionalmente" -ForegroundColor Green
+}
+
+if ($partialHits.Count -gt 0) {
+    Add-Problem "$($partialHits.Count) SyncVar en un partial secundario"
+    Write-Host '  SyncVar en un archivo partial secundario. El orden de los campos entre' -ForegroundColor Red
+    Write-Host '  archivos lo decide el compilador: dejarlos todos en el archivo principal.' -ForegroundColor Red
+    $partialHits | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
+} else {
+    Write-Host '  OK  ningun SyncVar en un partial secundario' -ForegroundColor Green
 }
 
 # --- 4. Escenas del build -----------------------------------------------------
@@ -223,6 +251,16 @@ if (Test-Path $ebs) {
     }
 } else {
     Write-Host '  SALTEADO: no se encontro EditorBuildSettings.asset' -ForegroundColor Yellow
+}
+
+# --- 5. Archivos grandes (solo aviso) ----------------------------------------
+Write-Section '5. Archivos grandes'
+
+if ($bigFiles.Count -gt 0) {
+    Write-Host '  AVISO: candidatos a partirse con partial (no rompe nada):' -ForegroundColor Yellow
+    $bigFiles | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
+} else {
+    Write-Host '  OK  ningun .cs propio pasa de 1000 lineas' -ForegroundColor Green
 }
 
 # --- Resultado ----------------------------------------------------------------
