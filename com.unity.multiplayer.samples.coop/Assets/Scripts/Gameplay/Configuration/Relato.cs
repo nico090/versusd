@@ -145,6 +145,22 @@ namespace VersusD.Gameplay.Configuration
             return string.IsNullOrEmpty(suffix) ? place : $"{place} · {suffix}";
         }
 
+        /// <summary>
+        /// Lo que dice la pantalla de carga en vez del nombre interno de la escena ("BossRoom" es
+        /// herencia del sample). Una escena que no esta en la lista se muestra como viene.
+        /// </summary>
+        public static string Escena(string sceneName)
+        {
+            switch (sceneName)
+            {
+                case "MainMenu": return "VOLVIENDO AL BARRIO";
+                case "CharSelect": return "AL VESTUARIO";
+                case "BossRoom": return "SALIENDO A LA CANCHA";
+                case "PostGame": return "EL RESUMEN DEL PARTIDO";
+                default: return sceneName;
+            }
+        }
+
         /// <summary>Todas las frases del zocalo juntas, con el separador dorado.</summary>
         public static string ZocaloCompleto(string separator)
         {

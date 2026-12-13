@@ -64,6 +64,18 @@ namespace VersusD.Tests.Runtime
         }
 
         [Test]
+        public void LaPantallaDeCargaNoMuestraNombresInternos()
+        {
+            foreach (var scene in new[] { "MainMenu", "CharSelect", "BossRoom", "PostGame" })
+                Assert.AreNotEqual(scene, Relato.Escena(scene));
+
+            // Lo que no conoce, y lo que ya tradujo, lo deja igual: no se pisa a si mismo.
+            Assert.AreEqual("Otra", Relato.Escena("Otra"));
+            string traducido = Relato.Escena("BossRoom");
+            Assert.AreEqual(traducido, Relato.Escena(traducido));
+        }
+
+        [Test]
         public void NingunaSalaSinNombrePasaElLargoDelMaster()
         {
             for (int f = 0; f < Relato.FormatosDeSala.Length; f++)
