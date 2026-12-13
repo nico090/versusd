@@ -157,8 +157,7 @@ namespace VersusD.Gameplay.VisualEffects
 
         void ScanCharacters()
         {
-            var characters = FindObjectsByType<ServerCharacter>(FindObjectsSortMode.None);
-            foreach (var character in characters)
+            foreach (var character in ClientCharacters.All)
             {
                 if (character == null) continue;
                 Dress(character.gameObject, character.IsStealthy || character.IsExtracted);

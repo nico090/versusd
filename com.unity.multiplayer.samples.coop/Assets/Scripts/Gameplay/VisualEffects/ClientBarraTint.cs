@@ -141,13 +141,11 @@ namespace VersusD.Gameplay.VisualEffects
         {
             m_Seen.Clear();
 
-            foreach (var identity in NetworkClient.spawned.Values)
+            foreach (var character in ClientCharacters.All)
             {
-                if (identity == null || !identity.TryGetComponent(out ServerCharacter character))
-                {
-                    continue;
-                }
+                if (character == null) continue;
 
+                var identity = character.netIdentity;
                 uint id = identity.netId;
                 m_Seen.Add(id);
 
@@ -223,9 +221,10 @@ namespace VersusD.Gameplay.VisualEffects
         /// </summary>
         void VeilUndressed()
         {
-            foreach (var identity in NetworkClient.spawned.Values)
+            foreach (var character in ClientCharacters.All)
             {
-                if (identity == null || !identity.TryGetComponent(out ServerCharacter _)) continue;
+                if (character == null) continue;
+                var identity = character.netIdentity;
                 uint id = identity.netId;
                 if (!m_Veiled.TryGetValue(id, out float since)) Veil(id, identity.gameObject);
                 else if (since >= 0f && Time.unscaledTime - since > k_VeilMaxSeconds) Unveil(id, identity.gameObject);

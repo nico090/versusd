@@ -305,19 +305,7 @@ namespace VersusD.Gameplay.UI
                 return null;
             }
 
-            // El avatar no es el player object de la conexion (ese es el PersistentPlayer), asi
-            // que se busca entre los objetos que este cliente controla.
-            foreach (var identity in NetworkClient.spawned.Values)
-            {
-                if (identity != null && identity.isOwned
-                    && identity.TryGetComponent(out ServerCharacter character)
-                    && !character.IsNpc)
-                {
-                    return character;
-                }
-            }
-
-            return null;
+            return ClientCharacters.Local;
         }
 
         static void SetActive(Component c, bool active)

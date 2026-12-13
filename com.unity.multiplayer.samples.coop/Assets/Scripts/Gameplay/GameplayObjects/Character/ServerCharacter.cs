@@ -520,6 +520,18 @@ namespace VersusD.Gameplay.GameplayObjects.Character
             }
         }
 
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            ClientCharacters.Add(this);
+        }
+
+        public override void OnStopClient()
+        {
+            ClientCharacters.Remove(this);
+            base.OnStopClient();
+        }
+
         public override void OnStartServer()
         {
             m_SpawnY = transform.position.y;

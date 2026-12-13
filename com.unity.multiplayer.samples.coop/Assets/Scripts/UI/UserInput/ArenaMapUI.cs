@@ -272,10 +272,10 @@ namespace VersusD.Gameplay.UserInput
             {
                 m_NextScan = Time.unscaledTime + 0.25f;
                 m_Characters.Clear();
-                foreach (var player in FindObjectsByType<PlayerServerCharacter>(FindObjectsSortMode.None))
+                foreach (var character in ClientCharacters.All)
                 {
-                    var character = player.GetComponent<ServerCharacter>();
-                    if (character != null) m_Characters.Add(character);
+                    if (character != null && character.TryGetComponent(out PlayerServerCharacter _))
+                        m_Characters.Add(character);
                 }
             }
 

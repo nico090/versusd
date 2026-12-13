@@ -169,19 +169,7 @@ namespace VersusD.Gameplay.UI
                 return null;
             }
 
-            // The avatar is not the connection's player object — that is the PersistentPlayer — so
-            // the character is found among the spawned objects this client owns.
-            foreach (var identity in NetworkClient.spawned.Values)
-            {
-                if (identity != null && identity.isOwned
-                    && identity.TryGetComponent(out ServerCharacter character)
-                    && !character.IsNpc)
-                {
-                    return character;
-                }
-            }
-
-            return null;
+            return ClientCharacters.Local;
         }
 
         void Show(ZoneKind kind)
