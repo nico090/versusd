@@ -25,20 +25,38 @@ def spawn_game_server(port: int) -> str:
     """Launch a detached, self-removing game-server container bound to ``port``.
     Returns the container name. Raises CalledProcessError on docker failure."""
     container_name = f"gs-{port}"
-    subprocess.Popen(
-        [
-            "docker", "run", "-d", "--rm",
-            "--name", container_name,
-            "--network", settings.docker_network,
-            "-p", f"{port}:{port}/udp",
-            "-e", f"MASTER_SERVER_URL={settings.master_server_internal_url}",
-            "-e", f"SERVER_IP={settings.vps_public_ip}",
-            "-e", f"SERVER_PORT={port}",
-            "-e", f"SERVER_SHARED_SECRET={settings.server_shared_secret}",
-            settings.game_server_image,
-        ]
-    )
+    subprocess.Popen(build_run_command(port))
     return container_name
+
+
+def websocket_port(port: int) -> int:
+    """TCP port the game server listens on for browser (WebGL) clients."""
+    return port + settings.websocket_port_offset
+
+
+def build_run_command(port: int) -> list[str]:
+    """The ``docker run`` argv for a game server on ``port``: UDP for native clients
+    (KCP) and TCP at ``port + websocket_port_offset`` for the browser build."""
+    container_name = f"gs-{port}"
+    ws_port = websocket_port(port)
+    command = [
+        "docker", "run", "-d", "--rm",
+        "--name", container_name,
+        "--network", settings.docker_network,
+        "-p", f"{port}:{port}/udp",
+        "-p", f"{ws_port}:{ws_port}/tcp",
+        "-e", f"MASTER_SERVER_URL={settings.master_server_internal_url}",
+        "-e", f"SERVER_IP={settings.vps_public_ip}",
+        "-e", f"SERVER_PORT={port}",
+        "-e", f"SERVER_SHARED_SECRET={settings.server_shared_secret}",
+    ]
+    if settings.game_server_ws_cert_dir:
+        command += [
+            "-v", f"{settings.game_server_ws_cert_dir}:/certs:ro",
+            "-e", "WS_SSL_CERT_JSON=/certs/cert.json",
+        ]
+    command.append(settings.game_server_image)
+    return command
 
 
 def stop_container(container_name: str) -> None:

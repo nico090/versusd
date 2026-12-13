@@ -1,0 +1,29 @@
+# Servidor web para el cliente de navegador (WebGL). Independiente del master server:
+#
+#   docker compose -f docker-compose.web.yml up -d
+#
+# Variables (en .env o en el entorno):
+#   WEB_ADDRESS     ":80" (por defecto, http) o un dominio para https automatico
+#   WEB_HTTP_PORT   puerto del host para http (8080; con dominio, 80)
+#   WEB_HTTPS_PORT  puerto del host para https (8443; con dominio, 443)
+#   WEBGL_BUILD_DIR carpeta del build (por defecto ../com.unity.multiplayer.samples.coop/Builds/WebGL)
+#
+# En produccion con dominio, Caddy necesita 80 y 443. Si ya corre el overlay
+# docker-compose.prod.yml (que tambien usa 80/443), poné el juego en otro VPS o
+# en un hosting estatico (itch.io, Netlify): ver docs/DEPLOY.md.
+services:
+  web:
+    image: caddy:2
+    ports:
+      - "${WEB_HTTP_PORT:-8080}:80"
+      - "${WEB_HTTPS_PORT:-8443}:443"
+    environment:
+      - WEB_ADDRESS=${WEB_ADDRESS:-:80}
+    volumes:
+      - ${WEBGL_BUILD_DIR:-../com.unity.multiplayer.samples.coop/Builds/WebGL}:/srv:ro
+      - ./web/Caddyfile:/etc/caddy/Caddyfile:ro
+      - web_caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  web_caddy_data:

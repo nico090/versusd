@@ -142,3 +142,164 @@ class StatsResponse(BaseModel):
     username: str
     games_played: int
     games_won: int
+
+
+# ── Progresion del modo extraccion ────────────────────────────────────────────
+
+
+class CatalogItem(BaseModel):
+    id: str
+    name: str
+    description: str
+    price: int
+    icon: str
+
+
+class GarmentItem(BaseModel):
+    id: str
+    name: str
+    description: str
+    price: int
+    icon: str
+    slot: str
+
+
+class OutfitSlot(BaseModel):
+    slot: str
+    # "" si no hay nada puesto: JsonUtility de Unity no distingue null de vacio.
+    item: str
+
+
+class RankInfo(BaseModel):
+    name: str
+    respeto: int
+    next_name: str | None = None
+    next_at: int | None = None
+
+
+class ExtractionStats(BaseModel):
+    raids: int = 0
+    extractions: int = 0
+    deaths: int = 0
+    wins: int = 0
+    kills: int = 0
+    cash_extracted: int = 0
+    best_haul: int = 0
+    streak: int = 0
+    best_streak: int = 0
+
+
+class StashEntry(BaseModel):
+    id: str
+    count: int
+
+
+class ProfileResponse(BaseModel):
+    player_id: str
+    username: str
+    is_guest: bool
+    guita: int
+    rank: RankInfo
+    stats: ExtractionStats
+    # Lista y no diccionario: JsonUtility de Unity no lee diccionarios.
+    stash: list[StashEntry]
+    loadout: list[str]
+    max_loadout: int
+    catalog: list[CatalogItem]
+    # Ropa: la que tiene (para siempre), la que lleva puesta y el catalogo.
+    wardrobe: list[str] = []
+    outfit: list[OutfitSlot] = []
+    wardrobe_catalog: list[GarmentItem] = []
+    # Armas: la elegida para la proxima incursion ("" = ninguna) y el catalogo. Las compradas
+    # estan en ``stash``, como el equipo.
+    weapon: str = ""
+    weapon_catalog: list[CatalogItem] = []
+
+
+class BuyRequest(BaseModel):
+    item: str
+
+
+class LoadoutRequest(BaseModel):
+    items: list[str]
+
+
+class OutfitRequest(BaseModel):
+    slot: str
+    # "" o null: sacarse lo que haya en esa ranura.
+    item: str | None = None
+
+
+class WeaponRequest(BaseModel):
+    # "" o null: entrar sin arma.
+    weapon: str | None = None
+
+
+class OutfitsRequest(BaseModel):
+    player_ids: list[str]
+
+
+class PlayerOutfit(BaseModel):
+    player_id: str
+    # En el orden de las ranuras (cabeza, torso, piernas, calzado); "" donde no hay nada.
+    items: list[str]
+
+
+class OutfitsResponse(BaseModel):
+    outfits: list[PlayerOutfit]
+
+
+class RaidStartRequest(BaseModel):
+    raid_id: str
+    player_ids: list[str]
+
+
+class PlayerLoadout(BaseModel):
+    player_id: str
+    items: list[str]
+    # El arma con la que entra ("" = ninguna) y la ropa puesta, en el orden de las ranuras.
+    weapon: str = ""
+    outfit: list[str] = []
+
+
+class RaidStartResponse(BaseModel):
+    # Los objetos que entraron en juego, por jugador. Solo jugadores registrados. Lista y no
+    # diccionario porque JsonUtility de Unity no lee diccionarios.
+    loadouts: list[PlayerLoadout]
+
+
+class MyRaidStartRequest(BaseModel):
+    raid_id: str
+
+
+class MyRaidResultRequest(BaseModel):
+    raid_id: str
+    extracted: bool
+    cash: int = 0
+    kills: int = 0
+    won: bool = False
+
+
+class RaidPlayerResult(BaseModel):
+    player_id: str
+    extracted: bool
+    cash: int = 0
+    kills: int = 0
+    won: bool = False
+
+
+class RaidResultRequest(BaseModel):
+    raid_id: str
+    results: list[RaidPlayerResult]
+
+
+class LeaderboardEntry(BaseModel):
+    username: str
+    rank: str
+    respeto: int
+    extractions: int
+    best_haul: int
+
+
+class LeaderboardResponse(BaseModel):
+    entries: list[LeaderboardEntry]

@@ -16,6 +16,8 @@ RUN chmod +x VersusD.x86_64
 # Port is assigned at runtime by the master server (env SERVER_PORT).
 # Expose the full range used in docker-compose.yml so Docker knows it's UDP.
 EXPOSE 9000-9999/udp
+# WebSocket for the browser (WebGL) build: SERVER_PORT + 10000, TCP.
+EXPOSE 19000-19999/tcp
 
 # Required env vars (injected by master server spawn.py):
 #   MASTER_SERVER_URL   http://master-server:8001

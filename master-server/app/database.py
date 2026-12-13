@@ -27,6 +27,9 @@ def create_indexes(db: Database) -> None:
     db.join_tokens.create_index([("session_id", ASCENDING)])
     db.lobbies.create_index([("host_player_id", ASCENDING)])
     db.lobbies.create_index([("is_private", ASCENDING)])
+    # Progresion de extraccion: la tabla de posiciones ordena por respeto.
+    db.profiles.create_index([("respeto", ASCENDING)])
+    db.raids.create_index([("raid_id", ASCENDING)])
 
 
 def init_db() -> None:

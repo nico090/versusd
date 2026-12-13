@@ -67,5 +67,20 @@ class Settings(BaseSettings):
     # How long (seconds) to wait for a freshly spawned container to register.
     container_spawn_timeout_seconds: float = 20.0
 
+    # ── WebGL ───────────────────────────────────────────────────────────────────
+    # Each game server also listens on WebSocket (TCP) at port + this offset, for the
+    # browser build. Must match WebSocketTransports.PortOffset in the Unity project.
+    websocket_port_offset: int = 10000
+    # Host folder with cert.json + certificate files, mounted into every game server at
+    # /certs so it serves wss:// itself. Empty = plain ws:// (enough for http pages).
+    game_server_ws_cert_dir: str = ""
+
+    # Comma-separated origins allowed to call this API from a browser (the WebGL page),
+    # e.g. "https://juego.example.com". "*" allows any. Empty = CORS off.
+    cors_origins: str = ""
+
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
 
 settings = Settings()

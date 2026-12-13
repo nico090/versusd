@@ -15,6 +15,10 @@ services:
       - GAME_SERVER_PORT_END=9999
       - DOCKER_NETWORK=master-server_versused
       - MASTER_SERVER_INTERNAL_URL=http://master-server:8001
+      # WebGL: origins allowed to call the API from a browser, and an optional host folder
+      # with cert.json for wss:// on the game servers (see docs/DEPLOY.md).
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
+      - GAME_SERVER_WS_CERT_DIR=${GAME_SERVER_WS_CERT_DIR:-}
     volumes:
       # Allow master server to spawn game-server containers on the host daemon.
       - /var/run/docker.sock:/var/run/docker.sock
