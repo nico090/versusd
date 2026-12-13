@@ -71,7 +71,7 @@ namespace VersusD.Gameplay.UI
 
             m_Checkmark.SetActive(m_IsLockedIn);
 
-            m_ClassLabel.text = FootballNames.Name(characterClass.DisplayedName);
+            m_ClassLabel.text = Nombres.Name(characterClass.DisplayedName);
             m_ClassBanner.sprite = characterClass.ClassBannerLit;
 
             ConfigureSkillIcon(m_Skill1, characterClass.Skill1);
@@ -93,8 +93,8 @@ namespace VersusD.Gameplay.UI
                 UITooltipDetector tooltipDetector = iconSlot.GetComponent<UITooltipDetector>();
                 if (tooltipDetector)
                 {
-                    tooltipDetector.SetText(string.Format(m_TooltipFormat, FootballNames.Name(action.Config.DisplayedName),
-                        FootballNames.Description(action.Config.DisplayedName, action.Config.Description)));
+                    tooltipDetector.SetText(string.Format(m_TooltipFormat, Nombres.Name(action.Config.DisplayedName),
+                        Nombres.Description(action.Config.DisplayedName, action.Config.Description)));
                 }
             }
         }

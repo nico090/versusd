@@ -92,13 +92,13 @@ vaciarles el bolso.
 **Desde:** 2026-12-09, ampliada el 2026-12-13.
 
 **Qué:** la identidad está en la paleta de Caminito, el fileteado en los marcos grandes, los
-nombres (`FootballNames`), el relato (`Relato`) y los apodos. Nada de clubes, escudos, barras ni
+nombres (`Nombres`), el relato (`Relato`) y los apodos. Nada de clubes, escudos, barras ni
 cánticos reales; los equipos son pares de colores sin nombre.
 
 **Por qué:** un juego lleno de chistes y banderas se lee como parodia; uno que *habla* como el
 barrio se lee como propio. Y no usar nada real evita problemas con clubes y barras.
 
-**Cómo se aplica:** frases nuevas en `Relato`, nombres de cosas en `FootballNames`, colores en
+**Cómo se aplica:** frases nuevas en `Relato`, nombres de cosas en `Nombres`, colores en
 `UIColors` y `docs/ARTE.md`.
 
 ---

@@ -341,8 +341,8 @@ namespace VersusD.Gameplay.UI
             // Los enemigos llegan con su nombre del asset ("Imp"): se muestran como del cuerpo
             // arbitral. Un jugador no esta en la tabla y queda como es.
             string rawKiller = killerName, rawVictim = victimName;
-            killerName = FootballNames.Name(killerName);
-            victimName = FootballNames.Name(victimName);
+            killerName = Nombres.Name(killerName);
+            victimName = Nombres.Name(victimName);
             string line = Relato.Baja(killerName, victimName, m_RelatoSeed++);
             AddFeedLine(points > 0 ? $"{line}  (+{points})" : line);
 

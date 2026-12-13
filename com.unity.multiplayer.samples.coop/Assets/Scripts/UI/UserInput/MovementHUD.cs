@@ -253,7 +253,7 @@ namespace VersusD.Gameplay.UserInput
             if (action == null || m_SlotName == null) return;
             m_SlotName.text = slot == ClientInputSender.SlotFierro && input.Character != null
                 ? WeaponRules.DisplayName(input.Character.Weapon)
-                : FootballNames.Name(action.Config.DisplayedName);
+                : Nombres.Name(action.Config.DisplayedName);
             m_SlotNameUntil = Time.unscaledTime + 1.2f;
         }
 

@@ -298,7 +298,7 @@ namespace VersusD.Gameplay.UI
 
                 var text = TvGraphics.Column(rect, "Texto", 2f, TextAnchor.MiddleLeft, fit: false);
                 TvGraphics.Size(text, flexibleWidth: 1f);
-                TvGraphics.Label(text, "Nombre", FootballNames.Name(p.type.ToString().ToUpperInvariant()), 44f,
+                TvGraphics.Label(text, "Nombre", Nombres.Name(p.type.ToString().ToUpperInvariant()), 44f,
                     UIColors.Crema, display: true, TextAlignmentOptions.Left);
                 TvGraphics.Label(text, "Rol", p.role, 20f, UIColors.Celeste, display: false, TextAlignmentOptions.Left);
                 var status = TvGraphics.Label(text, "Estado", string.Empty, 19f, UIColors.Oro, display: false, TextAlignmentOptions.Left);
@@ -487,7 +487,7 @@ namespace VersusD.Gameplay.UI
             if (myPuesto >= 0)
             {
                 var p = k_Puestos[myPuesto];
-                m_LowerName.text = FootballNames.Name(p.type.ToString().ToUpperInvariant());
+                m_LowerName.text = Nombres.Name(p.type.ToString().ToUpperInvariant());
                 m_LowerRole.text = p.role;
                 m_LowerBlurb.text = p.blurb;
             }
@@ -593,9 +593,9 @@ namespace VersusD.Gameplay.UI
 
                 var text = TvGraphics.Column(row, "Texto", 0f, TextAnchor.MiddleLeft, fit: false);
                 TvGraphics.Size(text, 470f);
-                TvGraphics.Label(text, "Nombre", (first ? "CLICK · " : string.Empty) + FootballNames.Name(source).ToUpperInvariant(), 28f,
+                TvGraphics.Label(text, "Nombre", (first ? "CLICK · " : string.Empty) + Nombres.Name(source).ToUpperInvariant(), 28f,
                     UIColors.Crema, display: true, TextAlignmentOptions.Left);
-                var desc = TvGraphics.Label(text, "Texto", FootballNames.Description(source, skill.Config.Description), 18f,
+                var desc = TvGraphics.Label(text, "Texto", Nombres.Description(source, skill.Config.Description), 18f,
                     HudSkin.TextDim, display: false, TextAlignmentOptions.Left);
                 desc.font = UIFonts.Body;
                 desc.enableWordWrapping = true;

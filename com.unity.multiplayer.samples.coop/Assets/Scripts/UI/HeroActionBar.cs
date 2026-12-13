@@ -373,7 +373,7 @@ namespace VersusD.Gameplay.UI
             if (shown)
             {
                 buttonInfo.Button.interactable = isClickable;
-                buttonInfo.Tooltip.SetText(FootballNames.Description(action.Config.DisplayedName, action.Config.Description));
+                buttonInfo.Tooltip.SetText(Nombres.Description(action.Config.DisplayedName, action.Config.Description));
             }
 
             // store the action type so that we can retrieve it in click events

@@ -7,7 +7,7 @@ namespace VersusD.Gameplay.UI.Style
 {
     /// <summary>
     /// El icono de cada poder, por su nombre original (el <c>DisplayedName</c> del asset, el mismo
-    /// que usa <c>FootballNames</c>): lo que se ve en el boton dice el arma que se usa.
+    /// que usa <c>Nombres</c>): lo que se ve en el boton dice el arma que se usa.
     /// </summary>
     /// <remarks>
     /// Los iconos del asset (<c>Config.Icon</c>) son los dibujos del sample, de espadas y rayos.

@@ -53,7 +53,7 @@ La regla del proyecto: **un dato tiene un solo dueño**, y el resto lo lee.
 | Vida, acciones, equipo, ropa, arma de un personaje | `ServerCharacter` en el servidor | SyncVars (16) + `ServerActionPlayer` → RPC a `ClientActionPlayer`. |
 | Elección de puesto y colores en la sala | `NetworkCharSelection` | `SyncList` / `SyncDictionary` por PlayerId. |
 | Reglas y balance | Código: `DeathmatchRules`, `FootballRules`, `ExtractionRules`, `HeroBalance`, `NpcBalance`, `WeaponRules`, `WardrobeRules` | Compilado igual en cliente y servidor. **No** en `.asset`. |
-| Nombres que ve el jugador | `FootballNames` (puestos, poderes, enemigos) y `Relato` (feed, gritos, zócalo, salas) | Código, solo cliente. |
+| Nombres que ve el jugador | `Nombres` (puestos, poderes, enemigos) y `Relato` (feed, gritos, zócalo, salas) | Código, solo cliente. |
 | Guita, respeto, bolso, ropa, rango | Master (`profiles`, `raids` en Mongo) | REST. El DS reporta con `X-Server-Secret`; por relay cada cliente reporta lo suyo con topes (`progression.P2P_*`). |
 | Identidad del jugador | Master (`PlayerId`) | Nunca usar el `connectionId` de Mirror para reconocerse (ver CLAUDE.md). Por relay, el `PlayerId` de la partida es el GUID local de `ClientAuthPayload`. |
 
@@ -178,7 +178,7 @@ Lo argentino está en varias capas, y cada una tiene un solo archivo dueño:
 | Capa | Archivo | Qué decide |
 |------|---------|-----------|
 | Cómo se ve | `docs/ARTE.md`, `UIColors`, `ClubColors` | Paleta de Caminito, fileteado, camisetas por pares de colores (sin clubes reales). |
-| Cómo se llaman las cosas | `FootballNames` | El Caudillo, el Chucky, el Turro, el Gacho; Palazo, Piedrazo, Molotov, Gambeta; la cana y El Comisario. |
+| Cómo se llaman las cosas | `Nombres` | El Caudillo, el Chucky, el Turro, el Gacho; Palazo, Piedrazo, Molotov, Gambeta; la cana y El Comisario. |
 | Cómo se cuenta | `Relato` | El feed ("le bajó la persiana a"), los gritos de gol, dobletes y tripletes, el zócalo EN VIVO, los trapos y los nombres de sala ("Potrero de Boedo"). |
 | Quién juega | `BotProfileLibrary` (`NamePool`) | Los bots con apodo de barrio: Rulo, Tano, Flaco, Pocho, Bocha... |
 | Rangos | `master-server/app/progression.py` (`RANKS`) | Pibe → Hincha → Barra → Barra brava → Capo. |

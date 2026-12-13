@@ -12,7 +12,7 @@ namespace VersusD.Gameplay.Configuration
     /// solo lugar decide como se llama cada cosa. Lo que no esta en la tabla se muestra como
     /// viene, asi un poder nuevo nunca queda sin nombre.
     /// </remarks>
-    public static class FootballNames
+    public static class Nombres
     {
         static readonly Dictionary<string, (string name, string description)> s_Table =
             new Dictionary<string, (string, string)>
