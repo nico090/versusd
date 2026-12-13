@@ -96,6 +96,7 @@ namespace VersusD.Gameplay.Actions
 
         private void PerformMeleeAttack(ServerCharacter parent)
         {
+            VersusD.Gameplay.GameState.ServerFootballDirector.Swing(parent, Config.Radius);
             IDamageable foe = MeleeAction.GetIdealMeleeFoe(Config.IsFriendly ^ parent.IsNpc,
                 parent.physicsWrapper.DamageCollider,
                 Config.Radius, 0.0f,

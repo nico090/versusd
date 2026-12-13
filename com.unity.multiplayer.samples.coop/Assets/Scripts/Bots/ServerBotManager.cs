@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Mirror;
 using VersusD.ConnectionManagement;
+using VersusD.Gameplay.Configuration;
 using VersusD.Gameplay.GameplayObjects.Character;
 using VersusD.Gameplay.GameState;
 using VersusD.Infrastructure;
@@ -64,7 +65,20 @@ namespace VersusD.Gameplay.Bots
 
         /// <summary>The highest headcount bots are allowed to take the lobby to.</summary>
         int BotFillCeiling(int maxPlayers, int seatCount) =>
-            Mathf.Min(TargetPlayerCount, maxPlayers - k_SlotsReservedForHumans, seatCount);
+            Mathf.Min(TargetFor(CurrentMode), maxPlayers - k_SlotsReservedForHumans, seatCount);
+
+        /// <summary>
+        /// Cuantos jugadores se completan segun el modo. En el futbol, dos equipos de
+        /// <see cref="FootballRules.BotTeamSize"/>: el que entra solo juega con dos companeros
+        /// bots contra otros tres.
+        /// </summary>
+        static int TargetFor(GameMode mode) =>
+            mode == GameMode.Football ? Mathf.Max(TargetPlayerCount, 2 * FootballRules.BotTeamSize) : TargetPlayerCount;
+
+        GameMode CurrentMode =>
+            m_CharSelectState != null && m_CharSelectState.networkCharSelection != null
+                ? m_CharSelectState.networkCharSelection.Mode
+                : MatchSettings.Mode;
 
         // ── State ─────────────────────────────────────────────────────────────────────────────
 
@@ -167,9 +181,48 @@ namespace VersusD.Gameplay.Bots
             m_BotsSpawnedThisSession = 0;
             m_ConnectionManager = FindAnyObjectByType<ConnectionManager>();
 
-            // Anything left over from a previous match in this process is stale: its connections
-            // were dropped with the old session.
+            // Los agentes de la sala anterior arrancan de cero. Pero los bots que siguen conectados
+            // (se volvio a la sala desde el fin de partida, sin cortar la sesion) se retoman con un
+            // agente nuevo: si se los olvidaba, quedaban en la sala sin ponerse listos nunca y la
+            // partida no arrancaba. Lo que se corto con la sesion anterior ya no esta en la lista.
             m_Bots.Clear();
+            foreach (var conn in NetworkServer.connections.Values)
+            {
+                if (conn is BotConnection bot) m_Bots.Add(new BotSeatAgent(bot));
+            }
+
+            if (m_Bots.Count > 0) Debug.Log($"[Bots] Vuelven a la sala {m_Bots.Count} bot(s) de la partida anterior.");
+        }
+
+        /// <summary>
+        /// Todos los que estaban en la sala se pusieron listos. Si el relleno todavia no corrio
+        /// (el que entra solo y se pone listo antes del <see cref="FillDelaySeconds"/>), corre ya.
+        /// Devuelve true si entro algun bot: la sala tiene que esperarlos.
+        /// </summary>
+        public bool HoldSessionOpen()
+        {
+            if (m_CharSelectState == null || !BotsEnabled || RealPlayerCount == 0) return false;
+
+            int before = m_Bots.Count;
+            FillWithBots();
+            m_FillDone = true;
+            return m_Bots.Count > before;
+        }
+
+        /// <summary>
+        /// Si todas las personas de la sala ya estan listas: los bots no las hacen esperar.
+        /// </summary>
+        static bool HumansReady(NetworkCharSelection charSelection)
+        {
+            bool any = false;
+            foreach (var player in charSelection.sessionPlayers)
+            {
+                if (IsBot(player.ClientId)) continue;
+                if (player.SeatState != NetworkCharSelection.SeatState.LockedIn) return false;
+                any = true;
+            }
+
+            return any;
         }
 
         /// <summary>Called when CharSelect goes away, so we stop driving seat choices.</summary>
@@ -229,11 +282,17 @@ namespace VersusD.Gameplay.Bots
                 FillWithBots();
                 m_FillDone = true;
             }
+            else if (m_FillDone && CurrentMode == GameMode.Football && !networkCharSelection.IsSessionClosed)
+            {
+                // Si el lider paso a futbol despues del relleno, se completan los dos equipos.
+                FillWithBots();
+            }
 
             float elapsed = Time.time - m_CharSelectStartTime;
+            bool hurry = elapsed >= k_ForceLockInSeconds || HumansReady(networkCharSelection);
             for (int i = 0; i < m_Bots.Count; i++)
             {
-                m_Bots[i].Tick(networkCharSelection, elapsed >= k_ForceLockInSeconds);
+                m_Bots[i].Tick(networkCharSelection, hurry);
             }
         }
 

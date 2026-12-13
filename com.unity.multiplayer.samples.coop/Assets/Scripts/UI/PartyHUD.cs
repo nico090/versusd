@@ -56,8 +56,31 @@ namespace VersusD.Gameplay.UI
             // Make sure arrays are initialized
             InitPartyArrays();
 
+            PlaceForBroadcast();
+
             m_PlayerAvatars.ItemAdded += PlayerAvatarAdded;
             m_PlayerAvatars.ItemRemoved += PlayerAvatarRemoved;
+        }
+
+        /// <summary>
+        /// Transmision (direccion A): en PC el jugador va abajo a la izquierda, como la placa del
+        /// protagonista en una transmision, y arriba a la izquierda queda el cartel de ubicacion
+        /// de la extraccion. En el celular se queda arriba: abajo van el joystick y los botones.
+        /// </summary>
+        /// <remarks>
+        /// Se mueve el rect raiz del prefab, no los hijos: el retrato cuelga de su borde de arriba,
+        /// asi que alcanza con llevar ese borde a 300 px del piso.
+        /// </remarks>
+        void PlaceForBroadcast()
+        {
+            if (VersusD.Gameplay.UI.Style.SafeAreaFitter.IsHandheld) return;
+            if (!(transform is RectTransform rect)) return;
+
+            var size = rect.rect.size;
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.pivot = new Vector2(0f, 1f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = new Vector2(8f, 300f);
         }
 
         void PlayerAvatarAdded(ClientPlayerAvatar clientPlayerAvatar)

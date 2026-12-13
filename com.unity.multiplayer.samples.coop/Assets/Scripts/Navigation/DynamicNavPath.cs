@@ -162,6 +162,15 @@ namespace VersusD.Navigation
         void RecalculatePath()
         {
             m_CurrentPathOriginalTarget = TargetPosition;
+
+            // Saltando o arriba de una caja el agente esta apagado (ver ServerCharacterMovement.Jump)
+            // y CalculatePath tiraria una excepcion. Sin camino: se vuelve a pedir al bajar.
+            if (!m_Agent.isActiveAndEnabled || !m_Agent.isOnNavMesh)
+            {
+                m_Path.Clear();
+                return;
+            }
+
             bool ok = m_Agent.CalculatePath(TargetPosition, m_NavMeshPath);
             Debug.Log($"[MoveDebug] CalculatePath target={TargetPosition} ok={ok} status={m_NavMeshPath.status} corners={m_NavMeshPath.corners.Length} agentOnMesh={m_Agent.isOnNavMesh}");
 

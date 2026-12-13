@@ -5,6 +5,7 @@ using VersusD.Gameplay.Actions;
 using VersusD.Gameplay.Configuration;
 using VersusD.Gameplay.GameplayObjects;
 using VersusD.Gameplay.GameplayObjects.Character;
+using VersusD.Gameplay.GameState;
 using VersusD.Infrastructure;
 using Mirror;
 using UnityEngine;
@@ -227,6 +228,9 @@ namespace VersusD.Gameplay.UserInput
         /// </summary>
         public static ClientInputSender LocalInstance { get; private set; }
 
+        /// <summary>El personaje del jugador local.</summary>
+        public ServerCharacter Character => m_ServerCharacter;
+
         /// <summary>Where the local player is aiming — the same value the skills resolve from.</summary>
         public Vector3 CurrentAimDirection => GetAimDirection();
 
@@ -371,7 +375,30 @@ namespace VersusD.Gameplay.UserInput
 
         void OnHeldNetworkObjectChanged(ulong previousValue, ulong newValue) => UpdateAction1();
 
-        void OnActionCooldownStarted(ActionID actionID, float duration) => ActionCooldownStarted?.Invoke(actionID, duration);
+        void OnActionCooldownStarted(ActionID actionID, float duration)
+        {
+            ActionCooldownStarted?.Invoke(actionID, duration);
+            m_LocalCooldownUntil[actionID] = Time.time + duration;
+            ReturnToGolpeIfSpent(actionID, duration);
+        }
+
+        /// <summary>Desde cuantos segundos de recarga un poder no se puede "seguir tirando".</summary>
+        const float k_SpentCooldownSeconds = 2f;
+
+        /// <summary>
+        /// Un poder que no se puede volver a tirar enseguida (la lluvia, la grande, hacer tiempo,
+        /// la bicicleta...) devuelve la mano al golpe apenas sale: quedarse con el en la mano
+        /// dejaria el click muerto toda la recarga. Lo que se puede repetir se queda en la mano,
+        /// como en Fortnite. Se decide cuando el servidor confirma que salio (empezo la recarga),
+        /// asi un click sobre un poder que todavia recarga no cambia nada.
+        /// </summary>
+        void ReturnToGolpeIfSpent(ActionID actionID, float cooldown)
+        {
+            if (!ControlSettings.PowerInventory || cooldown < k_SpentCooldownSeconds) return;
+            if (SelectedSlot != SlotPoder && SelectedSlot != SlotTruco) return;
+            var action = SlotAction(SelectedSlot);
+            if (action != null && action.ActionID == actionID) SelectSlot(SlotGolpe);
+        }
 
         void OnTargetLifeStateChanged(LifeState previousValue, LifeState newValue) => UpdateAction1();
 
@@ -427,7 +454,8 @@ namespace VersusD.Gameplay.UserInput
                     // Cleared here rather than left to the input object's OnDestroy: Destroy is
                     // deferred to the end of the frame, so anything else pressed in this same
                     // batch would still see a skill input in progress and be dropped.
-                    if (IsReleaseStyle(m_ActionRequests[i].TriggerStyle))
+                    // La mira de zona no se suelta: se cierra sola con el click que la tira.
+                    if (IsReleaseStyle(m_ActionRequests[i].TriggerStyle) && !(m_CurrentSkillInput is AoeActionInput))
                         ReleaseCurrentSkillInput();
                 }
                 else if (!IsReleaseStyle(m_ActionRequests[i].TriggerStyle))
@@ -435,6 +463,10 @@ namespace VersusD.Gameplay.UserInput
                     var actionPrototype = GameDataSource.Instance.GetActionPrototypeByID(m_ActionRequests[i].RequestedActionID);
                     if (actionPrototype.Config.ActionInput != null)
                     {
+                        // Recargando no se abre la mira de zona: no hay nada que tirar, y el
+                        // circulo quedaba en el piso hasta el proximo click.
+                        if (IsOnLocalCooldown(actionPrototype.ActionID)) continue;
+
                         var skillPlayer = Instantiate(actionPrototype.Config.ActionInput);
                         skillPlayer.Initiate(m_ServerCharacter, m_PhysicsWrapper.Transform.position, actionPrototype.ActionID, SendInput, FinishSkill);
                         m_CurrentSkillInput = skillPlayer;
@@ -577,7 +609,10 @@ namespace VersusD.Gameplay.UserInput
             }
             else if (IsOffensive(logic))
             {
-                TryGetAimAssistTarget(aimDirection, out target);
+                // Sin autoseleccion: un ataque sale hacia la mira y nada mas. El asistente elegia
+                // un rival en un cono de 12° y giraba el golpe hacia el, y eso se sentia como que
+                // el personaje no doblaba para donde uno queria.
+                target = null;
             }
             else
             {
@@ -588,10 +623,20 @@ namespace VersusD.Gameplay.UserInput
             return ActionUtils.IsValidTarget((ulong)(uint)target.netId) ? target : null;
         }
 
+        NetworkGameState m_GameStateForTeams;
+
+        bool IsTeammate(ServerCharacter candidate)
+        {
+            if (candidate.IsNpc) return false;
+            if (m_GameStateForTeams == null) m_GameStateForTeams = FindAnyObjectByType<NetworkGameState>();
+            return m_GameStateForTeams != null && m_GameStateForTeams.IsTeamMode
+                && m_GameStateForTeams.AreTeammates(m_ServerCharacter, candidate);
+        }
+
         static bool IsOffensive(ActionLogic logic) =>
             logic == ActionLogic.Melee || logic == ActionLogic.LaunchProjectile
             || logic == ActionLogic.RangedFXTargeted || logic == ActionLogic.DashAttack
-            || logic == ActionLogic.MeteorStrike;
+            || logic == ActionLogic.MeteorStrike || logic == ActionLogic.Firearm;
         // SpinAttack and FrostNova are deliberately absent: they are centred on the caster, so
         // there is no foe for the aim assist to resolve and asking it for one would only move the
         // reticle for no reason.
@@ -610,11 +655,18 @@ namespace VersusD.Gameplay.UserInput
             switch (actionConfig.Logic)
             {
                 case ActionLogic.LaunchProjectile:
-                    resultData.Direction = direction;
+                    // Hacia lo que esta bajo la mira, tambien para arriba o para abajo.
+                    resultData.Direction = AimDirection3D(direction);
                     resultData.ShouldClose = false;
                     return;
                 case ActionLogic.Melee:
+                    // Sin acercarse solo. Con ShouldClose el servidor metia una persecucion delante
+                    // del golpe y le sacaba el movimiento al jugador: si el asistente de mira habia
+                    // elegido a alguien lejos, el personaje caminaba solo hacia el; y como caminar
+                    // corta la persecucion (es interrumpible) y con ella el golpe, pegar mientras se
+                    // movia no salia nunca. Ahora el golpe sale hacia la mira, donde este.
                     resultData.Direction = direction;
+                    resultData.ShouldClose = false;
                     return;
                 case ActionLogic.Target:
                     resultData.ShouldClose = false;
@@ -644,6 +696,13 @@ namespace VersusD.Gameplay.UserInput
                     // Direction is still filled in so the client visualisation has something
                     // sensible to orient the effect by.
                     resultData.Direction = direction;
+                    resultData.ShouldClose = false;
+                    return;
+                case ActionLogic.Firearm:
+                    // Sale hacia la mira, sin acercarse a nadie: la ventaja del arma es la distancia.
+                    // Con la camara al hombro, tambien para arriba o para abajo: hacia lo que esta
+                    // bajo la mira (un techo, uno arriba de un contenedor, uno abajo).
+                    resultData.Direction = AimDirection3D(direction);
                     resultData.ShouldClose = false;
                     return;
                 case ActionLogic.MeteorStrike:
@@ -679,12 +738,161 @@ namespace VersusD.Gameplay.UserInput
             }
         }
 
-        void OnAction1Started(InputAction.CallbackContext obj) => RequestAction(actionState1.actionID, SkillTriggerStyle.Keyboard);
-        void OnAction1Canceled(InputAction.CallbackContext obj) => RequestAction(actionState1.actionID, SkillTriggerStyle.KeyboardRelease);
-        void OnAction2Started(InputAction.CallbackContext obj) => RequestAction(actionState2.actionID, SkillTriggerStyle.Keyboard);
-        void OnAction2Canceled(InputAction.CallbackContext obj) => RequestAction(actionState2.actionID, SkillTriggerStyle.KeyboardRelease);
-        void OnAction3Started(InputAction.CallbackContext obj) => RequestAction(actionState3.actionID, SkillTriggerStyle.Keyboard);
-        void OnAction3Canceled(InputAction.CallbackContext obj) => RequestAction(actionState3.actionID, SkillTriggerStyle.KeyboardRelease);
+        // Con los poderes como inventario, 1-2-3 eligen que va en la mano en vez de dispararlo, y
+        // soltar la tecla no hace nada: una carga la termina el boton que la empezo.
+        void OnAction1Started(InputAction.CallbackContext obj) { if (ControlSettings.PowerInventory) SelectSlot(SlotGolpe); else RequestAction(actionState1.actionID, SkillTriggerStyle.Keyboard); }
+        void OnAction1Canceled(InputAction.CallbackContext obj) { if (!ControlSettings.PowerInventory) RequestAction(actionState1.actionID, SkillTriggerStyle.KeyboardRelease); }
+        void OnAction2Started(InputAction.CallbackContext obj) { if (ControlSettings.PowerInventory) SelectSlot(SlotPoder); else RequestAction(actionState2.actionID, SkillTriggerStyle.Keyboard); }
+        void OnAction2Canceled(InputAction.CallbackContext obj) { if (!ControlSettings.PowerInventory) RequestAction(actionState2.actionID, SkillTriggerStyle.KeyboardRelease); }
+        void OnAction3Started(InputAction.CallbackContext obj) { if (ControlSettings.PowerInventory) SelectSlot(SlotTruco); else RequestAction(actionState3.actionID, SkillTriggerStyle.Keyboard); }
+        void OnAction3Canceled(InputAction.CallbackContext obj) { if (!ControlSettings.PowerInventory) RequestAction(actionState3.actionID, SkillTriggerStyle.KeyboardRelease); }
+
+        // ── Inventario de poderes (tipo Fortnite) ─────────────────────────────────────────────
+
+        public const int SlotGolpe = 0;
+        public const int SlotPoder = 1;
+        public const int SlotTruco = 2;
+        public const int SlotFierro = 3;
+        public const int SlotCount = 4;
+
+        /// <summary>Lo que el jugador local tiene en la mano: el click izquierdo usa esto.</summary>
+        public static int SelectedSlot { get; private set; }
+
+        /// <summary>Cambio lo que tiene en la mano (para la HUD).</summary>
+        public static event Action<int> SlotChanged;
+
+        /// <summary>La accion de una ranura, o null si esa ranura esta vacia (sin truco, sin arma).</summary>
+        public Actions.Action SlotAction(int slot)
+        {
+            ActionState state = slot == SlotGolpe ? actionState1 : slot == SlotPoder ? actionState2 : slot == SlotTruco ? actionState3 : null;
+            if (slot == SlotFierro)
+            {
+                return m_ServerCharacter != null && m_ServerCharacter.Weapon != Weapon.None
+                    ? GameDataSource.Instance.WeaponPrototype(m_ServerCharacter.Weapon)
+                    : null;
+            }
+
+            return state != null && GameDataSource.Instance.TryGetActionPrototypeByID(state.actionID, out var action) ? action : null;
+        }
+
+        /// <summary>
+        /// Si se puede tener en la mano. El arma sin balas no: se vuelve sola al golpe (ver
+        /// UpdatePowerInventory) y la rueda la saltea.
+        /// </summary>
+        bool SlotAvailable(int slot)
+        {
+            if (slot == SlotFierro && m_ServerCharacter != null && m_ServerCharacter.Ammo <= 0) return false;
+            return SlotAction(slot) != null;
+        }
+
+        void SelectSlot(int slot)
+        {
+            if (slot == SelectedSlot || !SlotAvailable(slot)) return;
+            SelectedSlot = slot;
+            CancelSkillInput();
+            SlotChanged?.Invoke(slot);
+        }
+
+        /// <summary>
+        /// Cierra la mira de zona (o la carga) que este abierta, sin tirar nada. Al cambiar de mano
+        /// el circulo del poder anterior quedaba en el piso esperando un click.
+        /// </summary>
+        void CancelSkillInput()
+        {
+            if (m_CurrentSkillInput == null) return;
+            var input = m_CurrentSkillInput;
+            m_CurrentSkillInput = null;
+            m_CurrentSkillInputButton = null;
+            m_SkillInputEndedFrame = Time.frameCount;
+            if (input != null) Destroy(input.gameObject);
+        }
+
+        /// <summary>Hasta cuando recarga cada poder, segun lo que avisa el servidor.</summary>
+        readonly Dictionary<ActionID, float> m_LocalCooldownUntil = new Dictionary<ActionID, float>();
+
+        bool IsOnLocalCooldown(ActionID actionID) =>
+            m_LocalCooldownUntil.TryGetValue(actionID, out var until) && Time.time < until;
+
+        /// <summary>La siguiente ranura con algo, para un lado o el otro, dando la vuelta.</summary>
+        void CycleSlot(int direction)
+        {
+            for (int i = 1; i < SlotCount; i++)
+            {
+                int slot = ((SelectedSlot + direction * i) % SlotCount + SlotCount) % SlotCount;
+                if (!SlotAvailable(slot)) continue;
+                SelectSlot(slot);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Usa lo que hay en la mano. Lo que se puede repetir se queda en la mano, como en Fortnite;
+        /// un poder de recarga larga la devuelve al golpe (ver <see cref="ReturnToGolpeIfSpent"/>).
+        /// </summary>
+        void UseSelectedSlot(InputAction sourceButton)
+        {
+            if (SelectedSlot == SlotFierro)
+            {
+                FireWeapon();
+                return;
+            }
+
+            var action = SlotAction(SelectedSlot);
+            if (action == null) return;
+            RequestAction(action.ActionID, SkillTriggerStyle.MouseClick, sourceButton: sourceButton);
+        }
+
+        /// <summary>Lo ultimo que se le dijo al servidor sobre el arma en la mano (null: nada todavia).</summary>
+        bool? m_SentFirearmDrawn;
+
+        /// <summary>
+        /// Avisa si el arma esta en la mano o guardada, para que todos la vean donde corresponde.
+        /// Con el inventario, en la mano solo si es lo elegido; sin el, siempre que haya arma.
+        /// </summary>
+        void SyncFirearmDrawn()
+        {
+            if (m_ServerCharacter.Weapon == Weapon.None)
+            {
+                m_SentFirearmDrawn = null;
+                return;
+            }
+
+            bool drawn = !ControlSettings.PowerInventory || SelectedSlot == SlotFierro;
+            if (m_SentFirearmDrawn == drawn) return;
+            m_SentFirearmDrawn = drawn;
+            m_ServerCharacter.CmdSetFirearmDrawn(drawn);
+        }
+
+        /// <summary>Rueda, botones del joystick y lo que se quedo sin arma: todo lo que cambia la mano.</summary>
+        void UpdatePowerInventory()
+        {
+            SyncFirearmDrawn();
+
+            if (!ControlSettings.PowerInventory)
+            {
+                if (SelectedSlot != SlotGolpe) { SelectedSlot = SlotGolpe; SlotChanged?.Invoke(SlotGolpe); }
+                return;
+            }
+
+            // Se quedo sin lo que tenia en la mano (perdio el arma, sin balas, cambio el basico): al golpe.
+            if (!SlotAvailable(SelectedSlot)) { SelectedSlot = SlotGolpe; SlotChanged?.Invoke(SlotGolpe); }
+
+            // La rueda: para abajo, la siguiente; como en Fortnite. Con Alt el mouse anda suelto.
+            var mouse = Mouse.current;
+            if (mouse != null && UnityEngine.Cursor.lockState == CursorLockMode.Locked)
+            {
+                float scroll = mouse.scroll.ReadValue().y;
+                if (scroll < -0.01f) CycleSlot(1);
+                else if (scroll > 0.01f) CycleSlot(-1);
+            }
+
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.rightShoulder.wasPressedThisFrame) CycleSlot(1);
+                if (pad.leftShoulder.wasPressedThisFrame) CycleSlot(-1);
+            }
+        }
         void OnAction5Performed(InputAction.CallbackContext obj) => RequestAction(GameDataSource.Instance.Emote1ActionPrototype.ActionID, SkillTriggerStyle.Keyboard);
         void OnAction6Performed(InputAction.CallbackContext obj) => RequestAction(GameDataSource.Instance.Emote2ActionPrototype.ActionID, SkillTriggerStyle.Keyboard);
         void OnAction7Performed(InputAction.CallbackContext obj) => RequestAction(GameDataSource.Instance.Emote3ActionPrototype.ActionID, SkillTriggerStyle.Keyboard);
@@ -694,13 +902,21 @@ namespace VersusD.Gameplay.UserInput
         {
             UpdateAimTarget();
             SendAimDirection();
+            UpdateSprintAndJump();
+            UpdatePowerInventory();
 
             // A charge started with a mouse button ends when that button comes back up. This has to
             // sit outside the click block below, because that block is skipped for as long as a
             // skill input is alive — which is precisely when the release matters. Tested by button
             // state rather than by a release event so a release that landed before the input
             // existed (a very fast click) still ends it on the next frame.
+            //
+            // Solo las cargas. La mira de zona (AoeActionInput) no termina al soltar: espera un
+            // segundo click, que la tira y la cierra sola. Soltarla aca le sacaba la referencia
+            // sin cerrarla, el circulo quedaba huerfano en el piso, y el click siguiente abria
+            // otro encima.
             if (m_CurrentSkillInput != null && m_CurrentSkillInputButton != null
+                && !(m_CurrentSkillInput is AoeActionInput)
                 && !m_CurrentSkillInputButton.IsPressed())
             {
                 ReleaseCurrentSkillInput();
@@ -711,7 +927,9 @@ namespace VersusD.Gameplay.UserInput
             // otherwise the hero can still run but every attack click is swallowed.
             if (m_CurrentSkillInput != null && (Time.time - m_SkillInputStartTime) > k_MaxSkillInputHoldSeconds)
             {
-                ReleaseCurrentSkillInput();
+                // Una mira de zona olvidada se cierra sin tirar; una carga se suelta y sale.
+                if (m_CurrentSkillInput is AoeActionInput) CancelSkillInput();
+                else ReleaseCurrentSkillInput();
             }
 
             // Not merely "no reticle up" but "no reticle up, and none went down this frame":
@@ -742,13 +960,25 @@ namespace VersusD.Gameplay.UserInput
                 // every frame off a pointer state that lags by one.
                 if ((leftPressed || rightPressed) && !blocked && !IsPointerOverClickableUI())
                 {
-                    if (leftPressed)
-                        RequestAction(actionState1.actionID, SkillTriggerStyle.MouseClick,
-                            sourceButton: m_TargetAction.action);
+                    if (ControlSettings.PowerInventory)
+                    {
+                        // Izquierdo: lo que esta en la mano. Derecho: el golpe, siempre, para no
+                        // tener que cambiar de mano para defenderse.
+                        if (leftPressed) UseSelectedSlot(m_TargetAction.action);
+                        else if (rightPressed)
+                            RequestAction(actionState1.actionID, SkillTriggerStyle.MouseClick,
+                                sourceButton: m_Skill1Action.action);
+                    }
+                    else
+                    {
+                        if (leftPressed)
+                            RequestAction(actionState1.actionID, SkillTriggerStyle.MouseClick,
+                                sourceButton: m_TargetAction.action);
 
-                    if (rightPressed)
-                        RequestAction(actionState2.actionID, SkillTriggerStyle.MouseClick,
-                            sourceButton: m_Skill1Action.action);
+                        if (rightPressed)
+                            RequestAction(actionState2.actionID, SkillTriggerStyle.MouseClick,
+                                sourceButton: m_Skill1Action.action);
+                    }
                 }
             }
         }
@@ -860,6 +1090,10 @@ namespace VersusD.Gameplay.UserInput
             if (TryGetGamepadAimDirection(out var padDir))
                 return pos + padDir * k_AimProjectionDistance;
 
+            // Camara al hombro: donde apunta la cruz del centro de la pantalla.
+            if (TryGetCrosshairPoint(out var crosshairPoint))
+                return crosshairPoint;
+
             // The cursor gives a real distance, not just a bearing, so use the point itself —
             // but only while the player has been moving it. A cursor left behind during a chase
             // points backwards, and for a dash that means dashing away from what you are chasing.
@@ -879,6 +1113,13 @@ namespace VersusD.Gameplay.UserInput
         {
             if (TryGetTouchAimDirection(out var touchDir)) return touchDir;
             if (TryGetGamepadAimDirection(out var padDir)) return padDir;
+
+            if (TryGetCrosshairPoint(out var crosshairPoint))
+            {
+                Vector3 toCrosshair = crosshairPoint - m_PhysicsWrapper.Transform.position;
+                toCrosshair.y = 0f;
+                if (toCrosshair.sqrMagnitude > 0.001f) return toCrosshair.normalized;
+            }
 
             // A cursor the player has not touched in a while is not an aim, it is a leftover.
             // Chasing somebody with WASD, the character runs PAST the place the mouse is still
@@ -979,6 +1220,59 @@ namespace VersusD.Gameplay.UserInput
             return forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
         }
 
+        readonly RaycastHit[] m_CrosshairHits = new RaycastHit[8];
+        int m_CrosshairMask = -1;
+
+        /// <summary>Hasta donde llega la mira de la camara al hombro, en metros.</summary>
+        const float k_CrosshairRange = 40f;
+
+        /// <summary>
+        /// Con la camara al hombro: el punto del mundo bajo la cruz del centro. Pega en el piso,
+        /// en una pared o en un personaje (nunca en el propio); si mira al cielo, se toma el punto
+        /// del rayo a la altura del personaje, o el alcance maximo hacia adelante.
+        /// </summary>
+        bool TryGetCrosshairPoint(out Vector3 point)
+        {
+            point = default;
+            if (!ShoulderCamera.Active) return false;
+
+            if (m_CrosshairMask == -1) m_CrosshairMask = LayerMask.GetMask("Ground", "Environment", "PCs", "NPCs", "Default");
+            var ray = ShoulderCamera.AimRay;
+            Vector3 pos = m_PhysicsWrapper.Transform.position;
+
+            int count = Physics.RaycastNonAlloc(ray, m_CrosshairHits, k_CrosshairRange + 10f, m_CrosshairMask,
+                QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = m_CrosshairHits[i];
+                // Lo que queda entre la camara y el personaje no cuenta, y el personaje propio tampoco.
+                if (hit.transform.IsChildOf(transform)) continue;
+                var self = hit.transform.GetComponentInParent<ServerCharacter>();
+                if (self == m_ServerCharacter) continue;
+                if (Vector3.Dot(hit.point - pos, ray.direction) < 0f) continue;
+                if (hit.distance < best)
+                {
+                    best = hit.distance;
+                    point = hit.point;
+                }
+            }
+
+            if (best < float.MaxValue) return true;
+
+            var plane = new Plane(Vector3.up, pos);
+            if (plane.Raycast(ray, out float enter) && enter < k_CrosshairRange + 10f)
+            {
+                point = ray.GetPoint(enter);
+                return true;
+            }
+
+            var flat = ray.direction;
+            flat.y = 0f;
+            point = pos + (flat.sqrMagnitude > 0.001f ? flat.normalized : FlatForward()) * k_CrosshairRange;
+            return true;
+        }
+
         /// <summary>Where the mouse cursor meets the ground, if there is a mouse and it hit.</summary>
         bool TryGetCursorGroundPoint(out Vector3 point)
         {
@@ -1036,18 +1330,112 @@ namespace VersusD.Gameplay.UserInput
         /// <para>Recomputed on a timer only to save physics queries; firing always resolves the
         /// assist fresh, so a stale frame here can never cost a hit.</para>
         /// </summary>
+        // ── Correr y saltar ───────────────────────────────────────────────────────────────────
+
+        bool m_SentSprint;
+        bool m_SprintToggled;
+
+        /// <summary>
+        /// Shift corre (mantenido o alternado, segun Ajustes ▸ Controles) y la barra salta. En el
+        /// celular se corre llevando el joystick a fondo, y se salta con el boton de la HUD.
+        /// </summary>
+        void UpdateSprintAndJump()
+        {
+            var keyboard = Keyboard.current;
+            bool shiftHeld = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+            bool shiftDown = keyboard != null && (keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame);
+            var pad = Gamepad.current;
+
+            if (ControlSettings.ToggleSprint && shiftDown) m_SprintToggled = !m_SprintToggled;
+
+            Vector2 move = m_MoveActionResolved != null ? m_MoveActionResolved.ReadValue<Vector2>() : Vector2.zero;
+            bool moving = (move + MobileMovementJoystick.MovementInput).sqrMagnitude > 0.01f;
+            // Al quedarse quieto se corta el "alternado": arrancar de nuevo es caminar.
+            if (!moving) m_SprintToggled = false;
+
+            bool sprint = (ControlSettings.ToggleSprint ? m_SprintToggled : shiftHeld)
+                          || (pad != null && pad.leftStickButton.isPressed)
+                          || MobileMovementJoystick.MovementInput.magnitude > 0.95f;
+
+            // Para la camara (mas angulo de vision al correr): corre de verdad solo si se mueve y
+            // le queda aire.
+            LocalSprinting = sprint && moving && m_ServerCharacter.StaminaFraction > 0.02f;
+
+            if (sprint != m_SentSprint)
+            {
+                m_SentSprint = sprint;
+                m_ServerCharacter.CmdSetSprint(sprint);
+            }
+
+            bool jump = (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                        || (pad != null && pad.buttonSouth.wasPressedThisFrame)
+                        || MobileJumpPressed;
+            MobileJumpPressed = false;
+            if (jump) m_ServerCharacter.CmdJump();
+
+            // El arma de fuego (solo extraccion): Q, el gatillo derecho o el boton del celular.
+            // Leido directo del teclado, como correr y saltar: no toca el .inputactions.
+            bool q = keyboard != null && keyboard.qKey.wasPressedThisFrame;
+            bool trigger = pad != null && pad.rightTrigger.wasPressedThisFrame;
+            bool mobileFire = MobileFirePressed;
+            MobileFirePressed = false;
+
+            if (ControlSettings.PowerInventory)
+            {
+                // Q pone el arma en la mano; el gatillo usa lo que haya en la mano. El boton del
+                // celular sigue disparando directo: alla no hay click.
+                if (q) SelectSlot(SlotFierro);
+                if (trigger) UseSelectedSlot(null);
+                if (mobileFire) FireWeapon();
+            }
+            else if (q || trigger || mobileFire)
+            {
+                FireWeapon();
+            }
+        }
+
+        /// <summary>Lo prende el boton de saltar del celular; se consume en el frame siguiente.</summary>
+        public static bool MobileJumpPressed { get; set; }
+
+        /// <summary>True mientras el jugador local esta corriendo (Shift con aire y moviendose).</summary>
+        public static bool LocalSprinting { get; private set; }
+
+        /// <summary>Cuando se puede volver a disparar, del lado del cliente: para el retroceso.</summary>
+        float m_NextLocalFire;
+
+        /// <summary>Lo prende el boton del arma del celular; se consume en el frame siguiente.</summary>
+        public static bool MobileFirePressed { get; set; }
+
+        /// <summary>
+        /// Pide el disparo del arma que lleva, si tiene balas. El servidor igual vuelve a mirar
+        /// arma, balas y modo: esto solo ahorra un pedido que no va a salir.
+        /// </summary>
+        void FireWeapon()
+        {
+            var weapon = m_ServerCharacter.Weapon;
+            if (weapon == Weapon.None || m_ServerCharacter.Ammo <= 0) return;
+            var prototype = GameDataSource.Instance.WeaponPrototype(weapon);
+            if (prototype == null) return;
+            RequestAction(prototype.ActionID, SkillTriggerStyle.Keyboard);
+
+            // El retroceso sale ya, sin esperar al servidor: esperar el viaje de ida y vuelta se
+            // siente como un arma que responde tarde. Solo si el enfriamiento local dejaria tirar.
+            if (Time.time >= m_NextLocalFire)
+            {
+                m_NextLocalFire = Time.time + WeaponRules.ReuseSeconds(weapon);
+                ShoulderCamera.Kick(weapon == Weapon.Escopeta ? 2.6f : weapon == Weapon.Bengalero ? 1.6f : 1.1f);
+            }
+        }
+
         void UpdateAimTarget()
         {
             if (Time.time - m_LastAimTargetUpdate < k_AimTargetInterval) return;
             m_LastAimTargetUpdate = Time.time;
 
-            bool found = TryGetAimAssistTarget(GetAimDirection(), out var foe);
-            ulong bestNetId = found ? (ulong)(uint)foe.netId : 0;
-
-            // Kept locally so the aim line can be drawn from this frame's answer. TargetId is a
-            // server SyncVar and only catches up a round-trip later, which on a real server is long
-            // enough for the drawn line to visibly trail the cursor.
-            m_LocalAssistTarget = found ? foe.GetComponent<ServerCharacter>() : null;
+            // Sin autoseleccion: lo unico que queda es saber si hay un rival justo bajo la mira,
+            // para ponerla roja. No se traba en nadie ni corrige el tiro.
+            m_LocalAssistTarget = FoeUnderCrosshair();
+            const ulong bestNetId = 0;
 
             // Compare against what we last *sent*, not only against the SyncVar: the SyncVar takes
             // a round-trip to reflect the change, so against a remote server this would otherwise
@@ -1055,9 +1443,8 @@ namespace VersusD.Gameplay.UserInput
             if (bestNetId == m_LastSentTargetId || bestNetId == m_ServerCharacter.TargetId) return;
             m_LastSentTargetId = bestNetId;
 
-            // Drives the existing Target action, which is what puts the reticle under a foe. It no
-            // longer turns the character to face them: the body follows movement, and an attack
-            // plants it on the aim for the length of the swing (ServerCharacterMovement.LockFacing).
+            // Con la autoseleccion afuera esto solo limpia el objetivo del servidor si quedo alguno
+            // (de antes, o de un poder que lo marco): nadie queda trabado.
             SendInput(new ActionRequestData
             {
                 ActionID = GameDataSource.Instance.GeneralTargetActionPrototype.ActionID,
@@ -1076,7 +1463,8 @@ namespace VersusD.Gameplay.UserInput
         {
             if (Time.time - m_LastSentAimTime < k_AimSendRateSeconds) return;
 
-            Vector3 aim = GetAimDirection();
+            // Con inclinacion: el tiro cargado sale con la mira del momento, arriba o abajo.
+            Vector3 aim = AimDirection3D(GetAimDirection());
             if (m_LastSentAimDirection != Vector3.zero &&
                 Vector3.Angle(m_LastSentAimDirection, aim) < k_AimSendMinDegrees)
             {
@@ -1096,6 +1484,50 @@ namespace VersusD.Gameplay.UserInput
         /// <para>This is now the <i>only</i> targeting in the game. It both draws the reticle and
         /// corrects the shot, which is what keeps the two honest.</para>
         /// </summary>
+        /// <summary>
+        /// El rival que esta justo debajo de la mira (el rayo de la camara al hombro), o null.
+        /// Solo para pintar la mira: no elige objetivo ni cambia hacia donde sale nada.
+        /// </summary>
+        /// <summary>
+        /// La direccion del tiro en 3D: desde la altura del arma hasta lo que esta bajo la mira.
+        /// Sin camara al hombro (o sin nada bajo la mira) es la plana de siempre.
+        /// </summary>
+        Vector3 AimDirection3D(Vector3 flat)
+        {
+            if (!ShoulderCamera.Active) return flat;
+            var ray = ShoulderCamera.AimRay;
+            int mask = LayerMask.GetMask("PCs", "NPCs", "Environment", "Ground", "Default");
+            Vector3 aimPoint = ray.origin + ray.direction * 60f;
+            var hits = Physics.RaycastAll(ray, 60f, mask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            foreach (var hit in hits)
+            {
+                // Lo propio no cuenta: la camara esta atras del personaje y el rayo lo cruza.
+                if (hit.collider.transform.root == transform.root) continue;
+                if (hit.distance < best) { best = hit.distance; aimPoint = hit.point; }
+            }
+
+            var muzzle = transform.position + Vector3.up * VersusD.Gameplay.Actions.FirearmAction.MuzzleHeight;
+            var dir = aimPoint - muzzle;
+            return dir.sqrMagnitude > 0.01f ? dir.normalized : flat;
+        }
+
+        ServerCharacter FoeUnderCrosshair()
+        {
+            if (!ShoulderCamera.Active) return null;
+            if (!Physics.Raycast(ShoulderCamera.AimRay, out var hit, k_AimAssistRange + 15f, m_AimCandidateMask,
+                    QueryTriggerInteraction.Collide))
+            {
+                return null;
+            }
+
+            var candidate = hit.collider.GetComponentInParent<ServerCharacter>();
+            if (candidate == null || candidate == m_ServerCharacter) return null;
+            if (candidate.LifeState != LifeState.Alive) return null;
+            if (!candidate.IsNpc && !GameDataSource.IsPvPMode) return null;
+            return IsTeammate(candidate) ? null : candidate;
+        }
+
         bool TryGetAimAssistTarget(Vector3 aimDir, out NetworkIdentity foe)
         {
             foe = null;
@@ -1129,6 +1561,8 @@ namespace VersusD.Gameplay.UserInput
                 if ((ulong)(uint)candidate.netId == myNetId) continue;
                 if (candidate.LifeState != LifeState.Alive) continue;
                 if (!candidate.IsNpc && !GameDataSource.IsPvPMode) continue;
+                // Por equipos la mira no se traba en un compañero: no le haria daño.
+                if (IsTeammate(candidate)) continue;
                 if (candidate.physicsWrapper == null) continue;
 
                 Vector3 foePos = candidate.physicsWrapper.Transform.position;

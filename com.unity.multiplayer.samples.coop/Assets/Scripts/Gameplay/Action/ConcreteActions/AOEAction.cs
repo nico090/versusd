@@ -63,6 +63,7 @@ namespace VersusD.Gameplay.Actions
                 ? new[] { "NPCs", "PCs" }
                 : new[] { "NPCs" };
             var colliders = Physics.OverlapSphere(m_Data.Position, Config.Radius, LayerMask.GetMask(layers));
+            VersusD.Gameplay.GameState.ServerImpacts.Blast(m_Data.Position, Config.Radius, parent);
             for (var i = 0; i < colliders.Length; i++)
             {
                 var enemy = colliders[i].GetComponent<IDamageable>();

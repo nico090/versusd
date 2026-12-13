@@ -93,6 +93,7 @@ namespace VersusD.Gameplay.Actions
                 : new[] { "NPCs" };
 
             var colliders = Physics.OverlapSphere(centre, NovaRadius, LayerMask.GetMask(layers));
+            VersusD.Gameplay.GameState.ServerImpacts.Blast(centre, NovaRadius, parent, VersusD.Gameplay.VisualEffects.ClientMayhem.Kind.Frost);
 
             m_Victims.Clear();
             for (int i = 0; i < colliders.Length; i++)

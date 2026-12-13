@@ -163,14 +163,14 @@ namespace VersusD.Gameplay.UI
             if (gap < 1f)
             {
                 return $"En los últimos {doubleAt} los kills de jugador valen el doble, " +
-                       "y justo ahí aparece el boss.\n\n" +
+                       "y justo ahí entra El Referí.\n\n" +
                        "Las dos cosas pasan a la vez a propósito: no te alcanza el tiempo para " +
                        "las dos, así que hay que elegir.";
             }
 
-            return $"El boss aparece cuando queda {Duration(DeathmatchRules.BossSpawnTimeRemaining)}. " +
+            return $"El Referí entra a la cancha cuando queda {Duration(DeathmatchRules.BossSpawnTimeRemaining)}. " +
                    $"En los últimos {doubleAt}, además, los kills de jugador valen el doble.\n\n" +
-                   $"Esos {Duration(gap)} de diferencia son la ventana para empezar el boss antes " +
+                   $"Esos {Duration(gap)} de diferencia son la ventana para ir a buscar al Referí antes " +
                    "de que se abra la caza. Si seguís ahí cuando empieza, sos el blanco más caro " +
                    "del mapa.";
         }
@@ -186,15 +186,15 @@ namespace VersusD.Gameplay.UI
                 new Page(
                     "TODOS CONTRA TODOS",
                     $"Una partida dura {matchLength} y gana el que más puntos junte.\n\n" +
-                    "No hay equipos: cada jugador va por su cuenta, y el mapa además está lleno " +
-                    "de imps que no son de nadie.",
+                    "Cada uno juega con sus colores y va por su cuenta, y la cancha además está " +
+                    "llena de jueces de línea que no son de nadie.",
                     UIIcons.Icon.Swords),
 
                 new Page(
                     "CÓMO SE PUNTÚA",
-                    $"Matar a otro jugador: {DeathmatchRules.PointsPerPlayerKill} puntos.\n" +
-                    $"Matar un imp: {DeathmatchRules.PointsPerNpcKill} punto.\n" +
-                    $"Rematar al boss: {DeathmatchRules.PointsPerBossKill} puntos.\n\n" +
+                    $"Dejar tirado a otro jugador: {DeathmatchRules.PointsPerPlayerKill} puntos.\n" +
+                    $"Bajar a un juez de línea: {DeathmatchRules.PointsPerNpcKill} punto.\n" +
+                    $"Bajar al Referí: {DeathmatchRules.PointsPerBossKill} puntos.\n\n" +
                     "Morir no te resta. Lo que perdés es el tiempo que tardás en volver: " +
                     $"{Mathf.RoundToInt(DeathmatchRules.RespawnDelay)} segundos.",
                     UIIcons.Icon.Trophy),
@@ -203,31 +203,31 @@ namespace VersusD.Gameplay.UI
 
                 new Page(
                     "ZONAS DEL MAPA",
-                    "Cada tanto aparecen círculos de colores en el piso:\n\n" +
-                    "Verde: te cura mientras estés adentro.\n" +
-                    "Rojo: te lastima mientras estés adentro.\n" +
-                    $"Azul: velocidad aumentada por {boonSeconds} s.\n" +
-                    $"Violeta: daño doble por {boonSeconds} s.\n\n" +
-                    "El azul y el violeta te los llevás puestos al salir. El verde y el rojo, no.",
+                    "Cada tanto se arma algo en la cancha:\n\n" +
+                    "El puesto de chori (verde): te cura mientras estés ahí.\n" +
+                    "El gas lacrimógeno (rojo): te lastima mientras estés adentro.\n" +
+                    $"La avalancha (azul): corrés más rápido por {boonSeconds} s.\n" +
+                    $"Las bengalas (violeta): pegás el doble por {boonSeconds} s.\n\n" +
+                    "La avalancha y las bengalas te las llevás puestas al salir. El chori y el gas, no.",
                     UIIcons.Icon.Flag),
 
                 new Page(
                     "CONTROLES",
                     "Moverte: WASD o el joystick.\n" +
                     "Click izquierdo: ataque básico.\n" +
-                    "Click derecho: el poder de tu clase.\n" +
-                    "1, 2, 3: habilidades.\n" +
+                    "Click derecho: la jugada de tu puesto.\n" +
+                    "1, 2, 3: las otras jugadas.\n" +
                     "Escape: pausa y ajustes.\n\n" +
-                    "La mira se ajusta sola hacia el enemigo al que estés apuntando.",
+                    "La mira se ajusta sola hacia el rival al que estés apuntando.",
                     UIIcons.Icon.Bolt),
 
                 new Page(
-                    "LAS CUATRO CLASES",
-                    "Tank: aguanta y controla. Congela y embiste.\n" +
-                    "Rogue: rápido y frágil. Sigilo y golpes de apertura.\n" +
-                    "Archer: pega de lejos, pero es el que menos vida tiene.\n" +
-                    "Mage: daño en área, cura y un meteorito telegrafiado.\n\n" +
-                    "Ninguna gana sola: la que te conviene depende de quién más esté jugando.",
+                    "LOS CUATRO PUESTOS",
+                    "El Caudillo: aguanta y manda, a palazos. Hace tiempo y barre.\n" +
+                    "El Gacho: rápido y frágil, con la faca. Desaparece del partido y gambetea.\n" +
+                    "El Chucky: tira piedras de lejos, pero es el que menos aguanta.\n" +
+                    "El Turro: molotovs, la agüita del masajista y una molotov grande que cae del cielo.\n\n" +
+                    "Ninguno gana solo: el que te conviene depende de quién más esté jugando.",
                     UIIcons.Icon.Shield),
             };
         }
@@ -300,6 +300,12 @@ namespace VersusD.Gameplay.UI
         }
 
         // ── Flow ──────────────────────────────────────────────────────────────────────────────
+
+        /// <summary>Abre el instructivo desde otra pantalla.</summary>
+        public static void OpenWizard()
+        {
+            if (s_Instance != null) s_Instance.Open();
+        }
 
         public void Open()
         {

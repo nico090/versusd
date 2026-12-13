@@ -99,7 +99,8 @@ namespace VersusD.Gameplay.GameplayObjects.Character.AI
             if (potentialFoe == null ||
                 potentialFoe.IsNpc ||
                 potentialFoe.LifeState != LifeState.Alive ||
-                potentialFoe.IsStealthy)
+                potentialFoe.IsStealthy ||
+                potentialFoe.IsExtracted)
             {
                 return false;
             }

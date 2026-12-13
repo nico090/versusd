@@ -154,5 +154,17 @@ namespace VersusD.Tests.Runtime
             Assert.AreEqual(DeathmatchRules.PointsPerPlayerKill * DeathmatchRules.DoubleKillsMultiplier,
                 DeathmatchScoring.PlayerKillValue(MatchPhase.DoubleKills));
         }
+
+        [Test]
+        public void CaerseDelEscenarioEsMasQueBajarDeUnTecho()
+        {
+            // Bajar de una tarima o un techo no mata; caer al vacio si.
+            Assert.IsFalse(DeathmatchRules.FellOff(-0.5f, 0f));
+            Assert.IsFalse(DeathmatchRules.FellOff(-DeathmatchRules.FallDeathDepth + 0.1f, 0f));
+            Assert.IsTrue(DeathmatchRules.FellOff(-DeathmatchRules.FallDeathDepth - 0.1f, 0f));
+            // El piso es donde aparecio, no el cero del mundo.
+            Assert.IsFalse(DeathmatchRules.FellOff(-3f, 2f));
+            Assert.IsTrue(DeathmatchRules.FellOff(-5f, 2f));
+        }
     }
 }

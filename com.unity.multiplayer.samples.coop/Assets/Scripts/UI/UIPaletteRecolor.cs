@@ -40,7 +40,25 @@ namespace VersusD.Gameplay.UI
 
             /// <summary>Leaving, closing, destroying — the magenta family.</summary>
             Danger,
+
+            /// <summary>
+            /// Toon sobre arte que ya tiene sus colores (iconos, retratos): conserva el tono, lo
+            /// satura y corta el brillo en bandas planas. No cambia de que color es nada.
+            /// </summary>
+            KeepHue,
         }
+
+        /// <summary>Cuantas bandas planas de luz quedan: cel shading de dibujo animado.</summary>
+        const int k_Bands = 10;
+
+        /// <summary>Grosor en pixeles del contorno de tinta alrededor de cada silueta.</summary>
+        const int k_OutlinePixels = 0;
+
+        static readonly Color k_Ink = new Color(0.05f, 0.05f, 0.12f, 1f);
+
+        /// <summary>Corta un valor de 0 a 1 en <see cref="k_Bands"/> escalones.</summary>
+        static float Band(float t) =>
+            Mathf.Clamp01(Mathf.Floor(Mathf.Clamp01(t) * k_Bands * 0.999f) / (k_Bands - 1));
 
         /// <summary>
         /// Ramp stops, dark to light. Deliberately not a straight line between two colours: the
@@ -50,19 +68,20 @@ namespace VersusD.Gameplay.UI
         /// </summary>
         static readonly (float at, Color color)[] k_Cold =
         {
-            (0f, new Color(0.030f, 0.028f, 0.052f)),
-            (0.35f, new Color(0.105f, 0.115f, 0.210f)),
-            (0.62f, new Color(0.250f, 0.400f, 0.780f)),
-            (0.84f, new Color(0.560f, 0.470f, 0.930f)),
-            (1f, new Color(0.910f, 0.930f, 1f)),
+            // Toon de Caminito: las cuatro bandas caen en azul tinta, azul cobalto, turquesa y
+            // amarillo girasol, como una chapa pintada al sol.
+            (0f, new Color(0.050f, 0.100f, 0.300f)),
+            (0.34f, new Color(0.100f, 0.300f, 0.750f)),
+            (0.67f, new Color(0.200f, 0.700f, 0.820f)),
+            (1f, new Color(1f, 0.850f, 0.250f)),
         };
 
         static readonly (float at, Color color)[] k_Danger =
         {
-            (0f, new Color(0.055f, 0.020f, 0.045f)),
-            (0.38f, new Color(0.260f, 0.060f, 0.160f)),
-            (0.70f, new Color(0.760f, 0.190f, 0.430f)),
-            (1f, new Color(1f, 0.780f, 0.900f)),
+            (0f, new Color(0.300f, 0.050f, 0.090f)),
+            (0.34f, new Color(0.700f, 0.120f, 0.180f)),
+            (0.67f, new Color(1f, 0.300f, 0.300f)),
+            (1f, new Color(1f, 0.740f, 0.640f)),
         };
 
         static readonly Dictionary<Sprite, Sprite> s_Cache = new Dictionary<Sprite, Sprite>();
@@ -143,10 +162,23 @@ namespace VersusD.Gameplay.UI
                     continue;
                 }
 
+                if (ramp == Ramp.KeepHue)
+                {
+                    Color.RGBToHSV(pixel, out float h, out float s, out float v);
+                    // Saturado y en bandas: el mismo dibujo, pintado con marcador.
+                    s = Mathf.Clamp01(s * 1.12f);
+                    v = Mathf.Lerp(0.22f, 1f, Band(v));
+                    var toon = Color.HSVToRGB(h, s, v);
+                    pixels[i] = new Color(toon.r, toon.g, toon.b, pixel.a);
+                    continue;
+                }
+
                 float luma = Luma(pixel);
-                var mapped = Sample(stops, stretch ? (luma - darkest) / range : luma);
+                var mapped = Sample(stops, Band(stretch ? (luma - darkest) / range : luma));
                 pixels[i] = new Color(mapped.r, mapped.g, mapped.b, pixel.a);
             }
+
+            AddInkOutline(pixels, texture.width, texture.height);
 
             var copy = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false)
             {
@@ -173,6 +205,61 @@ namespace VersusD.Gameplay.UI
             result.hideFlags = HideFlags.HideAndDontSave;
 
             return result;
+        }
+
+        /// <summary>
+        /// Contorno de tinta: cada pixel transparente que toca una silueta (a
+        /// <see cref="k_OutlinePixels"/> o menos) se pinta de tinta. Crece hacia afuera, asi no
+        /// se come el dibujo. Un arte sin transparencias (un fondo lleno) queda igual.
+        /// </summary>
+        static void AddInkOutline(Color[] pixels, int width, int height)
+        {
+            // Sin contorno: el trazo de tinta alrededor de cada imagen las hacia ver toscas.
+            if (k_OutlinePixels <= 0 || width * height != pixels.Length)
+            {
+                return;
+            }
+
+            var solid = new bool[pixels.Length];
+            bool anyHole = false;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                solid[i] = pixels[i].a >= 0.5f;
+                anyHole |= !solid[i];
+            }
+
+            if (!anyHole)
+            {
+                return;
+            }
+
+            const int r = k_OutlinePixels;
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int i = y * width + x;
+                    if (solid[i]) continue;
+
+                    bool touches = false;
+                    for (int dy = -r; dy <= r && !touches; dy++)
+                    {
+                        int ny = y + dy;
+                        if (ny < 0 || ny >= height) continue;
+                        for (int dx = -r; dx <= r; dx++)
+                        {
+                            int nx = x + dx;
+                            if (nx < 0 || nx >= width || dx * dx + dy * dy > r * r + 1) continue;
+                            if (solid[ny * width + nx]) { touches = true; break; }
+                        }
+                    }
+
+                    if (touches)
+                    {
+                        pixels[i] = k_Ink;
+                    }
+                }
+            }
         }
 
         /// <summary>

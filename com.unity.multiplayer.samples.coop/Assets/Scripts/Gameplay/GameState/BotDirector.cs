@@ -26,6 +26,12 @@ namespace VersusD.Gameplay.GameState
 
         /// <summary>Se acabo la seleccion: dejar de manejarlos desde esa pantalla.</summary>
         void EndCharSelect();
+
+        /// <summary>
+        /// Todos los que estan en la sala se pusieron listos. Si todavia faltan bots, los mete en
+        /// ese momento y devuelve true: la sala no se cierra hasta que ellos tambien esten listos.
+        /// </summary>
+        bool HoldSessionOpen();
     }
 
     /// <summary>
@@ -51,5 +57,7 @@ namespace VersusD.Gameplay.GameState
             Current?.BeginCharSelect(charSelectState);
 
         public static void EndCharSelect() => Current?.EndCharSelect();
+
+        public static bool HoldSessionOpen() => Current?.HoldSessionOpen() ?? false;
     }
 }

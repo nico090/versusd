@@ -307,8 +307,39 @@ namespace VersusD.ConnectionManagement
             var t = LrmTransport;
             if (t != null && !t.Available())
             {
+                string host = RelayHost(t.serverIP);
+                if (host != t.serverIP)
+                {
+                    Debug.LogWarning($"[LRM] serverIP '{t.serverIP}' no es un host: se usa '{host}'. " +
+                                     "El relay va por UDP al puerto serverPort, sin http:// ni puerto.");
+                    t.serverIP = host;
+                }
+
                 t.ConnectToRelay();
             }
+        }
+
+        /// <summary>
+        /// El host del relay a partir de lo que haya en el Inspector: le saca un <c>http://</c>, una
+        /// ruta o un <c>:puerto</c> pegados por error (pasa al copiar la URL del master), porque
+        /// kcp2k lo trata como nombre de host y falla con <c>DnsResolve</c>.
+        /// </summary>
+        public static string RelayHost(string configured)
+        {
+            if (string.IsNullOrWhiteSpace(configured)) return configured;
+
+            string host = configured.Trim();
+            int scheme = host.IndexOf("://", System.StringComparison.Ordinal);
+            if (scheme >= 0) host = host.Substring(scheme + 3);
+
+            int slash = host.IndexOf('/');
+            if (slash >= 0) host = host.Substring(0, slash);
+
+            // Un solo ':' es host:puerto; mas de uno es una IPv6 y se deja como esta.
+            int colon = host.IndexOf(':');
+            if (colon >= 0 && colon == host.LastIndexOf(':')) host = host.Substring(0, colon);
+
+            return host;
         }
 
         public void RequestShutdown()

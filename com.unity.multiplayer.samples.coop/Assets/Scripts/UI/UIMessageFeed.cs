@@ -55,7 +55,7 @@ namespace VersusD.Gameplay.UI
 
         void OnDoorStateChangedEvent(DoorStateChangedEventMessage eventMessage)
         {
-            DisplayMessage(eventMessage.IsDoorOpen ? "The Door has been opened!" : "The Door is closing.");
+            DisplayMessage(eventMessage.IsDoorOpen ? "¡Se abrió la puerta!" : "La puerta se está cerrando.");
         }
 
         void OnConnectionEvent(ConnectionEventMessage eventMessage)
@@ -88,11 +88,11 @@ namespace VersusD.Gameplay.UI
                     switch (eventMessage.NewLifeState)
                     {
                         case LifeState.Alive:
-                            DisplayMessage($"{eventMessage.CharacterName} has been reanimated!");
+                            DisplayMessage($"¡{eventMessage.CharacterName} volvió a la cancha!");
                             break;
                         case LifeState.Fainted:
                         case LifeState.Dead:
-                            DisplayMessage($"{eventMessage.CharacterName} has been defeated!");
+                            DisplayMessage($"{eventMessage.CharacterName} quedó tirado.");
                             break;
                         default:
                             throw new ArgumentOutOfRangeException();

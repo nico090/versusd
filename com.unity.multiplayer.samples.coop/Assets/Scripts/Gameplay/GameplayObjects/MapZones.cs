@@ -17,6 +17,14 @@ namespace VersusD.Gameplay.GameplayObjects
 
         /// <summary>Red. Hurts while you stand in it.</summary>
         Hazard,
+
+        /// <summary>
+        /// Una salida del modo extraccion. No tiene efecto por tick: la maneja
+        /// <c>ServerExtractionDirector</c>, que cuenta cuanto tiempo lleva cada jugador adentro.
+        /// Va en la misma lista que las otras zonas para que el cliente la dibuje con el mismo
+        /// codigo y la HUD la encuentre en el mismo lugar.
+        /// </summary>
+        Extraction,
     }
 
     /// <summary>
@@ -105,7 +113,57 @@ namespace VersusD.Gameplay.GameplayObjects
                 case ZoneKind.Speed: return new Color(0.25f, 0.65f, 1f);
                 case ZoneKind.Damage: return new Color(0.72f, 0.35f, 1f);
                 case ZoneKind.Hazard: return new Color(1f, 0.25f, 0.22f);
+                // Verde de cartel de salida de emergencia: lo primero que el ojo busca en un estadio.
+                case ZoneKind.Extraction: return new Color(0.20f, 1f, 0.55f);
                 default: return Color.white;
+            }
+        }
+
+        /// <summary>Nombre de la zona, igual en el cartel que flota sobre ella y en la HUD.</summary>
+        public static string TitleFor(ZoneKind kind)
+        {
+            switch (kind)
+            {
+                case ZoneKind.Heal: return "PUESTO DE CHORI";
+                case ZoneKind.Speed: return "AVALANCHA";
+                case ZoneKind.Damage: return "BENGALAS";
+                case ZoneKind.Hazard: return "GAS LACRIMÓGENO";
+                case ZoneKind.Extraction: return "SALIDA";
+                default: return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Lo que hace, en dos o tres palabras: va debajo del nombre en el cartel 3D, que se lee de
+        /// lejos y en movimiento, antes de pisar la zona.
+        /// </summary>
+        public static string EffectFor(ZoneKind kind)
+        {
+            switch (kind)
+            {
+                case ZoneKind.Heal: return "+ VIDA";
+                case ZoneKind.Speed: return "+ VELOCIDAD";
+                case ZoneKind.Damage: return "DAÑO x2";
+                case ZoneKind.Hazard: return "¡TE SACA VIDA!";
+                case ZoneKind.Extraction: return "SALÍ CON EL BOTÍN";
+                default: return string.Empty;
+            }
+        }
+
+        /// <summary>La explicacion completa, para la HUD cuando ya estas adentro.</summary>
+        /// <remarks>Los segundos salen de las mismas constantes que aplica el servidor, para que el
+        /// texto no quede mintiendo si alguien retoca el balance.</remarks>
+        public static string DetailFor(ZoneKind kind)
+        {
+            switch (kind)
+            {
+                case ZoneKind.Heal: return "Recuperás vida mientras estés adentro";
+                case ZoneKind.Speed: return $"Velocidad aumentada por {BoonSeconds:0} s";
+                case ZoneKind.Damage: return $"Daño doble por {BoonSeconds:0} s";
+                case ZoneKind.Hazard: return "Perdés vida mientras estés adentro";
+                case ZoneKind.Extraction:
+                    return $"Aguantá adentro {Configuration.ExtractionRules.ExtractSeconds:0} s para salir con el botín";
+                default: return string.Empty;
             }
         }
     }

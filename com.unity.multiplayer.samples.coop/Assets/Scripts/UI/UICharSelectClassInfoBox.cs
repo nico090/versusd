@@ -3,6 +3,7 @@ using VersusD.Gameplay.Configuration;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VersusD.Gameplay.UI.Style;
 using Action = VersusD.Gameplay.Actions.Action;
 
 namespace VersusD.Gameplay.UI
@@ -38,7 +39,7 @@ namespace VersusD.Gameplay.UI
         [SerializeField]
         [Tooltip("Message shown in the char-select screen. {0} will be replaced with the player's seat number")]
         [Multiline]
-        private string m_WelcomeMsg = "Welcome, P{0}!";
+        private string m_WelcomeMsg = "¡Bienvenido, J{0}!";
         [SerializeField]
         [Tooltip("Format of tooltips. {0} is skill name, {1} is skill description. Html-esque tags allowed!")]
         [Multiline]
@@ -70,7 +71,7 @@ namespace VersusD.Gameplay.UI
 
             m_Checkmark.SetActive(m_IsLockedIn);
 
-            m_ClassLabel.text = characterClass.DisplayedName;
+            m_ClassLabel.text = FootballNames.Name(characterClass.DisplayedName);
             m_ClassBanner.sprite = characterClass.ClassBannerLit;
 
             ConfigureSkillIcon(m_Skill1, characterClass.Skill1);
@@ -87,11 +88,13 @@ namespace VersusD.Gameplay.UI
             else
             {
                 iconSlot.gameObject.SetActive(true);
-                iconSlot.sprite = action.Config.Icon;
+                // Los mismos iconos que la barra de la partida, no los dibujos del sample.
+                UIPowerIcons.Apply(iconSlot, action.Config.DisplayedName, action.Config.Icon);
                 UITooltipDetector tooltipDetector = iconSlot.GetComponent<UITooltipDetector>();
                 if (tooltipDetector)
                 {
-                    tooltipDetector.SetText(string.Format(m_TooltipFormat, action.Config.DisplayedName, action.Config.Description));
+                    tooltipDetector.SetText(string.Format(m_TooltipFormat, FootballNames.Name(action.Config.DisplayedName),
+                        FootballNames.Description(action.Config.DisplayedName, action.Config.Description)));
                 }
             }
         }

@@ -3,7 +3,10 @@ using System.Text;
 using Mirror;
 using VersusD.ConnectionManagement;
 using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
 using VersusD.Gameplay.GameState;
+using TMPro;
+using VersusD.Gameplay.UI.Style;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,17 +41,30 @@ namespace VersusD.Gameplay.UI
                 new GameObject("DeathmatchHUD").AddComponent<DeathmatchHUD>();
         }
 
-        [SerializeField] Text m_TimerText;
+        TextMeshProUGUI m_TimerText;
 
         /// <summary>
         /// The word under the clock while the warm-up runs. The countdown up there is standing in
         /// for the match clock, and a green number on its own does not say which of the two it is;
         /// this does, for anyone who joined after the banner had already come and gone.
         /// </summary>
-        [SerializeField] Text m_TimerLabel;
-        [SerializeField] Text m_ScoreboardText;
-        [SerializeField] Text m_AnnouncementText;
-        [SerializeField] Text m_KillFeedText;
+        TextMeshProUGUI m_TimerLabel;
+        TextMeshProUGUI m_ScoreboardText;
+        TextMeshProUGUI m_AnnouncementText;
+
+        /// <summary>El rotulo rojo del marcador de arriba: el modo, o CALENTAMIENTO.</summary>
+        Image m_ModeTag;
+
+        /// <summary>Futbol: los dos equipos a los costados del reloj, cada uno con su color y sus goles.</summary>
+        Image m_TeamPlateA, m_TeamPlateB;
+        TextMeshProUGUI m_TeamTextA, m_TeamTextB;
+        string m_TeamSignature;
+
+        /// <summary>La placa inclinada detras del anuncio; toma su color.</summary>
+        Image m_AnnouncementPlate;
+
+        /// <summary>Las filas del feed, cada una en su placa oscura, de arriba para abajo.</summary>
+        readonly List<(Image plate, TextMeshProUGUI text)> m_FeedRows = new List<(Image, TextMeshProUGUI)>();
 
         NetworkGameState m_NetworkGameState;
 
@@ -78,7 +94,22 @@ namespace VersusD.Gameplay.UI
 
         readonly List<(string text, float expiresAt)> m_KillFeed = new List<(string, float)>();
 
+        /// <summary>Racha de cada jugador en el feed: cuantas bajas seguidas y cuando fue la ultima.</summary>
+        readonly Dictionary<string, (int count, float at)> m_Streaks = new Dictionary<string, (int, float)>();
+
+        /// <summary>
+        /// Semilla del relato. Arranca al azar y avanza con cada frase, asi dos bajas seguidas no
+        /// se relatan igual. Es solo texto local: no hace falta que coincida entre clientes.
+        /// </summary>
+        int m_RelatoSeed;
+
         static readonly Color k_DoubleKillsColor = HudSkin.Gold; // the x2 marker is a reward
+
+        /// <summary>Extraccion: el azul de las luces del patrullero, para "cae la cana".</summary>
+        static readonly Color k_PoliceColor = new Color(0.36f, 0.56f, 1f, 1f);
+
+        /// <summary>El titulo del marcador, que cambia con el modo.</summary>
+        TextMeshProUGUI m_ScoreboardHeader;
 
         /// <summary>
         /// Warm-up countdown: violet, so it can't be mistaken for the match clock (blue) or for
@@ -97,6 +128,8 @@ namespace VersusD.Gameplay.UI
 
         void Start()
         {
+            // En Start y no en el inicializador: Unity no deja usar Random en el constructor.
+            m_RelatoSeed = UnityEngine.Random.Range(0, int.MaxValue);
             TryFindAndSubscribe();
         }
 
@@ -109,6 +142,7 @@ namespace VersusD.Gameplay.UI
             }
 
             TickLocalTimer();
+            RefreshTeams();
             ExpireAnnouncement();
             ExpireKillFeed();
         }
@@ -124,6 +158,9 @@ namespace VersusD.Gameplay.UI
             m_NetworkGameState.OnPhaseChangedEvent += OnPhaseChanged;
             m_NetworkGameState.OnPhaseAnnouncedEvent += OnPhaseAnnounced;
             m_NetworkGameState.OnKillFeedEvent += OnKill;
+            m_NetworkGameState.OnRaidFeedEvent += OnRaidFeed;
+            m_NetworkGameState.OnGoalEvent += OnGoal;
+            m_NetworkGameState.OnTeamGoalEvent += OnTeamGoal;
             m_NetworkGameState.Scores.Callback += OnScoresChanged;
 
             m_DisplayedTime = m_NetworkGameState.TimeRemaining;
@@ -140,6 +177,9 @@ namespace VersusD.Gameplay.UI
             m_NetworkGameState.OnPhaseChangedEvent -= OnPhaseChanged;
             m_NetworkGameState.OnPhaseAnnouncedEvent -= OnPhaseAnnounced;
             m_NetworkGameState.OnKillFeedEvent -= OnKill;
+            m_NetworkGameState.OnRaidFeedEvent -= OnRaidFeed;
+            m_NetworkGameState.OnGoalEvent -= OnGoal;
+            m_NetworkGameState.OnTeamGoalEvent -= OnTeamGoal;
             m_NetworkGameState.Scores.Callback -= OnScoresChanged;
         }
 
@@ -197,7 +237,7 @@ namespace VersusD.Gameplay.UI
                 // Same mm:ss shape as the match clock it stands in for, so it reads as a clock
                 // rather than as a stray number.
                 m_TimerText.text = $"{warmupSecs / 60}:{warmupSecs % 60:D2}";
-                m_TimerText.color = k_WarmupColor;
+                m_TimerText.color = UIColors.Crema;
                 ShowTimerLabel(true);
                 return;
             }
@@ -209,11 +249,15 @@ namespace VersusD.Gameplay.UI
             int secs = Mathf.FloorToInt(seconds % 60f);
 
             bool doubleKills = m_NetworkGameState.Phase == MatchPhase.DoubleKills;
-            m_TimerText.text = doubleKills ? $"{mins}:{secs:D2}  x2" : $"{mins}:{secs:D2}";
+            bool extraction = m_NetworkGameState.IsExtraction;
+
+            // En extraccion el tramo final no duplica nada: es cuando cae la cana.
+            string marker = extraction ? "  CANA" : "  x2";
+            m_TimerText.text = doubleKills ? $"{mins}:{secs:D2}{marker}" : $"{mins}:{secs:D2}";
 
             m_TimerText.color = doubleKills
-                ? k_DoubleKillsColor
-                : (seconds <= 30f ? Color.red : HudSkin.AccentBlue);
+                ? (extraction ? k_PoliceColor : k_DoubleKillsColor)
+                : (seconds <= 30f ? UIColors.RojoFilete : UIColors.Crema);
         }
 
         /// <summary>
@@ -222,10 +266,14 @@ namespace VersusD.Gameplay.UI
         /// </summary>
         void ShowTimerLabel(bool show)
         {
-            if (m_TimerLabel != null && m_TimerLabel.gameObject.activeSelf != show)
-            {
-                m_TimerLabel.gameObject.SetActive(show);
-            }
+            if (m_TimerLabel == null || m_ModeTag == null) return;
+
+            // Transmision: el rotulo del marcador dice el modo, y en el calentamiento lo dice a el.
+            string text = show ? "CALENTAMIENTO" : IsExtraction ? "EXTRACCIÓN" : IsFootball ? "FÚTBOL" : "TODOS CONTRA TODOS";
+            if (m_TimerLabel.text != text) m_TimerLabel.text = text;
+            var color = show ? k_WarmupColor : UIColors.RojoFilete;
+            m_ModeTag.color = color;
+            m_TimerLabel.color = TvGraphics.InkFor(color);
         }
 
         // ---------------------------------------------------------------- announcements
@@ -240,13 +288,20 @@ namespace VersusD.Gameplay.UI
                 case MatchPhase.Normal:
                     // Only ever announced coming out of the warm-up: Normal is the phase the match
                     // starts in, and SetPhase is the only thing that fires this.
-                    ShowAnnouncement("¡EMPIEZA LA PARTIDA!", Color.white);
+                    ShowAnnouncement(Relato.Pick(IsExtraction ? Relato.ArranqueExtraccion
+                        : IsFootball ? Relato.ArranqueFutbol : Relato.ArranqueTodosContraTodos, m_RelatoSeed++), Color.white);
                     break;
                 case MatchPhase.DoubleKills:
-                    ShowAnnouncement("¡KILLS DOBLES!", k_DoubleKillsColor);
+                    if (IsExtraction)
+                        ShowAnnouncement("¡CAE LA CANA!", k_PoliceColor);
+                    else if (IsFootball)
+                        ShowAnnouncement("¡GOLES DOBLES!", k_DoubleKillsColor);
+                    else
+                        ShowAnnouncement("¡BAJAS DOBLES!", k_DoubleKillsColor);
                     break;
                 case MatchPhase.Ended:
-                    ShowAnnouncement("¡SE ACABÓ EL TIEMPO!", Color.white);
+                    ShowAnnouncement(Relato.Pick(IsExtraction ? Relato.FinalExtraccion
+                        : IsFootball ? Relato.FinalFutbol : Relato.FinalTodosContraTodos, m_RelatoSeed++), Color.white);
                     break;
             }
         }
@@ -254,8 +309,13 @@ namespace VersusD.Gameplay.UI
         void ShowAnnouncement(string text, Color color)
         {
             if (m_AnnouncementText == null) return;
+            // Transmision: el anuncio es una placa inclinada del color del momento; el blanco de
+            // "empieza" va en verde cancha.
+            var plate = color == Color.white ? UIColors.VerdeCancha : color;
             m_AnnouncementText.text = text;
-            m_AnnouncementText.color = color;
+            m_AnnouncementText.color = TvGraphics.InkFor(plate);
+            m_AnnouncementPlate.color = plate;
+            m_AnnouncementPlate.gameObject.SetActive(true);
             m_AnnouncementHideAt = Time.time + k_AnnouncementSeconds;
         }
 
@@ -265,15 +325,135 @@ namespace VersusD.Gameplay.UI
             if (m_AnnouncementHideAt > 0f && Time.time >= m_AnnouncementHideAt)
             {
                 m_AnnouncementText.text = string.Empty;
+                m_AnnouncementPlate.gameObject.SetActive(false);
                 m_AnnouncementHideAt = 0f;
             }
         }
 
         // ------------------------------------------------------------------- kill feed
 
+        bool IsExtraction => m_NetworkGameState != null && m_NetworkGameState.IsExtraction;
+        bool IsFootball => m_NetworkGameState != null && m_NetworkGameState.IsFootball;
+
         void OnKill(string killerName, string victimName, int points)
         {
-            m_KillFeed.Add(($"{killerName} mató a {victimName}  (+{points})", Time.time + k_KillFeedSeconds));
+            // En extraccion matar no da puntos: un "(+0)" en cada linea seria ruido.
+            // Los enemigos llegan con su nombre del asset ("Imp"): se muestran como del cuerpo
+            // arbitral. Un jugador no esta en la tabla y queda como es.
+            string rawKiller = killerName, rawVictim = victimName;
+            killerName = FootballNames.Name(killerName);
+            victimName = FootballNames.Name(victimName);
+            string line = Relato.Baja(killerName, victimName, m_RelatoSeed++);
+            AddFeedLine(points > 0 ? $"{line}  (+{points})" : line);
+
+            // La racha solo cuenta jugador contra jugador: un nombre que la tabla traduce es un NPC.
+            bool playerVsPlayer = killerName == rawKiller && victimName == rawVictim;
+            if (playerVsPlayer && !string.IsNullOrEmpty(killerName)) AnnounceStreak(killerName);
+        }
+
+        /// <summary>Doblete, triplete...: el aviso grande cuando alguien baja a varios seguidos.</summary>
+        void AnnounceStreak(string killer)
+        {
+            float now = Time.time;
+            m_Streaks.TryGetValue(killer, out var previous);
+            int count = Relato.SiguienteRacha(previous.count, previous.at, now);
+            m_Streaks[killer] = (count, now);
+
+            string shout = Relato.Racha(killer, count);
+            if (shout != null) ShowAnnouncement(shout, k_DoubleKillsColor);
+        }
+
+        /// <summary>Extraccion: alguien salio, levanto el trapo, cayo la cana.</summary>
+        void OnRaidFeed(string line) => AddFeedLine($"<color=#F9D652>{line}</color>");
+
+        /// <summary>
+        /// Un gol: el grito arriba al medio, con tantas O como entren, y la linea en el feed.
+        /// </summary>
+        void OnGoal(string scorer, int reward, bool cash)
+        {
+            ShowAnnouncement(Relato.Grito(m_RelatoSeed++), HudSkin.Amethyst);
+            string prize = cash ? $"+{ExtractionRules.FormatMoney(reward)} encima" : $"+{reward}";
+            AddFeedLine($"<color=#F9D652>¡Gol de {scorer}!</color>  ({prize})");
+        }
+
+        /// <summary>Gol por equipos: el grito en el color del equipo, y quien la metio en el feed.</summary>
+        void OnTeamGoal(byte team, string scorer, bool ownGoal)
+        {
+            var barra = ClubColors.At(m_NetworkGameState.ClubOfTeam(team));
+            ShowAnnouncement($"¡GOOOOL DE {barra.Name.ToUpperInvariant()}!", barra.Primary);
+            string hex = ClubColors.ToHex(ClubColors.ReadableOnDark(barra));
+            string line = string.IsNullOrEmpty(scorer)
+                ? $"<color=#{hex}>Gol de {barra.Name}</color>"
+                : ownGoal
+                    ? $"<color=#{hex}>Gol de {barra.Name}</color>  (en contra de {scorer})"
+                    : $"<color=#{hex}>¡Gol de {scorer}!</color>";
+            AddFeedLine(line);
+            RefreshTeams();
+        }
+
+        /// <summary>
+        /// Futbol: las placas de los equipos al lado del reloj. Los goles y los clubes son
+        /// SyncVars sin hook, asi que se miran cada frame; solo se escribe si algo cambio.
+        /// </summary>
+        void RefreshTeams()
+        {
+            if (m_TeamPlateA == null || m_NetworkGameState == null) return;
+
+            bool teams = m_NetworkGameState.IsTeamMode;
+            if (m_TeamPlateA.gameObject.activeSelf != teams)
+            {
+                m_TeamPlateA.gameObject.SetActive(teams);
+                m_TeamPlateB.gameObject.SetActive(teams);
+            }
+
+            if (!teams) return;
+
+            // Dos equipos: A contra B. Mas (extraccion): el mio contra el mejor de los otros.
+            byte teamA = FootballTeams.A, teamB = FootballTeams.B;
+            if (m_NetworkGameState.TeamCount > 2)
+            {
+                string localPlayerId = ClientAuthPayload.Current?.PlayerId;
+                var scores = m_NetworkGameState.Scores;
+                for (int i = 0; i < scores.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(localPlayerId) && scores[i].PlayerId == localPlayerId && scores[i].Team != FootballTeams.None)
+                    {
+                        teamA = scores[i].Team;
+                        break;
+                    }
+                }
+
+                teamB = 0;
+                for (byte t = 1; t <= m_NetworkGameState.TeamCount; t++)
+                {
+                    if (t == teamA) continue;
+                    if (teamB == 0 || m_NetworkGameState.TeamScoreOf(t) > m_NetworkGameState.TeamScoreOf(teamB)) teamB = t;
+                }
+            }
+
+            byte clubA = m_NetworkGameState.ClubOfTeam(teamA), clubB = m_NetworkGameState.ClubOfTeam(teamB);
+            int scoreA = m_NetworkGameState.TeamScoreOf(teamA), scoreB = m_NetworkGameState.TeamScoreOf(teamB);
+            string signature = $"{clubA}|{clubB}|{scoreA}|{scoreB}";
+            if (signature == m_TeamSignature) return;
+            m_TeamSignature = signature;
+
+            // En la extraccion el equipo junta guita: lo que ya saco entre todos.
+            string a = IsExtraction ? ExtractionRules.FormatMoney(scoreA) : scoreA.ToString();
+            string b = IsExtraction ? ExtractionRules.FormatMoney(scoreB) : scoreB.ToString();
+            Paint(m_TeamPlateA, m_TeamTextA, ClubColors.At(clubA), $"{ClubColors.At(clubA).Short}  {a}");
+            Paint(m_TeamPlateB, m_TeamTextB, ClubColors.At(clubB), $"{b}  {ClubColors.At(clubB).Short}");
+
+            static void Paint(Image plate, TextMeshProUGUI text, Barra barra, string value)
+            {
+                plate.color = barra.Primary;
+                text.color = TvGraphics.InkFor(barra.Primary);
+                text.text = value;
+            }
+        }
+
+        void AddFeedLine(string line)
+        {
+            m_KillFeed.Add((line, Time.time + k_KillFeedSeconds));
             while (m_KillFeed.Count > k_KillFeedMaxLines)
             {
                 m_KillFeed.RemoveAt(0);
@@ -298,14 +478,13 @@ namespace VersusD.Gameplay.UI
 
         void RefreshKillFeed()
         {
-            if (m_KillFeedText == null) return;
-
-            var sb = new StringBuilder();
-            foreach (var line in m_KillFeed)
+            for (int i = 0; i < m_FeedRows.Count; i++)
             {
-                sb.AppendLine(line.text);
+                bool used = i < m_KillFeed.Count;
+                var row = m_FeedRows[i];
+                if (row.plate.gameObject.activeSelf != used) row.plate.gameObject.SetActive(used);
+                if (used) row.text.text = m_KillFeed[i].text;
             }
-            m_KillFeedText.text = sb.ToString();
         }
 
         // ------------------------------------------------------------------ scoreboard
@@ -324,24 +503,67 @@ namespace VersusD.Gameplay.UI
             // LocalConnectionId is always 0), so it can't be used to find "me".
             string localPlayerId = ClientAuthPayload.Current?.PlayerId;
 
+            bool extraction = IsExtraction;
+            if (m_ScoreboardHeader != null)
+            {
+                m_ScoreboardHeader.text = extraction ? "BOTÍN ASEGURADO" : IsFootball ? "EQUIPOS" : "MARCADOR";
+            }
+
             var sb = new StringBuilder();
             for (int i = 0; i < sorted.Count; i++)
             {
-                bool isLocal = !string.IsNullOrEmpty(localPlayerId) && sorted[i].PlayerId == localPlayerId;
-                string crown = sorted[i].KilledBoss ? " ☠" : string.Empty;
+                var e = sorted[i];
+                bool isLocal = !string.IsNullOrEmpty(localPlayerId) && e.PlayerId == localPlayerId;
+
+                // El nombre va en el color de su barra: es lo que hace que la tabla se lea como
+                // una tribuna y no como una planilla.
+                string name = $"<color=#{ClubColors.ToHex(ClubColors.ReadableOnDark(ClubColors.At(e.Club)))}>{e.PlayerName}</color>";
+                string value = extraction ? RaidCell(e) : $"{e.Score} pts{(e.KilledBoss ? " <color=#F2B705>JEFE</color>" : string.Empty)}";
+
+                // Por equipos el puesto no dice nada: va una marca del color del equipo, y la
+                // tabla queda partida en dos bloques (el orden ya pone primero al que va ganando).
+                string rank = e.Team != FootballTeams.None
+                    ? $"<color=#{ClubColors.ToHex(ClubColors.ReadableOnDark(ClubColors.At(e.Club)))}>■</color>"
+                    : i < k_RankColors.Length ? $"<color=#{k_RankColors[i]}>{i + 1}</color>" : (i + 1).ToString();
                 if (isLocal)
-                    sb.AppendLine($"<b>> {sorted[i].PlayerName}  {sorted[i].Score}pts{crown}</b>");
+                    sb.AppendLine($"<mark=#F2B70533>{rank}  <b>{name}</b>  {value}</mark>");
                 else
-                    sb.AppendLine($"{i + 1}. {sorted[i].PlayerName}  {sorted[i].Score}pts{crown}");
+                    sb.AppendLine($"{rank}  {name}  {value}");
             }
             m_ScoreboardText.text = sb.ToString();
         }
 
-        // Builds a minimal Screen Space Overlay Canvas with the HUD's Text widgets.
+        /// <summary>
+        /// Lo que dice una fila del marcador en extraccion. Lo que lleva encima cada uno se ve a
+        /// proposito: saber quien va cargado es lo que convierte la cancha en una caceria.
+        /// </summary>
+        static string RaidCell(ScoreEntry e)
+        {
+            switch (e.Status)
+            {
+                case RaidStatus.InRaid:
+                    return e.Carried > 0
+                        ? $"lleva <color=#F9D652>{ExtractionRules.FormatMoney(e.Carried)}</color>"
+                        : "adentro";
+                case RaidStatus.Extracted:
+                    return $"<color=#4DFF94>SALIÓ {ExtractionRules.FormatMoney(e.Score)}</color>";
+                case RaidStatus.Down:
+                    return "<color=#FF5C5C>CAYÓ</color>";
+                case RaidStatus.Caught:
+                    return "<color=#5C8FFF>LA CANA</color>";
+                default:
+                    return $"{e.Score} pts";
+            }
+        }
+
+        /// <summary>
+        /// Arma la grafica de transmision (direccion A): el marcador arriba al centro (rotulo del
+        /// modo en rojo y reloj en tinta), la tabla y el feed a la derecha en placas oscuras, y el
+        /// anuncio en una placa inclinada debajo del marcador.
+        /// </summary>
         void EnsureUI()
         {
-            if (m_TimerText != null && m_TimerLabel != null && m_ScoreboardText != null
-                && m_AnnouncementText != null && m_KillFeedText != null) return;
+            if (m_TimerText != null) return;
 
             var canvasGO = new GameObject("DeathmatchHUD_Canvas");
             canvasGO.transform.SetParent(transform);
@@ -349,130 +571,65 @@ namespace VersusD.Gameplay.UI
             var canvas = canvasGO.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
-            canvasGO.AddComponent<CanvasScaler>();
+            var scaler = canvasGO.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = UIKit.ReferenceResolution;
+            scaler.matchWidthOrHeight = 0.5f;
             canvasGO.AddComponent<GraphicRaycaster>();
+            UIKit.Mark(canvasGO);
 
-            // Timer — top-center
-            if (m_TimerText == null)
+            var area = SafeAreaFitter.Create(canvasGO.transform);
+            bool handheld = SafeAreaFitter.IsHandheld;
+
+            // ── Marcador: [MODO][reloj] ──
+            var bug = TvGraphics.Row(area, "Marcador");
+            TvGraphics.Pin(bug, new Vector2(0.5f, 1f), new Vector2(0f, -18f));
+            m_TeamPlateA = TvGraphics.Plate(bug, "EquipoA", UIColors.Panel, skew: false, new Vector2(18f, 4f));
+            m_TeamTextA = TvGraphics.Label(m_TeamPlateA.transform, "Texto", string.Empty, handheld ? 36f : 44f, UIColors.Crema, display: true);
+            m_TeamPlateA.gameObject.SetActive(false);
+            m_ModeTag = TvGraphics.Plate(bug, "Modo", UIColors.RojoFilete, skew: false, new Vector2(18f, 6f));
+            m_TimerLabel = TvGraphics.Label(m_ModeTag.transform, "ModoTexto", "PARTIDA", handheld ? 22f : 24f, UIColors.Crema, display: true);
+            var clock = TvGraphics.Plate(bug, "Reloj", UIColors.Tinta, skew: false, new Vector2(22f, 4f), 8f);
+            TvGraphics.Label(clock.transform, "Icono", UIGlyphs.Clock, handheld ? 26f : 30f, UIColors.Crema, display: false).font = UIFonts.Icons;
+            m_TimerText = TvGraphics.Label(clock.transform, "Timer", "0:00", handheld ? 36f : 44f, UIColors.Crema, display: true);
+            m_TeamPlateB = TvGraphics.Plate(bug, "EquipoB", UIColors.Panel, skew: false, new Vector2(18f, 4f));
+            m_TeamTextB = TvGraphics.Label(m_TeamPlateB.transform, "Texto", string.Empty, handheld ? 36f : 44f, UIColors.Crema, display: true);
+            m_TeamPlateB.gameObject.SetActive(false);
+
+            // ── Columna derecha: tabla y feed, debajo del boton de pausa ──
+            var right = TvGraphics.Column(area, "Derecha", 10f, TextAnchor.UpperRight);
+            TvGraphics.Pin(right, new Vector2(1f, 1f), new Vector2(-16f, -k_TopRightGutter));
+
+            var board = TvGraphics.Column(right, "Tabla", 0f, TextAnchor.UpperRight, fit: false);
+            var head = TvGraphics.Plate(board, "TablaRotulo", UIColors.AzulBoca, skew: false, new Vector2(14f, 4f), 6f);
+            TvGraphics.Label(head.transform, "Icono", UIGlyphs.Trophy, 20f, UIColors.Oro, display: false).font = UIFonts.Icons;
+            m_ScoreboardHeader = TvGraphics.Label(head.transform, "Titulo", "MARCADOR", 20f, UIColors.Crema, display: true);
+            var rows = TvGraphics.Plate(board, "TablaFilas", HudSkin.PanelColor, skew: false, new Vector2(14f, 8f));
+            m_ScoreboardText = TvGraphics.Label(rows.transform, "Scoreboard", string.Empty, handheld ? 20f : 19f, UIColors.Crema,
+                display: false, TextAlignmentOptions.TopRight);
+            m_ScoreboardText.font = UIFonts.Body;
+            m_ScoreboardText.lineSpacing = 8f;
+
+            var feed = TvGraphics.Column(right, "Feed", 6f, TextAnchor.UpperRight, fit: false);
+            for (int i = 0; i < k_KillFeedMaxLines; i++)
             {
-                m_TimerText = CreateText(canvasGO, "Timer",
-                    anchor: new Vector2(0.5f, 1f), pivot: new Vector2(0.5f, 1f),
-                    position: new Vector2(0f, -16f), size: new Vector2(260f, 60f),
-                    alignment: TextAnchor.UpperCenter, fontSize: 42, bold: true);
-                HudSkin.WrapInPanel(m_TimerText.rectTransform, new Vector2(0f, 4f));
-                HudSkin.StyleText(m_TimerText);
+                var plate = TvGraphics.Plate(feed, "Linea" + i, HudSkin.PanelColor, skew: false, new Vector2(12f, 5f));
+                var text = TvGraphics.Label(plate.transform, "Texto", string.Empty, 17f, UIColors.Crema, display: false,
+                    TextAlignmentOptions.Right);
+                text.font = UIFonts.Body;
+                plate.gameObject.SetActive(false);
+                m_FeedRows.Add((plate, text));
             }
 
-            // Warm-up caption — directly under the clock's panel, which ends at -84.
-            if (m_TimerLabel == null)
-            {
-                m_TimerLabel = CreateText(canvasGO, "TimerLabel",
-                    anchor: new Vector2(0.5f, 1f), pivot: new Vector2(0.5f, 1f),
-                    position: new Vector2(0f, -86f), size: new Vector2(260f, 22f),
-                    alignment: TextAnchor.UpperCenter, fontSize: 18, bold: true);
-                m_TimerLabel.text = "CALENTAMIENTO";
-                HudSkin.StyleText(m_TimerLabel);
-                // StyleText owns the colour it applies, so the warm-up green goes back on after it.
-                m_TimerLabel.color = k_WarmupColor;
-                m_TimerLabel.gameObject.SetActive(false);
-            }
+            // ── Anuncio ──
+            var banner = TvGraphics.Row(area, "Anuncio");
+            TvGraphics.Pin(banner, new Vector2(0.5f, 1f), new Vector2(0f, handheld ? -96f : -120f));
+            m_AnnouncementPlate = TvGraphics.Plate(banner, "Placa", UIColors.VerdeCancha, skew: true, new Vector2(30f, 6f));
+            m_AnnouncementText = TvGraphics.Label(m_AnnouncementPlate.transform, "Announcement", string.Empty,
+                handheld ? 34f : 46f, UIColors.Crema, display: true);
+            m_AnnouncementPlate.gameObject.SetActive(false);
 
-            // Scoreboard — top-right, under the pause button PauseMenuUI parks in the corner.
-            // The sample's own gear used to sit on top of these rows; k_TopRightGutter is the
-            // clearance both now share.
-            if (m_ScoreboardText == null)
-            {
-                var header = CreateText(canvasGO, "ScoreboardHeader",
-                    anchor: new Vector2(1f, 1f), pivot: new Vector2(1f, 1f),
-                    position: new Vector2(-16f, -k_TopRightGutter), size: new Vector2(230f, 26f),
-                    alignment: TextAnchor.UpperRight, fontSize: 16, bold: true);
-                header.text = "MARCADOR";
-                HudSkin.StyleText(header, dim: true);
-                AddIcon(header.rectTransform, UIIcons.Icon.Trophy, HudSkin.AccentBlue, 22f);
-
-                m_ScoreboardText = CreateText(canvasGO, "Scoreboard",
-                    anchor: new Vector2(1f, 1f), pivot: new Vector2(1f, 1f),
-                    position: new Vector2(-16f, -(k_TopRightGutter + 30f)), size: new Vector2(260f, 320f),
-                    alignment: TextAnchor.UpperRight, fontSize: 18, bold: false);
-                // The scoreboard's rect is tall on purpose (it grows with the roster), so the
-                // panel is not wrapped around the whole rect — a mostly-empty 320px slab reads
-                // worse than no panel. The text carries an outline instead and stays readable
-                // over anything.
-                HudSkin.StyleText(m_ScoreboardText);
-            }
-
-            // Phase announcement — upper third, centred, big
-            if (m_AnnouncementText == null)
-            {
-                m_AnnouncementText = CreateText(canvasGO, "Announcement",
-                    anchor: new Vector2(0.5f, 1f), pivot: new Vector2(0.5f, 1f),
-                    position: new Vector2(0f, -110f), size: new Vector2(640f, 80f),
-                    alignment: TextAnchor.UpperCenter, fontSize: 34, bold: true);
-                m_AnnouncementText.text = string.Empty;
-                // No panel: announcements are momentary and centre-screen, and a box that pops
-                // in and out there reads as a dialog. The outline alone carries readability, and
-                // ShowAnnouncement keeps ownership of the colour.
-                HudSkin.StyleText(m_AnnouncementText);
-            }
-
-            // Kill feed — under the scoreboard, right-aligned
-            if (m_KillFeedText == null)
-            {
-                m_KillFeedText = CreateText(canvasGO, "KillFeed",
-                    anchor: new Vector2(1f, 1f), pivot: new Vector2(1f, 1f),
-                    position: new Vector2(-16f, -(k_TopRightGutter + 360f)), size: new Vector2(360f, 120f),
-                    alignment: TextAnchor.UpperRight, fontSize: 18, bold: false);
-                m_KillFeedText.text = string.Empty;
-                HudSkin.StyleText(m_KillFeedText, dim: true);
-            }
-        }
-
-        /// <summary>
-        /// Parks an icon immediately left of a right-aligned label. Sized off the label so the two
-        /// keep their relationship whatever the HUD is scaled to.
-        /// </summary>
-        static void AddIcon(RectTransform label, UIIcons.Icon icon, Color color, float size)
-        {
-            var host = new GameObject("Icon " + icon, typeof(RectTransform), typeof(Image));
-            var rect = (RectTransform)host.transform;
-            rect.SetParent(label, false);
-
-            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
-            rect.pivot = new Vector2(1f, 0.5f);
-            // Past the right edge of the label's own rect, which is where a right-aligned string
-            // starts from.
-            rect.anchoredPosition = new Vector2(-label.rect.width * 0.55f, 0f);
-            rect.sizeDelta = new Vector2(size, size);
-
-            var image = host.GetComponent<Image>();
-            image.sprite = UIIcons.Get(icon);
-            image.color = color;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-        }
-
-        static Text CreateText(GameObject parent, string name, Vector2 anchor, Vector2 pivot,
-            Vector2 position, Vector2 size, TextAnchor alignment, int fontSize, bool bold)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent.transform, false);
-
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = anchor;
-            rt.anchorMax = anchor;
-            rt.pivot = pivot;
-            rt.anchoredPosition = position;
-            rt.sizeDelta = size;
-
-            var text = go.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.alignment = alignment;
-            text.fontSize = fontSize;
-            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-            text.color = Color.white;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            return text;
+            ShowTimerLabel(m_NetworkGameState != null && m_NetworkGameState.Phase == MatchPhase.Warmup);
         }
     }
 }

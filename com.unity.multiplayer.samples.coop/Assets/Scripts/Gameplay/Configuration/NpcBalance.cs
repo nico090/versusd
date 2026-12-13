@@ -24,7 +24,7 @@ namespace VersusD.Gameplay.Configuration
         /// (heroes move at 4-7 m/s). Forced-movement actions such as the boss's Trample set their
         /// own speed and are not affected by this.
         /// </summary>
-        public const float MoveSpeed = 3f;
+        public const float MoveSpeed = 2.6f;
 
         /// <summary>
         /// Seconds a dead NPC's body stays up before the server despawns it, by type.
@@ -52,7 +52,7 @@ namespace VersusD.Gameplay.Configuration
         /// <summary>
         /// Multiplier applied to all damage dealt *by* an NPC. Healing is never scaled.
         /// </summary>
-        public const float DamageMultiplier = 3f;
+        public const float DamageMultiplier = 1.5f;
 
         /// <summary>
         /// Extra multiplier on top of <see cref="DamageMultiplier"/> for the boss. Nobody revives
@@ -74,8 +74,8 @@ namespace VersusD.Gameplay.Configuration
         // fight of its own. The boss is balanced for a whole coordinated party in the original; here
         // it gets attacked by one or two players who also have to watch their backs, so its pool is
         // ~45% of what it was: about 30-40 seconds of solo work, long enough to be a real gamble.
-        const int k_ImpHitPoints = 60;        // ~2 swings
-        const int k_VandalImpHitPoints = 110; // ~3 swings: a ranged nuisance, but not a project
+        const int k_ImpHitPoints = 45;        // ~2 swings
+        const int k_VandalImpHitPoints = 80; // ~3 swings: a ranged nuisance, but not a project
         // Doubled from 225. The boss is only on the board for the final minute (see
         // DeathmatchRules.BossSpawnTimeRemaining) and is worth a bit over two player kills, so it
         // has to survive long enough for taking it down to be a decision the room fights over
@@ -84,6 +84,27 @@ namespace VersusD.Gameplay.Configuration
         // it over hunting people, and the reason the two are worth checking together whenever
         // either number moves.
         const int k_ImpBossHitPoints = 450;
+
+        /// <summary>Cuanto se achica el jefe respecto del prefab: la mitad.</summary>
+        public const float BossScale = 0.5f;
+
+        /// <summary>Uno de cada tantos policias comunes sale armado.</summary>
+        public const uint ShooterEvery = 3;
+
+        /// <summary>Error de puntería de un policia armado, en grados para cada lado.</summary>
+        public const float ShooterSpreadDegrees = 12f;
+
+        /// <summary>
+        /// Daño de un tiro de policia, antes de <see cref="DamageMultiplier"/> (5 × 1,5 = 8; el
+        /// revolver de un jugador pega 16). Con el ×3 de antes pegaba 48 y mataba en dos tiros.
+        /// </summary>
+        public const int ShooterDamage = 5;
+
+        /// <summary>Cuanto mas lento que un jugador tira un policia (el tiempo entre tiros se multiplica).</summary>
+        public const float ShooterCadenceFactor = 2.5f;
+
+        /// <summary>A que parte del alcance del arma empieza a tirar: de mas cerca, para que se lo vea venir.</summary>
+        public const float ShooterRangeFraction = 0.6f;
 
         /// <summary>
         /// Max HP for a character. Heroes are returned unchanged; monsters get their buffed pool.

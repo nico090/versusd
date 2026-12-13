@@ -110,7 +110,7 @@ namespace VersusD.Gameplay.GameState
             {
                 RetireExpired();
 
-                if (m_GameState.Zones.Count < ZoneRules.MaxConcurrent)
+                if (CountEffectZones() < ZoneRules.MaxConcurrent)
                 {
                     SpawnOne();
                 }
@@ -119,6 +119,21 @@ namespace VersusD.Gameplay.GameState
                              + Random.Range(-ZoneRules.SpawnJitterSeconds, ZoneRules.SpawnJitterSeconds);
                 yield return new WaitForSeconds(Mathf.Max(3f, wait));
             }
+        }
+
+        /// <summary>
+        /// Zonas de efecto vivas, sin contar las salidas del modo extraccion: esas comparten la
+        /// lista pero las maneja <see cref="ServerExtractionDirector"/> con su propio tope.
+        /// </summary>
+        int CountEffectZones()
+        {
+            int count = 0;
+            foreach (var zone in m_GameState.Zones)
+            {
+                if (zone.Kind != ZoneKind.Extraction) count++;
+            }
+
+            return count;
         }
 
         void SpawnOne()
@@ -168,6 +183,15 @@ namespace VersusD.Gameplay.GameState
             {
                 var offset = Random.insideUnitCircle * ZoneRules.SpawnSpread;
                 var candidate = m_Centre + new Vector3(offset.x, 0f, offset.y);
+
+                // Adentro de la zona jugable: en la cancha de futbol el radio de reparto es mas
+                // grande que la cancha, y una zona del otro lado de la valla no la pisa nadie.
+                if (ArenaBuilder.TryGetPlayBounds(out var min, out var max))
+                {
+                    float inset = Mathf.Min(ZoneRules.Radius, (max.x - min.x) * 0.5f, (max.z - min.z) * 0.5f);
+                    candidate.x = Mathf.Clamp(candidate.x, min.x + inset, max.x - inset);
+                    candidate.z = Mathf.Clamp(candidate.z, min.z + inset, max.z - inset);
+                }
 
                 bool tooClose = false;
                 foreach (var existing in m_GameState.Zones)

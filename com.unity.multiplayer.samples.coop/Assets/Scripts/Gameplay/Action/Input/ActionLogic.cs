@@ -41,5 +41,9 @@ namespace VersusD.Gameplay.Actions
         /// <summary>A burst around the caster that damages and freezes whoever it catches. The
         /// Tank's Frost Nova.</summary>
         FrostNova,
+
+        /// <summary>Un arma de fuego de la extraccion (revolver, escopeta, bengalero). Sus
+        /// prototipos se arman en codigo, sin .asset: ver <c>GameDataSource</c>.</summary>
+        Firearm,
     }
 }

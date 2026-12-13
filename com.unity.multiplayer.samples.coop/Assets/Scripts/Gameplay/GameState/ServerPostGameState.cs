@@ -88,6 +88,22 @@ namespace VersusD.Gameplay.GameState
             var playerIds = new List<string>(scoreboard.Count);
             string winnerId = null;
 
+            // Por equipos, un empate no tiene ganador. El reporte solo acepta un ganador, asi que
+            // en una victoria va el mejor jugador real del equipo que gano (la tabla ya los pone
+            // primero); en un empate, nadie.
+            bool teamDraw = false;
+            if (scoreboard[0].Team != FootballTeams.None)
+            {
+                for (int i = 1; i < scoreboard.Count; i++)
+                {
+                    if (scoreboard[i].Team != FootballTeams.None && scoreboard[i].Team != scoreboard[0].Team)
+                    {
+                        teamDraw = scoreboard[i].TeamScore == scoreboard[0].TeamScore;
+                        break;
+                    }
+                }
+            }
+
             for (int i = 0; i < scoreboard.Count; i++)
             {
                 // Bots are excluded from the ranked report entirely. They hold real session data
@@ -102,7 +118,7 @@ namespace VersusD.Gameplay.GameState
                 // The winner is the first entry that survives the filter, not entry zero: the
                 // table is already sorted, so the best-placed real player is the one to credit
                 // whether or not a bot outscored them.
-                winnerId ??= pid;
+                if (!teamDraw) winnerId ??= pid;
                 playerIds.Add(pid);
             }
 

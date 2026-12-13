@@ -23,25 +23,26 @@ namespace VersusD.Gameplay.UI
     public static class HudSkin
     {
         // ── Palette ───────────────────────────────────────────────────────────────────────────
-        // Cyberpunk Egypt: the stone is basalt with a violet cast — cool, never warm — and the
-        // only light left in the place is two neon tubes, one blue and one violet. Both are
-        // deliberately dulled: a saturated neon reads as an arcade, a dusty one reads as a tube
-        // that has been burning in a tomb for a long time. The inlays are lapis and amethyst, the
-        // two stones this look would actually have been cut from. Gold survives in exactly one
-        // job — first place — because there it is meaning rather than decoration, and red survives
-        // as the alarm on the last thirty seconds.
+        // Toon con los colores de Caminito, La Boca (desde 2026-12-09, reemplaza al fanzine):
+        // dibujo animado pintado como las casas de chapa. Paneles azul cobalto con contorno de
+        // tinta grueso, texto blanco con borde negro, y los colores de las fachadas, planos:
+        // amarillo girasol para lo que se toca, rosa para los titulos, turquesa de segunda luz,
+        // rojo bermellon para el peligro y verde puerta para los botones. Sombra solida para
+        // abajo y un brillo duro arriba, como un sticker. Los nombres de los
+        // campos (AccentBlue, Amethyst...) quedaron de estilos anteriores a proposito: los usan
+        // decenas de archivos y lo que importa es el papel que cumplen.
 
         /// <summary>Translucent panel ground. Dark enough to hold pale text over lava.</summary>
-        public static readonly Color PanelColor = new Color(0.042f, 0.038f, 0.070f, 0.74f);
+        public static readonly Color PanelColor = new Color(0.04f, 0.055f, 0.10f, 0.85f);   // Tinta #0A0E1A: los zocalos de la transmision
 
         /// <summary>Thin edge line on panels; the "chrome" of the kit.</summary>
-        public static readonly Color PanelBorderColor = new Color(0.34f, 0.58f, 0.86f, 0.38f);
+        public static readonly Color PanelBorderColor = new Color(0.96f, 0.91f, 0.82f, 0.08f);   // filo crema, apenas
 
         /// <summary>Body text. Cool bone — white would read as a spreadsheet.</summary>
-        public static readonly Color TextPrimary = new Color(0.90f, 0.91f, 0.98f, 1f);
+        public static readonly Color TextPrimary = new Color(0.957f, 0.914f, 0.824f, 1f);   // Crema #F4E9D2
 
         /// <summary>De-emphasised text (labels, the scoreboard's lower rows).</summary>
-        public static readonly Color TextDim = new Color(0.62f, 0.62f, 0.76f, 1f);
+        public static readonly Color TextDim = new Color(0.66f, 0.70f, 0.78f, 1f);
 
         /// <summary>
         /// The cold light: chrome, and numbers that matter right now (the timer).
@@ -51,7 +52,7 @@ namespace VersusD.Gameplay.UI
         /// the screen into a sci-fi console — the neon is the ruin's last working fixture, not its
         /// theme.
         /// </remarks>
-        public static readonly Color AccentBlue = new Color(0.36f, 0.68f, 0.94f, 1f);
+        public static readonly Color AccentBlue = new Color(0.95f, 0.72f, 0.02f, 1f);    // Oro #F2B705
 
         /// <summary>
         /// The second light: the violet tube, and the colour of anything going wrong.
@@ -62,24 +63,24 @@ namespace VersusD.Gameplay.UI
         /// as lit rather than printed. Violet and blue are close enough on the wheel to read as
         /// one palette and far enough apart to still be two lights.
         /// </remarks>
-        public static readonly Color AccentViolet = new Color(0.60f, 0.38f, 0.92f, 1f);
+        public static readonly Color AccentViolet = new Color(0.455f, 0.675f, 0.875f, 1f); // Celeste #74ACDF
 
         /// <summary>Lapis: the deep blue the carved lines in the stone are filled with.</summary>
-        public static readonly Color Lapis = new Color(0.28f, 0.44f, 0.86f, 1f);
+        public static readonly Color Lapis = new Color(0.455f, 0.675f, 0.875f, 1f);       // Celeste
 
         /// <summary>Amethyst: the second inlay, and the violet the ornament is cut in.</summary>
-        public static readonly Color Amethyst = new Color(0.56f, 0.42f, 0.88f, 1f);
+        public static readonly Color Amethyst = new Color(0.455f, 0.675f, 0.875f, 1f);    // Celeste (la UI no usa colores de fachada)
 
         /// <summary>
         /// Gold leaf. The one warm colour left in the game, and it means exactly one thing: first
         /// place. Anywhere else, use <see cref="Lapis"/> or <see cref="Amethyst"/>.
         /// </summary>
-        public static readonly Color Gold = new Color(0.86f, 0.74f, 0.42f, 1f);
+        public static readonly Color Gold = new Color(0.95f, 0.72f, 0.02f, 1f);          // Oro, solo el 1ro
 
         // ── Sprites ───────────────────────────────────────────────────────────────────────────
 
         const int k_SpriteSize = 64;
-        const float k_CornerRadius = 14f;
+        const float k_CornerRadius = 3f;   // transmision: esquinas vivas
         const float k_BorderThickness = 2f;
 
         static Sprite s_PanelSprite;
@@ -205,8 +206,9 @@ namespace VersusD.Gameplay.UI
                 outline = text.gameObject.AddComponent<Outline>();
             }
 
-            outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
-            outline.effectDistance = new Vector2(1.25f, -1.25f);
+            // Toon: borde de tinta lleno y grueso, como el texto de una historieta.
+            outline.effectColor = new Color(0.05f, 0.05f, 0.12f, 1f);
+            outline.effectDistance = new Vector2(2f, -2f);
         }
     }
 }

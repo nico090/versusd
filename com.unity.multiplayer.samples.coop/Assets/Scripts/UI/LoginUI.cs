@@ -173,14 +173,14 @@ namespace VersusD.Gameplay.UI
             var pass = m_PasswordField.text;
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
-                SetStatus("Escribe tu usuario y tu contraseña.");
+                SetStatus("Escribí tu usuario y tu contraseña.");
                 return;
             }
             SetBusy(true);
             bool ok = await m_MasterServerFacade.LoginAsync(user, pass);
             SetBusy(false);
             if (ok) OnAuthSuccess?.Invoke(m_MasterServerFacade.Username);
-            else SetStatus("No se pudo entrar. Revisa usuario y contraseña.");
+            else SetStatus("No se pudo entrar. Revisá usuario y contraseña.");
         }
 
         public async void OnRegisterClicked()
@@ -189,7 +189,7 @@ namespace VersusD.Gameplay.UI
             var pass = m_PasswordField.text;
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
-                SetStatus("Escribe tu usuario y tu contraseña.");
+                SetStatus("Escribí tu usuario y tu contraseña.");
                 return;
             }
             SetBusy(true);
@@ -205,7 +205,7 @@ namespace VersusD.Gameplay.UI
             bool ok = await m_MasterServerFacade.LoginAnonymouslyAsync();
             SetBusy(false);
             if (ok) OnAuthSuccess?.Invoke(m_MasterServerFacade.Username);
-            else SetStatus("No se pudo entrar como invitado. Revisa la conexión.");
+            else SetStatus("No se pudo entrar como invitado. Revisá la conexión.");
         }
 
         void SetBusy(bool busy)

@@ -38,6 +38,9 @@ namespace VersusD.Gameplay.VisualEffects
         /// <summary>Seconds of fade before a zone expires, so it does not simply blink out.</summary>
         const float k_FadeSeconds = 2.5f;
 
+        /// <summary>Nombre del hijo que lleva el radio como escala.</summary>
+        const string k_AreaName = "Area";
+
         static ClientZoneVisuals s_Instance;
 
         NetworkGameState m_GameState;
@@ -119,15 +122,23 @@ namespace VersusD.Gameplay.VisualEffects
         {
             Color colour = ZoneRules.ColorFor(zone.Kind);
 
-            // The root stays world-aligned and only carries the radius as scale, so the particles
-            // can use plain world axes. Only the flat meshes are tipped onto the ground.
+            // La raiz queda en escala de mundo y el area (disco, borde y chispas) cuelga de un hijo
+            // que lleva el radio como escala: asi el modelo del centro mide lo que tiene que medir,
+            // sea cual sea el radio. The area stays world-aligned so the particles can use plain
+            // world axes; only the flat meshes are tipped onto the ground.
             var root = new GameObject($"Zone_{zone.Kind}_{zone.Id}");
             root.transform.position = zone.Position;
-            root.transform.localScale = Vector3.one * zone.Radius;
 
-            AddLayer(root.transform, m_Disc, new Color(colour.r, colour.g, colour.b, k_FillAlpha), "Fill");
-            AddLayer(root.transform, m_Rim, new Color(colour.r, colour.g, colour.b, k_RimAlpha), "Rim");
-            AddParticles(root.transform, colour);
+            var area = new GameObject(k_AreaName).transform;
+            area.SetParent(root.transform, false);
+            area.localScale = Vector3.one * zone.Radius;
+
+            AddLayer(area, m_Disc, new Color(colour.r, colour.g, colour.b, k_FillAlpha), "Fill");
+            AddLayer(area, m_Rim, new Color(colour.r, colour.g, colour.b, k_RimAlpha), "Rim");
+            AddParticles(area, colour);
+
+            // El objeto tematico y el cartel que dice que hace la zona.
+            ClientZoneProps.Build(root.transform, zone.Kind);
 
             return root;
         }
@@ -241,7 +252,7 @@ namespace VersusD.Gameplay.VisualEffects
         /// Shared by every zone and tinted per particle through startColor, so the four kinds cost
         /// one material and one texture between them rather than one each.
         /// </remarks>
-        static Material BuildMoteMaterial()
+        internal static Material BuildMoteMaterial()
         {
             if (s_MoteMaterial != null)
             {
@@ -302,7 +313,7 @@ namespace VersusD.Gameplay.VisualEffects
         /// <para><c>Sprites/Default</c> is the backstop: it is unlit, it is already transparent,
         /// and it is always in a build. On a flat ground disc it looks the same.</para>
         /// </remarks>
-        static Shader ResolveShader()
+        internal static Shader ResolveShader()
         {
             if (s_Shader != null)
             {
@@ -333,7 +344,7 @@ namespace VersusD.Gameplay.VisualEffects
         /// opaque, and its transparency lives in shader properties plus a keyword rather than in a
         /// single flag — setting the colour alone would give a solid disc with the alpha ignored.
         /// </remarks>
-        static Material BuildMaterial(Color colour)
+        internal static Material BuildMaterial(Color colour)
         {
             var shader = ResolveShader();
             if (shader == null)
@@ -376,20 +387,35 @@ namespace VersusD.Gameplay.VisualEffects
 
             // A slow pulse, which is what stops a flat disc reading as a texture on the floor.
             float pulse = 1f + Mathf.Sin(Time.time * 2.2f) * 0.035f;
-            visual.transform.localScale = Vector3.one * zone.Radius * pulse;
+            var area = visual.transform.Find(k_AreaName);
+            if (area == null)
+            {
+                return;
+            }
+
+            area.localScale = Vector3.one * zone.Radius * pulse;
+
+            var prop = visual.GetComponentInChildren<ZoneProp>();
+            if (prop != null)
+            {
+                prop.Fade = fade;
+            }
 
             Color colour = ZoneRules.ColorFor(zone.Kind);
 
             // Stop emitting before the zone goes, so the last motes have time to finish rising
-            // instead of vanishing mid-air with it.
-            var motes = visual.GetComponentInChildren<ParticleSystem>();
+            // instead of vanishing mid-air with it. Solo las del area: el humo del modelo se
+            // apaga con la escala del modelo.
+            var motes = area.GetComponentInChildren<ParticleSystem>();
             if (motes != null)
             {
                 var emission = motes.emission;
                 emission.rateOverTimeMultiplier = 34f * fade;
             }
 
-            var renderers = visual.GetComponentsInChildren<MeshRenderer>();
+            // Solo el disco y el borde. El modelo comparte materiales cacheados con el resto del
+            // mapa: teñirlos aca pintaria del color de la zona cada auto y cada contenedor.
+            var renderers = area.GetComponentsInChildren<MeshRenderer>();
             for (int i = 0; i < renderers.Length; i++)
             {
                 float baseAlpha = renderers[i].gameObject.name == "Rim" ? k_RimAlpha : k_FillAlpha;

@@ -113,6 +113,15 @@ namespace VersusD.Gameplay.Actions
                 return;
             }
 
+            // El arma de fuego tambien va por afuera de la cola: es un boton extra, no tiene que
+            // esperar a que termine el ataque del puesto ni cortarlo.
+            if (GameDataSource.Instance.TryGetActionPrototypeByID(action.ActionID, out var prototype)
+                && prototype.Config.Logic == ActionLogic.Firearm)
+            {
+                PlayFirearmAction(ref action, prototype);
+                return;
+            }
+
             // Asking again for something that is already queued and hasn't started — a player
             // mashing attack while the character is still walking into range — used to clear the
             // queue and begin the approach again, so the swing that was lined up never landed and
@@ -168,6 +177,33 @@ namespace VersusD.Gameplay.Actions
                 // and an action that bows out in OnStart never gets End called, by design.
                 ActionFactory.ReturnAction(targetAction);
             }
+        }
+
+        /// <summary>
+        /// Dispara el arma sin pasar por la cola, con su propio enfriamiento. La municion y el modo
+        /// los controla la accion en <c>OnStart</c>: si no sale, no gasta el enfriamiento.
+        /// </summary>
+        private void PlayFirearmAction(ref ActionRequestData action, Action prototype)
+        {
+            float reuseTime = GetEffectiveReuseTime(prototype.Config);
+            if (reuseTime > 0
+                && m_LastUsedTimestamps.TryGetValue(action.ActionID, out float lastTimeUsed)
+                && Time.time - lastTimeUsed < reuseTime)
+            {
+                return;
+            }
+
+            var shot = ActionFactory.CreateActionFromData(ref action);
+            shot.TimeStarted = Time.time;
+            if (!shot.OnStart(m_ServerCharacter))
+            {
+                ActionFactory.ReturnAction(shot);
+                return;
+            }
+
+            m_LastUsedTimestamps[action.ActionID] = Time.time;
+            if (reuseTime > 0) m_ServerCharacter.NotifyActionCooldownStarted(action.ActionID, reuseTime);
+            m_NonBlockingActions.Add(shot);
         }
 
         /// <summary>
@@ -320,7 +356,7 @@ namespace VersusD.Gameplay.Actions
 
                 // if this Action is interruptible, that means movement should interrupt it... character needs to be stationary for this!
                 // So stop any movement that's already happening before we begin
-                if (m_Queue[0].Config.ActionInterruptible && !m_Movement.IsPerformingForcedMovement())
+                if (m_Queue[0].InterruptedByMovement && !m_Movement.IsPerformingForcedMovement())
                 {
                     m_Movement.CancelMove();
                 }

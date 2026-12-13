@@ -18,11 +18,9 @@ namespace VersusD.Gameplay.UI
     /// cache. Set heavy, tracked out, contoured and lit from behind, type reads as a logo at
     /// title size, and it stays sharp at any resolution the game runs at.</para>
     ///
-    /// <para><b>The second colour.</b> The rest of the UI is cool bone and lapis on basalt, lit
-    /// by a blue tube. The mark is where the other tube shows up: the D burns violet, because a
-    /// logo has to be identifiable at a glance and monochrome chrome is not. It used to be a
-    /// magenta that belonged to no other part of the game; taking it into the palette's own violet
-    /// is what makes the wordmark look lit by the same room as everything behind it.
+    /// <para><b>Colores.</b> Salen de docs/ARTE.md: una chapa Azul Boca redondeada, la palabra en
+    /// Oro y la D en Crema. Sin resplandor ni contorno grueso: el logo se despega del fondo con
+    /// la sombra sólida, como el resto de las placas.</para>
     /// </remarks>
     public static class BrandMark
     {
@@ -33,13 +31,13 @@ namespace VersusD.Gameplay.UI
         public const string NameAccent = "D";
 
         /// <summary>Sits under the mark wherever there is room for it.</summary>
-        public const string Tagline = "ARENA MULTIJUGADOR";
+        public const string Tagline = "PELEA DE BARRAS · EN VIVO DESDE EL BARRIO";
 
         /// <summary>
-        /// The mark's second hue: the violet tube, pushed brighter than the one on the cards so
-        /// the D still carries at logo size.
+        /// El segundo color del logo, el de la D. El nombre quedó de cuando era violeta; hoy es
+        /// Crema (#F4E9D2).
         /// </summary>
-        public static readonly Color MarkViolet = new Color(0.72f, 0.46f, 1f, 1f);
+        public static readonly Color MarkViolet = new Color(0.957f, 0.914f, 0.824f, 1f);
 
         /// <summary>
         /// Builds the wordmark as a child of <paramref name="parent"/>, stretched over it. The
@@ -55,31 +53,29 @@ namespace VersusD.Gameplay.UI
             UIKit.Stretch(root);
             UIKit.Mark(root.gameObject);
 
-            // The glow sits behind the type and past the edges of the rect, so the light spills
-            // out of the logo's box the way a neon sign spills onto its wall. It is anchored
-            // rather than sized, because the mark is usually built into a rect a layout group has
-            // not measured yet — where parent.rect is still zero.
-            var glow = UIKit.NewRect(root, "Glow");
-            glow.anchorMin = new Vector2(-0.3f, -0.45f);
-            glow.anchorMax = new Vector2(1.3f, 1.45f);
-            glow.offsetMin = Vector2.zero;
-            glow.offsetMax = Vector2.zero;
+            // La chapa detras de la palabra: anclada y no medida, porque el logo suele armarse
+            // dentro de un rect que un layout todavia no midio (parent.rect sigue en cero).
+            var plate = UIKit.NewRect(root, "Plate");
+            plate.anchorMin = new Vector2(0.02f, 0.14f);
+            plate.anchorMax = new Vector2(0.98f, 0.82f);
+            plate.offsetMin = Vector2.zero;
+            plate.offsetMax = Vector2.zero;
+            // Transmision: sin chapa torcida; el logo va derecho sobre el fondo, como una placa de TV.
 
-            var glowImage = glow.gameObject.AddComponent<Image>();
-            glowImage.sprite = ToonMenuSkin.GlowSprite;
-            glowImage.color = new Color(HudSkin.Amethyst.r, HudSkin.Amethyst.g, HudSkin.Amethyst.b, 0.24f);
-            glowImage.raycastTarget = false;
-            glow.gameObject.AddComponent<ToonGlowPulse>().SetRange(0.12f, 0.3f);
+            var plateImage = plate.gameObject.AddComponent<Image>();
+            plateImage.sprite = ToonMenuSkin.CardFillSprite;
+            plateImage.type = Image.Type.Sliced;
+            plateImage.color = Color.clear;
+            plateImage.raycastTarget = false;
 
             var column = UIKit.Column(root, "Type", UIKit.Unit * 0.5f, 0f, TextAnchor.MiddleCenter);
             UIKit.Stretch(column);
 
             var name = UIKit.Text(column, Wordmark(), UIKit.TextStyle.Display, TextAlignmentOptions.Center,
-                ToonMenuSkin.Accent);
+                MarkViolet);
             name.enableWordWrapping = false;
             name.characterSpacing = 12f;
             name.outlineColor = ToonMenuSkin.Ink;
-            name.outlineWidth = 0.28f;
 
             // Auto-sizing is what makes one builder serve a full title plate and a small header:
             // the type fills whatever rect the caller happened to have.
@@ -94,8 +90,12 @@ namespace VersusD.Gameplay.UI
             // A hard offset shadow, the same trick the menu plates use, so the mark reads as a
             // cut-out sitting above the scene behind it.
             var shadow = name.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.6f);
-            shadow.effectDistance = new Vector2(0f, -6f);
+            shadow.effectColor = ToonMenuSkin.Ink;
+            shadow.effectDistance = new Vector2(0f, -7f);
+            // Contorno fino: separa la letra de la chapa sin volverse un trazo de historieta.
+            name.outlineWidth = 0.12f;
+            // Inclinada como las placas: la letra corrida, no el bloque rotado.
+            name.fontStyle |= FontStyles.Italic;
 
             if (withTagline)
             {
@@ -104,8 +104,8 @@ namespace VersusD.Gameplay.UI
                 ruleRect.sizeDelta = new Vector2(0f, 2f);
 
                 var tagline = UIKit.Text(column, Tagline, UIKit.TextStyle.Caption, TextAlignmentOptions.Center,
-                    HudSkin.TextDim);
-                tagline.characterSpacing = 14f;
+                    HudSkin.Lapis);
+                tagline.characterSpacing = 6f;
                 tagline.enableWordWrapping = false;
                 tagline.GetComponent<LayoutElement>().preferredHeight = 22f;
             }
@@ -116,7 +116,8 @@ namespace VersusD.Gameplay.UI
         /// <summary>The name with its accent tail already coloured, for use in any TMP field.</summary>
         public static string Wordmark()
         {
-            return NameStem + "<color=#" + ColorUtility.ToHtmlStringRGB(MarkViolet) + ">" + NameAccent + "</color>";
+            // Transmision: la D en oro, la marca de la casa.
+            return NameStem + " <color=#" + ColorUtility.ToHtmlStringRGB(HudSkin.Gold) + ">" + NameAccent + "</color>";
         }
     }
 }

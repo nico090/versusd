@@ -63,7 +63,7 @@ namespace VersusD.Gameplay.GameState
             // only ticked while the match is actually running, so a pre-game/frozen clock simply
             // keeps us waiting here.
             while (m_GameState.Phase != MatchPhase.Ended &&
-                   m_GameState.TimeRemaining > DeathmatchRules.BossSpawnTimeRemaining)
+                   m_GameState.TimeRemaining > BossSpawnTimeFor(m_GameState.Mode))
             {
                 yield return null;
             }
@@ -77,6 +77,13 @@ namespace VersusD.Gameplay.GameState
 
             SpawnBoss();
         }
+
+        /// <summary>
+        /// Cuando aparece el boss segun el modo. En extraccion es el Capo y sale a mitad de la
+        /// incursion, porque lo que suelta (el trapo) hay que tener tiempo de sacarlo.
+        /// </summary>
+        static float BossSpawnTimeFor(GameMode mode) =>
+            mode == GameMode.Extraction ? ExtractionRules.CapoSpawnTimeRemaining : DeathmatchRules.BossSpawnTimeRemaining;
 
         void SpawnBoss()
         {

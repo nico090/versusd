@@ -155,4 +155,210 @@ namespace VersusD.MasterServer
         public string lobby_name;
         public int max_players;
     }
+
+    // ── Progresion de extraccion ──────────────────────────────────────────────
+
+    [Serializable]
+    public class CatalogItem
+    {
+        public string id;
+        public string name;
+        public string description;
+        public int price;
+        /// <summary>Nombre del icono de Tabler (p. ej. "medical-cross").</summary>
+        public string icon;
+    }
+
+    [Serializable]
+    public class RankInfo
+    {
+        public string name;
+        public int respeto;
+        public string next_name;
+        public int next_at;
+    }
+
+    [Serializable]
+    public class ExtractionStats
+    {
+        public int raids;
+        public int extractions;
+        public int deaths;
+        public int wins;
+        public int kills;
+        public int cash_extracted;
+        public int best_haul;
+        public int streak;
+        public int best_streak;
+    }
+
+    [Serializable]
+    public class StashEntry
+    {
+        public string id;
+        public int count;
+    }
+
+    [Serializable]
+    public class ProfileResponse
+    {
+        public string player_id;
+        public string username;
+        public bool is_guest;
+        public int guita;
+        public RankInfo rank;
+        public ExtractionStats stats;
+        public StashEntry[] stash;
+        public string[] loadout;
+        public int max_loadout;
+        public CatalogItem[] catalog;
+
+        /// <summary>La ropa que tiene, para siempre.</summary>
+        public string[] wardrobe;
+        /// <summary>Lo que tiene puesto, una entrada por ranura ("" si no hay nada).</summary>
+        public OutfitSlot[] outfit;
+        public GarmentItem[] wardrobe_catalog;
+
+        /// <summary>El arma elegida para la proxima incursion ("" = ninguna). Las compradas estan en el bolso.</summary>
+        public string weapon;
+        public CatalogItem[] weapon_catalog;
+    }
+
+    [Serializable]
+    public class GarmentItem
+    {
+        public string id;
+        public string name;
+        public string description;
+        public int price;
+        public string icon;
+        /// <summary>"cabeza", "torso", "piernas" o "calzado".</summary>
+        public string slot;
+    }
+
+    [Serializable]
+    public class OutfitSlot
+    {
+        public string slot;
+        public string item;
+    }
+
+    [Serializable]
+    public class OutfitRequest
+    {
+        public string slot;
+        /// <summary>"" para sacarse lo que haya.</summary>
+        public string item;
+    }
+
+    [Serializable]
+    public class WeaponRequest
+    {
+        /// <summary>"" para entrar sin arma.</summary>
+        public string weapon;
+    }
+
+    [Serializable]
+    public class OutfitsRequest
+    {
+        public string[] player_ids;
+    }
+
+    [Serializable]
+    public class PlayerOutfit
+    {
+        public string player_id;
+        /// <summary>Una por ranura, en el orden de WardrobeSlot; "" donde no hay nada.</summary>
+        public string[] items;
+    }
+
+    [Serializable]
+    public class OutfitsResponse
+    {
+        public PlayerOutfit[] outfits;
+    }
+
+    [Serializable]
+    public class BuyRequest
+    {
+        public string item;
+    }
+
+    [Serializable]
+    public class LoadoutRequest
+    {
+        public string[] items;
+    }
+
+    [Serializable]
+    public class RaidStartRequest
+    {
+        public string raid_id;
+        public string[] player_ids;
+    }
+
+    [Serializable]
+    public class PlayerLoadout
+    {
+        public string player_id;
+        public string[] items;
+        /// <summary>El arma con la que entra ("" = ninguna).</summary>
+        public string weapon;
+        public string[] outfit;
+    }
+
+    [Serializable]
+    public class MyRaidStartRequest
+    {
+        public string raid_id;
+    }
+
+    [Serializable]
+    public class MyRaidResultRequest
+    {
+        public string raid_id;
+        public bool extracted;
+        public int cash;
+        public int kills;
+        public bool won;
+    }
+
+    [Serializable]
+    public class RaidStartResponse
+    {
+        public PlayerLoadout[] loadouts;
+    }
+
+    [Serializable]
+    public class RaidPlayerResult
+    {
+        public string player_id;
+        public bool extracted;
+        public int cash;
+        public int kills;
+        public bool won;
+    }
+
+    [Serializable]
+    public class RaidResultRequest
+    {
+        public string raid_id;
+        public RaidPlayerResult[] results;
+    }
+
+    [Serializable]
+    public class LeaderboardEntry
+    {
+        public string username;
+        public string rank;
+        public int respeto;
+        public int extractions;
+        public int best_haul;
+    }
+
+    [Serializable]
+    public class LeaderboardResponse
+    {
+        public LeaderboardEntry[] entries;
+    }
 }

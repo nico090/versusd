@@ -122,6 +122,7 @@ namespace VersusD.Gameplay.Actions
                 }
 
                 var foe = DetectFoe(clientCharacter, m_ProvisionalTarget);
+                VersusD.Gameplay.GameState.ServerFootballDirector.Swing(clientCharacter, Config.Range + Mathf.Max(0f, Config.Radius));
                 Debug.Log($"[AttackDebug] MeleeAction exec on {clientCharacter.name}: DetectFoe={(foe != null ? foe.NetworkObjectId.ToString() : "NULL")}, dealing {Config.Amount} dmg");
                 if (foe != null)
                 {

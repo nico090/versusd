@@ -165,6 +165,28 @@ namespace VersusD.Gameplay.GameplayObjects
                 m_AllActions.Add(uniqueAction);
                 i++;
             }
+
+            // Las armas de fuego de la extraccion, armadas en codigo y siempre al final y en el
+            // orden de WeaponRules.All: asi el ActionID es el mismo en el cliente y en el servidor
+            // dedicado, y no hay .asset que registrar ni que Unity pueda dejar viejo en el build.
+            m_WeaponActions = new Dictionary<Weapon, Action>();
+            foreach (var weapon in WeaponRules.All)
+            {
+                var prototype = ScriptableObject.CreateInstance<FirearmAction>();
+                prototype.name = "Firearm_" + weapon;
+                prototype.Weapon = weapon;
+                prototype.Config = FirearmAction.BuildConfig(weapon);
+                prototype.ActionID = new ActionID { ID = i };
+                m_AllActions.Add(prototype);
+                m_WeaponActions[weapon] = prototype;
+                i++;
+            }
         }
+
+        Dictionary<Weapon, Action> m_WeaponActions;
+
+        /// <summary>El prototipo de accion de un arma de fuego, o null para <see cref="Weapon.None"/>.</summary>
+        public Action WeaponPrototype(Weapon weapon) =>
+            m_WeaponActions != null && m_WeaponActions.TryGetValue(weapon, out var action) ? action : null;
     }
 }

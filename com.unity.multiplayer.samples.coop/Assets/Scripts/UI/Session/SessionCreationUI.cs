@@ -77,6 +77,12 @@ namespace VersusD.Gameplay.UI
             // relay-hosted regardless of the (hidden) toggle's state.
             bool dedicatedAllowed = m_SessionUIMediator != null && m_SessionUIMediator.DedicatedServersEnabled;
             bool useDedicated = dedicatedAllowed && m_UseDedicatedServer != null && m_UseDedicatedServer.isOn;
+
+            // En el navegador no se puede hospedar: toda sala nueva es dedicada.
+            if (VersusD.ConnectionManagement.WebSocketTransports.IsBrowser)
+            {
+                useDedicated = true;
+            }
             string password = (isPrivate && m_PasswordField != null) ? m_PasswordField.text : null;
             // Left blank on purpose when there's no field / no text: the mediator generates a
             // unique "Room-XXXX" name, since a fixed default collides with the master server's
@@ -266,7 +272,7 @@ namespace VersusD.Gameplay.UI
             labelGO.transform.SetParent(go.transform, false);
             var lt = labelGO.AddComponent<Text>();
             lt.font = GetFont();
-            lt.text = "Servidor dedicado  (contenedor en el VPS; si no, se hospeda por relay)";
+            lt.text = "Servidor dedicado  (si no, la sala la hospedás vos)";
             lt.fontSize = 12;
             lt.color = HudSkin.TextPrimary;
             lt.alignment = TextAnchor.MiddleLeft;
@@ -311,7 +317,7 @@ namespace VersusD.Gameplay.UI
             // ── Header ────────────────────────────────────────────────────────
             PlaceText(bg.transform, "Crear sala", y, 480f, 40f, 26, FontStyle.Bold, HudSkin.TextPrimary);
             y -= 44f;
-            PlaceText(bg.transform, "Vas a ser el anfitrión: los demás se conectan a ti", y, 480f, 24f, 12,
+            PlaceText(bg.transform, "Vas a ser el anfitrión: los demás se conectan a vos", y, 480f, 24f, 12,
                 FontStyle.Italic, HudSkin.TextDim);
             y -= 32f;
 
@@ -323,11 +329,11 @@ namespace VersusD.Gameplay.UI
             PlaceText(bg.transform, "Nombre de la sala", y, 450f, 22f, 12, FontStyle.Normal, HudSkin.TextDim);
             y -= 26f;
             m_SessionNameInputField = MakeInputField(bg.transform,
-                "Mi sala  (déjalo vacío para un nombre al azar)", ref y, false, 450f);
+                "Mi sala  (dejalo vacío para un nombre al azar)", ref y, false, 450f);
 
             // ── Private toggle ────────────────────────────────────────────────
             y -= 10f;
-            m_IsPrivate = MakeToggle(bg.transform, "Sala privada  (comparte el código para invitar)", y);
+            m_IsPrivate = MakeToggle(bg.transform, "Sala privada  (compartí el código para invitar)", y);
             y -= 40f;
 
             // ── Password row (hidden until private is on) ─────────────────────
@@ -342,12 +348,12 @@ namespace VersusD.Gameplay.UI
 
             PlaceText(pwRow.transform, "Contraseña", 29f, 450f, 22f, 12, FontStyle.Normal, HudSkin.TextDim);
             float innerY = 4f;
-            m_PasswordField = MakeInputField(pwRow.transform, "room password…", ref innerY, true, 450f);
+            m_PasswordField = MakeInputField(pwRow.transform, "contraseña de la sala…", ref innerY, true, 450f);
             y -= 66f;
 
             // ── Dedicated server toggle ───────────────────────────────────────
             m_UseDedicatedServer = MakeToggle(bg.transform,
-                "Servidor dedicado  (contenedor en el VPS; si no, se hospeda por relay)", y);
+                "Servidor dedicado  (si no, la sala la hospedás vos)", y);
             // Default off — relay hosting is the primary (cheap) path; dedicated is opt-in.
             m_UseDedicatedServer.isOn = false;
             y -= 40f;

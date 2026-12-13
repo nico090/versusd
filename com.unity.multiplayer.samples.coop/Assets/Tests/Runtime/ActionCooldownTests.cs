@@ -52,13 +52,13 @@ namespace VersusD.Tests.Runtime
         public void AnOffensiveMeleeKeepsItsOwnQuickCooldown()
         {
             // El piso del autocuracion no puede alcanzar al ataque basico, que es Melee tambien.
-            Assert.AreEqual(0.5f, Reuse(Config(ActionLogic.Melee, reuse: 0.5f)), k_Tolerance);
+            Assert.AreEqual(0.5f * HeroBalance.Tempo, Reuse(Config(ActionLogic.Melee, reuse: 0.5f)), k_Tolerance);
         }
 
         [Test]
         public void StealthGetsAFullCooldownSoItIsOnePerFight()
         {
-            Assert.AreEqual(12f, Reuse(Config(ActionLogic.StealthMode), CharacterTypeEnum.Rogue), k_Tolerance);
+            Assert.AreEqual(8f, Reuse(Config(ActionLogic.StealthMode), CharacterTypeEnum.Rogue), k_Tolerance);
         }
 
         [Test]
@@ -67,22 +67,22 @@ namespace VersusD.Tests.Runtime
             // Enviado con 1.2s contra un efecto de 5s, o sea reduccion de daño permanente.
             float reuse = Reuse(Config(ActionLogic.ChargedShield, reuse: 1.2f), CharacterTypeEnum.Tank);
 
-            Assert.AreEqual(12f, reuse, k_Tolerance);
+            Assert.AreEqual(8f, reuse, k_Tolerance);
         }
 
         [Test]
         public void TheThreeAddedPowersHaveTheirOwnFloors()
         {
-            Assert.AreEqual(9f, Reuse(Config(ActionLogic.SpinAttack), CharacterTypeEnum.Rogue), k_Tolerance);
-            Assert.AreEqual(14f, Reuse(Config(ActionLogic.MeteorStrike)), k_Tolerance);
-            Assert.AreEqual(16f, Reuse(Config(ActionLogic.FrostNova), CharacterTypeEnum.Tank), k_Tolerance);
+            Assert.AreEqual(5.5f, Reuse(Config(ActionLogic.SpinAttack), CharacterTypeEnum.Rogue), k_Tolerance);
+            Assert.AreEqual(8f, Reuse(Config(ActionLogic.MeteorStrike)), k_Tolerance);
+            Assert.AreEqual(10f, Reuse(Config(ActionLogic.FrostNova), CharacterTypeEnum.Tank), k_Tolerance);
         }
 
         [Test]
         public void AFloorIsAFloorNotAValue()
         {
             // Si el asset pide mas que el piso, manda el asset.
-            Assert.AreEqual(30f, Reuse(Config(ActionLogic.StealthMode, reuse: 30f), CharacterTypeEnum.Rogue),
+            Assert.AreEqual(30f * HeroBalance.Tempo, Reuse(Config(ActionLogic.StealthMode, reuse: 30f), CharacterTypeEnum.Rogue),
                 k_Tolerance);
         }
 

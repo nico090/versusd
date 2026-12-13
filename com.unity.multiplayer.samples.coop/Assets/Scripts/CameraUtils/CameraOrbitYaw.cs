@@ -40,11 +40,17 @@ namespace VersusD.CameraUtils
         /// and aiming: if the two ever derived "forward" differently, walking and shooting would
         /// disagree about which way the stick was pointing.</para>
         /// </summary>
+        /// <summary>
+        /// El giro de una camara que no es la orbital (la de atras del hombro). Mientras tenga
+        /// valor manda sobre <see cref="Yaw"/>: el movimiento va hacia donde mira esa camara.
+        /// </summary>
+        public static float? OverrideYaw { get; set; }
+
         public static Vector3 ToWorldDirection(Vector2 input)
         {
             Vector3 forward;
 
-            float yaw = Yaw;
+            float yaw = OverrideYaw ?? Yaw;
             if (!float.IsNaN(yaw))
             {
                 forward = Quaternion.AngleAxis(yaw, Vector3.up) * Vector3.forward;

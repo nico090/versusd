@@ -1,3 +1,4 @@
+using VersusD.Gameplay.Configuration;
 using System;
 using System.Collections.Generic;
 using VersusD.Gameplay.Actions;
@@ -6,6 +7,9 @@ using VersusD.Gameplay.GameplayObjects;
 using VersusD.Gameplay.GameplayObjects.Character;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
+using UnityEngine.UI;
+using VersusD.Gameplay.UI.Style;
 using Action = VersusD.Gameplay.Actions.Action;
 using SkillTriggerStyle = VersusD.Gameplay.UserInput.ClientInputSender.SkillTriggerStyle;
 
@@ -199,6 +203,13 @@ namespace VersusD.Gameplay.UI
                 [ActionButtonType.EmoteBar] = new ActionButtonInfo(ActionButtonType.EmoteBar, m_EmoteBarButton, this),
             };
 
+            // En el celular no hay teclas: solo se apagan los textos del sample.
+            bool touch = UnityEngine.InputSystem.Touchscreen.current != null && UnityEngine.InputSystem.Mouse.current == null
+                         || Application.isMobilePlatform;
+            TidyLabels(m_BasicActionButton, touch ? null : "1");
+            TidyLabels(m_SpecialAction1Button, touch ? null : "2");
+            TidyLabels(m_SpecialAction2Button, touch ? null : "3");
+
             m_ToggleEmoteBarAction.action.performed += OnToggleEmoteBarPerformed;
 
             ClientPlayerAvatar.LocalClientSpawned += RegisterInputSender;
@@ -229,6 +240,52 @@ namespace VersusD.Gameplay.UI
 
             ClientPlayerAvatar.LocalClientSpawned -= RegisterInputSender;
             ClientPlayerAvatar.LocalClientDespawned -= DeregisterInputSender;
+        }
+
+        // ── Lo que esta en la mano (poderes como inventario) ──────────────────────────────────
+
+        const string k_InHandName = "EnLaMano";
+
+        /// <summary>
+        /// El boton de lo que esta en la mano se agranda y lleva una raya dorada abajo, como la
+        /// ranura elegida en un shooter. Con el inventario apagado no se marca ninguno.
+        /// </summary>
+        void Update()
+        {
+            if (m_ButtonInfo == null) return;
+            bool inventory = UserInput.ControlSettings.PowerInventory;
+            int selected = UserInput.ClientInputSender.SelectedSlot;
+            MarkInHand(m_ButtonInfo[ActionButtonType.BasicAction], inventory && selected == UserInput.ClientInputSender.SlotGolpe);
+            MarkInHand(m_ButtonInfo[ActionButtonType.Special1], inventory && selected == UserInput.ClientInputSender.SlotPoder);
+            MarkInHand(m_ButtonInfo[ActionButtonType.Special2], inventory && selected == UserInput.ClientInputSender.SlotTruco);
+        }
+
+        static void MarkInHand(ActionButtonInfo info, bool inHand)
+        {
+            var rect = (RectTransform)info.Button.transform;
+            float goal = inHand ? 1.15f : 1f;
+            float scale = Mathf.Lerp(rect.localScale.x, goal, 1f - Mathf.Exp(-16f * Time.unscaledDeltaTime));
+            rect.localScale = new Vector3(scale, scale, 1f);
+
+            var mark = rect.Find(k_InHandName);
+            if (mark == null)
+            {
+                if (!inHand) return;
+                var go = new GameObject(k_InHandName, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                var markRect = (RectTransform)go.transform;
+                markRect.SetParent(rect, false);
+                markRect.anchorMin = new Vector2(0.15f, 0f);
+                markRect.anchorMax = new Vector2(0.85f, 0f);
+                markRect.pivot = new Vector2(0.5f, 1f);
+                markRect.anchoredPosition = new Vector2(0f, -4f);
+                markRect.sizeDelta = new Vector2(0f, 6f);
+                var image = go.GetComponent<UnityEngine.UI.Image>();
+                image.color = UIColors.Oro;
+                image.raycastTarget = false;
+                mark = markRect;
+            }
+
+            if (mark.gameObject.activeSelf != inHand) mark.gameObject.SetActive(inHand);
         }
 
         void OnToggleEmoteBarPerformed(InputAction.CallbackContext obj)
@@ -310,31 +367,52 @@ namespace VersusD.Gameplay.UI
 
         void UpdateActionButton(ActionButtonInfo buttonInfo, Action action, bool isClickable = true)
         {
-            // first find the info we need (sprite and description)
-            Sprite sprite = null;
-            string description = "";
-
-            if (action != null)
+            bool shown = action != null
+                         && UIPowerIcons.Apply(buttonInfo.Button.image, action.Config.DisplayedName, action.Config.Icon);
+            buttonInfo.Button.gameObject.SetActive(shown);
+            if (shown)
             {
-                sprite = action.Config.Icon;
-                description = action.Config.Description;
-            }
-
-            // set up UI elements appropriately
-            if (sprite == null)
-            {
-                buttonInfo.Button.gameObject.SetActive(false);
-            }
-            else
-            {
-                buttonInfo.Button.gameObject.SetActive(true);
                 buttonInfo.Button.interactable = isClickable;
-                buttonInfo.Button.image.sprite = sprite;
-                buttonInfo.Tooltip.SetText(description);
+                buttonInfo.Tooltip.SetText(FootballNames.Description(action.Config.DisplayedName, action.Config.Description));
             }
 
             // store the action type so that we can retrieve it in click events
             buttonInfo.CurAction = action;
+        }
+
+        /// <summary>
+        /// Los botones del prefab traen los textos del sample: "ATTACK", "SKILL 1" y "SKILL 2"
+        /// estirados encima del icono, y abajo un numero de tecla que no coincide con el juego.
+        /// Se apagan y en su lugar va una chapita con la tecla real, en la esquina.
+        /// </summary>
+        static void TidyLabels(UIHUDButton button, string key)
+        {
+            foreach (var legacy in button.GetComponentsInChildren<Text>(true)) legacy.gameObject.SetActive(false);
+            if (key == null || button.transform.Find("Tecla") != null) return;
+
+            var go = new GameObject("Tecla", typeof(RectTransform));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(button.transform, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(-6f, 6f);
+            rect.sizeDelta = new Vector2(26f, 26f);
+            var back = go.AddComponent<Image>();
+            back.sprite = HudSkin.PanelSprite;
+            back.type = Image.Type.Sliced;
+            back.color = UIColors.Oro;
+            back.raycastTarget = false;
+
+            var label = new GameObject("Texto", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(rect, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            label.text = key;
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontSize = 18f;
+            label.color = UIColors.Tinta;
+            label.raycastTarget = false;
+            if (UIFonts.Display != null) label.font = UIFonts.Display;
         }
     }
 }

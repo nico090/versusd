@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using TMPro;
 using VersusD.ConnectionManagement;
+using VersusD.Gameplay.Configuration;
 using VersusD.MasterServer;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,7 +35,7 @@ namespace VersusD.Gameplay.UI
             // Relabel the tab buttons using the UITinter sibling text, so the
             // player understands "Create Room" vs "Find & Join" at a glance.
             RelabelTab(m_CreateToggleHighlight, "Crear sala", "Vas a hospedar la partida");
-            RelabelTab(m_JoinToggleHighlight, "Buscar sala", "Explora las salas públicas");
+            RelabelTab(m_JoinToggleHighlight, "Buscar sala", "Explorá las salas públicas");
 
             // Build the toast overlay (hidden by default).
             BuildToast();
@@ -43,6 +44,9 @@ namespace VersusD.Gameplay.UI
             // list is a worse first impression than the form that fills it.
             ToggleCreateSessionUI();
         }
+
+        /// <summary>Si la lista de salas esta a la vista.</summary>
+        public bool IsShown => m_CanvasGroup != null && m_CanvasGroup.alpha > 0.5f;
 
         public void Show()
         {
@@ -125,7 +129,14 @@ namespace VersusD.Gameplay.UI
             {
                 // Not a capacity problem (e.g. duplicate room name, 409) — don't
                 // fall back to P2P; tell the player so they can pick a new name.
-                ShowToast("No se pudo crear la sala.\nEse nombre puede estar en uso: prueba con otro.", 5f);
+                ShowToast("No se pudo crear la sala.\nEse nombre puede estar en uso: probá con otro.", 5f);
+                return;
+            }
+
+            // En el navegador no hay relay (viaja por UDP): sin servidor libre no hay sala.
+            if (WebSocketTransports.IsBrowser)
+            {
+                ShowToast("No hay servidores libres.\nProbá de nuevo en un rato.", 5f);
                 return;
             }
 
@@ -140,13 +151,17 @@ namespace VersusD.Gameplay.UI
         /// Normalizes the room name the player typed. The master server rejects duplicate
         /// names with a 409 (comparison is trimmed + case-insensitive), so a fixed "Room"
         /// fallback failed as soon as a second player created a room without naming it.
-        /// A blank (or whitespace-only) name becomes "Room-XXXX" with a random suffix instead.
+        /// A blank (or whitespace-only) name becomes a place in the barrio with a random suffix
+        /// ("Potrero de Boedo · K7Q2", <see cref="Relato.NombreDeSala"/>): the suffix is what
+        /// keeps it unique.
         /// Idempotent for non-empty names, so it's safe to call again on the P2P fallback path.
         /// </summary>
         static string ResolveSessionName(string sessionName)
         {
             string trimmed = sessionName?.Trim();
-            return string.IsNullOrEmpty(trimmed) ? $"Room-{RandomCode(4)}" : trimmed;
+            if (!string.IsNullOrEmpty(trimmed)) return trimmed;
+            return Relato.NombreDeSala(UnityEngine.Random.Range(0, int.MaxValue),
+                UnityEngine.Random.Range(0, int.MaxValue), RandomCode(4));
         }
 
         // Excludes look-alike glyphs (I/1, O/0) so a generated name stays easy to read out loud.
@@ -254,7 +269,7 @@ namespace VersusD.Gameplay.UI
             if (!await WaitForRelayReadyAsync(8f))
             {
                 SetSpinner(false);
-                ShowToast("No se pudo contactar al relay.\nRevisa tu conexión e inténtalo de nuevo.", 5f);
+                ShowToast("No se pudo contactar al servidor de salas.\nRevisá tu conexión y probá de nuevo.", 5f);
                 return;
             }
 
@@ -266,7 +281,7 @@ namespace VersusD.Gameplay.UI
             {
                 SetSpinner(false);
                 m_ConnectionManager.RequestShutdown();
-                ShowToast("El relay no asignó un id de sala.\nInténtalo de nuevo.", 5f);
+                ShowToast("No se pudo abrir la sala.\nProbá de nuevo.", 5f);
                 return;
             }
 
@@ -276,7 +291,7 @@ namespace VersusD.Gameplay.UI
             {
                 // Name clash or master unreachable — tear down the half-started host.
                 m_ConnectionManager.RequestShutdown();
-                ShowToast("No se pudo crear la sala.\nEse nombre puede estar en uso: prueba con otro.", 5f);
+                ShowToast("No se pudo crear la sala.\nEse nombre puede estar en uso: probá con otro.", 5f);
             }
         }
 
@@ -319,12 +334,18 @@ namespace VersusD.Gameplay.UI
         // project memory "relay-lrm-migration").
         async Task ConnectFromJoin(JoinResponse join)
         {
+            if (join.is_relay && WebSocketTransports.IsBrowser)
+            {
+                ShowToast("Esa sala la hospeda un jugador desde su compu.\nDesde el navegador solo se entra a salas en servidor.", 6f);
+                return;
+            }
+
             if (join.is_relay)
             {
                 m_ConnectionManager.EnsureRelayConnected();
                 if (!await WaitForRelayReadyAsync(8f))
                 {
-                    ShowToast("No se pudo contactar al relay.\nRevisa tu conexión e inténtalo de nuevo.", 5f);
+                    ShowToast("No se pudo contactar al servidor de salas.\nRevisá tu conexión y probá de nuevo.", 5f);
                     return;
                 }
                 m_ConnectionManager.StartClientRelay(m_MasterServerFacade.Username, join.relay_server_id, join.join_token, join.session_id);

@@ -114,6 +114,9 @@ namespace VersusD.Gameplay.UI
             "_btn", "_bg", "_frame", "_box", "dialog", "panel", "title",
         };
 
+        /// <summary>Lo unico que ni el toon toca: logos de terceros y barras de vida.</summary>
+        static readonly string[] k_UntouchableArt = { "logo", "healthbar", "br_icon" };
+
         /// <summary>Art that reads as "leave": repainted in the magenta ramp instead.</summary>
         static readonly string[] k_DangerArt = { "exit" };
 
@@ -122,12 +125,10 @@ namespace VersusD.Gameplay.UI
         /// neither swapped for a generated surface nor pushed through the palette ramp.
         /// </summary>
         /// <remarks>
-        /// <para>These PNGs were regenerated from the Age of Darkness / gothic skill-tree
-        /// references in the blue-violet gamut (see <c>UIThemeGen/</c>), reading their palette
-        /// from <see cref="HudSkin"/> — the same source this pass uses. Recolouring them a second
-        /// time is not a no-op: the ramp maps luminance onto one hue, which flattens the
-        /// deliberate split between the violet pieces and the blue ones (the tank abilities and
-        /// the pick-up actions are blue on purpose).</para>
+        /// <para>Estos PNG los dibuja <c>Tools/ui-textures/redondear.py</c> ya en la paleta de
+        /// docs/ARTE.md: redondos, planos y con el color de cada clase. Pasarlos por cualquier
+        /// rampa (incluso KeepHue, que hace bandas y satura) los saca de la paleta, asi que
+        /// quedan exactamente como estan. Ver <see cref="IsRedrawnArt"/>.</para>
         ///
         /// <para>The reason this pass replaces prefab art in the first place — that hand-edited
         /// UI prefabs do not reliably reach a build — does not apply here. These are texture
@@ -173,11 +174,6 @@ namespace VersusD.Gameplay.UI
             "ui_title_logo",
         };
 
-        /// <summary>Art that should look lit: a soft accent glow goes in behind it.</summary>
-        static readonly HashSet<string> k_GlowingArt = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "ui_title_logo", "ui_char_select_title2",
-        };
 
         const string k_BackdropName = "ToonMenuBackdrop";
 
@@ -373,6 +369,33 @@ namespace VersusD.Gameplay.UI
         /// so the pixels themselves are remapped once, by <see cref="UIPaletteRecolor"/>, and
         /// cached. Icons, gauges and other people's logos are left exactly as they were.
         /// </remarks>
+        /// <summary>
+        /// True para los sprites que redibuja <c>Tools/ui-textures/redondear.py</c>: la lista de
+        /// arte tematico, los retratos y los iconos de poder (incluidos los de Generated/, que
+        /// suman algun skill3 que no esta en la lista).
+        /// </summary>
+        static bool IsRedrawnArt(string spriteName)
+        {
+            if (k_ThemedArt.Contains(spriteName) || spriteName.StartsWith("ui_portrait_", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            foreach (var heroe in k_HeroPrefixes)
+            {
+                if (spriteName.StartsWith(heroe, StringComparison.OrdinalIgnoreCase) &&
+                    (spriteName.IndexOf("_atk", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     spriteName.IndexOf("_skill", StringComparison.OrdinalIgnoreCase) >= 0))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        static readonly string[] k_HeroPrefixes = { "ui_archer_", "ui_mage_", "ui_rogue_", "ui_tank_" };
+
         static void RepaintArt(Image image)
         {
             var sprite = image.sprite;
@@ -383,26 +406,40 @@ namespace VersusD.Gameplay.UI
                 return;
             }
 
-            if (k_ThemedArt.Contains(sprite.name))
+            // Logos ajenos y barras de vida quedan exactamente como vinieron.
+            if (Matches(sprite.name, k_UntouchableArt))
             {
                 return;
             }
 
+            // Lo que ya se dibujo en la paleta no se vuelve a pintar.
+            if (IsRedrawnArt(sprite.name))
+            {
+                return;
+            }
+
+            UIPaletteRecolor.Ramp ramp;
             if (Matches(sprite.name, k_ProtectedArt) && !Matches(sprite.name, k_ChromeArt))
             {
-                return;
+                // Toon: iconos, retratos y el arte que ya venia con el tema tambien pasan a
+                // dibujo animado, pero conservando sus colores.
+                ramp = UIPaletteRecolor.Ramp.KeepHue;
             }
-
-            var ramp = Matches(sprite.name, k_DangerArt)
-                ? UIPaletteRecolor.Ramp.Danger
-                : UIPaletteRecolor.Ramp.Cold;
+            else
+            {
+                ramp = Matches(sprite.name, k_DangerArt)
+                    ? UIPaletteRecolor.Ramp.Danger
+                    : UIPaletteRecolor.Ramp.Cold;
+            }
 
             image.sprite = UIPaletteRecolor.Get(sprite, ramp);
 
             // A coloured tint over the repainted sprite would drag it straight back out of the
             // palette, so a saturated one is dropped and only its alpha kept.
             Color.RGBToHSV(image.color, out _, out float saturation, out _);
-            if (saturation > 0.12f)
+            // El arte que conserva su color conserva tambien su tinte (un icono en cooldown, un
+            // retrato apagado): solo el que pasa por la rampa pierde el suyo.
+            if (ramp != UIPaletteRecolor.Ramp.KeepHue && saturation > 0.12f)
             {
                 image.color = new Color(1f, 1f, 1f, image.color.a);
             }
@@ -854,20 +891,8 @@ namespace VersusD.Gameplay.UI
             // Everything the pass will not reshape still gets repainted: the character-select
             // banner, the frames, the plates. This is the half of the restyle that used to be
             // missing — a screen where only the blank plates changed colour reads as half-finished.
+            // Sin resplandor detras de los titulos: era lo ultimo del estilo neon (docs/ARTE.md).
             RepaintArt(image);
-
-            if (!k_GlowingArt.Contains(image.sprite.name))
-            {
-                return;
-            }
-
-            var glow = ToonMenuSkin.AddBackGlow((RectTransform)image.transform,
-                new Color(ToonMenuSkin.Accent.r, ToonMenuSkin.Accent.g, ToonMenuSkin.Accent.b, 0.3f), 1.15f);
-
-            if (glow != null)
-            {
-                glow.gameObject.AddComponent<ToonGlowPulse>().SetRange(0.16f, 0.4f);
-            }
         }
 
         /// <summary>
@@ -895,6 +920,39 @@ namespace VersusD.Gameplay.UI
         /// One screen-wide vignette behind every menu canvas. It is what gives the cards
         /// something to sit against on top of the 3D scene, and it costs one quad.
         /// </summary>
+        static Sprite s_Stripes;
+
+        /// <summary>Un tile de 128 px con una banda diagonal: repetido, rayas a 115 grados.</summary>
+        static Sprite StripeSprite()
+        {
+            if (s_Stripes != null) return s_Stripes;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Transmision_Rayas",
+                hideFlags = HideFlags.HideAndDontSave,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    // x + y recorre la diagonal; la banda ocupa la mitad del periodo y el tile
+                    // repite sin costura porque el periodo divide al tamano.
+                    float t = Mathf.Repeat(x + y, size) / size;
+                    float alpha = Mathf.Clamp01((0.5f - Mathf.Abs(t - 0.25f) * 2f) * 40f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            s_Stripes = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return s_Stripes;
+        }
+
         void EnsureBackdrop()
         {
             if (m_Backdrop == null)
@@ -920,6 +978,20 @@ namespace VersusD.Gameplay.UI
                 image.sprite = ToonMenuSkin.VignetteSprite;
                 image.color = new Color(ToonMenuSkin.Ink.r, ToonMenuSkin.Ink.g, ToonMenuSkin.Ink.b, 0.55f);
                 image.raycastTarget = false;
+
+                // Transmision: rayas diagonales apenas marcadas, las del fondo de una grafica de TV.
+                var stripes = new GameObject("Rayas", typeof(RectTransform), typeof(Image));
+                var stripesRect = (RectTransform)stripes.transform;
+                stripesRect.SetParent(host.transform, false);
+                stripesRect.anchorMin = Vector2.zero;
+                stripesRect.anchorMax = Vector2.one;
+                stripesRect.offsetMin = Vector2.zero;
+                stripesRect.offsetMax = Vector2.zero;
+                var stripesImage = stripes.GetComponent<Image>();
+                stripesImage.sprite = StripeSprite();
+                stripesImage.type = Image.Type.Tiled;
+                stripesImage.color = new Color(1f, 1f, 1f, 0.035f);
+                stripesImage.raycastTarget = false;
 
                 m_Backdrop = host;
             }

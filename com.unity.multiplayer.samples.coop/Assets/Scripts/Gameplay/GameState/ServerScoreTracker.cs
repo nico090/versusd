@@ -1,4 +1,5 @@
 using Mirror;
+using VersusD.Gameplay.Configuration;
 using VersusD.Gameplay.Messages;
 using VersusD.Infrastructure;
 using UnityEngine;
@@ -51,7 +52,13 @@ namespace VersusD.Gameplay.GameState
                 return;
             }
 
-            m_NetworkGameState.AwardKill(msg.KillerClientId, award.Points, award.PlayerKills, award.NpcKills,
+            // En extraccion el puntaje es solo lo que se saca por una salida: matar no suma
+            // puntos, suma el bolso del caido, que hay que ir a levantar. Los contadores de kills
+            // se siguen llevando para la tabla final.
+            // En futbol pasa lo mismo: solo valen los goles.
+            int points = MatchSettings.KillsScore(m_NetworkGameState.Mode) ? award.Points : 0;
+
+            m_NetworkGameState.AwardKill(msg.KillerClientId, points, award.PlayerKills, award.NpcKills,
                 award.KilledBoss);
 
             if (!award.ShowsInKillFeed)
@@ -63,7 +70,7 @@ namespace VersusD.Gameplay.GameState
                 ? m_NetworkGameState.GetPlayerName(msg.KillerClientId)
                 : msg.KillerName;
 
-            m_NetworkGameState.BroadcastKill(killerName, msg.CharacterName, award.Points);
+            m_NetworkGameState.BroadcastKill(killerName, msg.CharacterName, points);
         }
     }
 }

@@ -98,9 +98,13 @@ namespace VersusD.Gameplay.Actions
                 // a charge) moved us in between. For a charged shot Data.Direction is empty — it
                 // was requested before the player had aimed — so this picks up the live aim
                 // instead, which is the whole reason ServerCharacter streams it.
-                Vector3 launchDirection = parent.ResolveAimDirection(Data.Direction);
+                // Con la inclinacion de la mira (arriba o abajo) y, si se esta moviendo, con desvio.
+                // El punto de salida se ubica con la direccion plana: inclinado, el offset del
+                // prefab lo metia en el piso o se lo llevaba por arriba de la cabeza.
+                Vector3 launchDirection = parent.ResolveShotDirection(Data.Direction);
+                Vector3 flatDirection = parent.ResolveAimDirection(Data.Direction);
 
-                var launchRotation = Quaternion.LookRotation(launchDirection);
+                var launchRotation = Quaternion.LookRotation(flatDirection);
                 go.transform.forward = launchDirection;
 
                 //this way, you just need to "place" the arrow by moving it in the prefab, and that will control

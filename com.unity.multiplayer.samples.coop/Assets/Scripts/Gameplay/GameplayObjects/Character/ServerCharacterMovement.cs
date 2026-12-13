@@ -58,6 +58,32 @@ namespace VersusD.Gameplay.GameplayObjects.Character
         private Vector3 m_FacingLockDirection;
         private float m_FacingLockUntil;
 
+        // ── Fuera de la navegacion: en el aire o arriba de algo ──────────────────────────────
+        // La navegacion es el piso. Un salto saca al personaje de ella (se apaga el
+        // NavMeshAgent) y desde ahi lo mueve esta clase a mano, con su propia gravedad y sus
+        // choques: asi puede caer arriba de una caja, caminar por arriba y caerse por el borde.
+        // Vuelve a la navegacion cuando apoya en el piso. Ver JumpOffMesh y PerformOffMesh.
+
+        /// <summary>True mientras el personaje esta fuera de la navegacion (saltando o arriba de algo).</summary>
+        bool m_OffMesh;
+
+        /// <summary>True si, fuera de la navegacion, esta apoyado en algo (no cayendo).</summary>
+        bool m_Grounded = true;
+
+        float m_VerticalSpeed;
+        float m_OffMeshSince;
+        int m_SolidMask;
+        readonly RaycastHit[] m_CastHits = new RaycastHit[8];
+
+        /// <summary>True mientras esta en el aire (saltando o cayendo).</summary>
+        public bool IsAirborne => m_OffMesh && !m_Grounded;
+
+        /// <summary>Seguridad: tanto tiempo en el aire es que se cayo por un agujero; se lo vuelve a poner en el piso.</summary>
+        const float k_MaxAirSeconds = 4f;
+
+        /// <summary>Margen para no quedar pegado a lo que se toca.</summary>
+        const float k_Skin = 0.03f;
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool TeleportModeActivated { get; set; }
 
@@ -76,6 +102,9 @@ namespace VersusD.Gameplay.GameplayObjects.Character
         {
             // Only enable server component on servers
             enabled = true;
+            m_SolidMask = LayerMask.GetMask("Environment", "Ground", "Default");
+            m_OffMesh = false;
+            m_Grounded = true;
 
             // On the server enable navMeshAgent and initialize
             m_NavMeshAgent.enabled = true;
@@ -236,6 +265,8 @@ namespace VersusD.Gameplay.GameplayObjects.Character
         public void Teleport(Vector3 newPosition)
         {
             CancelMove();
+            // Un teletransporte (reaparecer, la gambeta) siempre deja al personaje en el piso.
+            ReturnToMesh();
             if (!m_NavMeshAgent.Warp(newPosition))
             {
                 // warping failed! We're off the navmesh somehow. Weird... but we can still teleport
@@ -249,7 +280,8 @@ namespace VersusD.Gameplay.GameplayObjects.Character
 
         private void FixedUpdate()
         {
-            PerformMovement();
+            if (m_OffMesh) PerformOffMesh();
+            else PerformMovement();
 
             var currentState = GetMovementStatus(m_MovementState);
             if (m_PreviousState != currentState)
@@ -261,6 +293,7 @@ namespace VersusD.Gameplay.GameplayObjects.Character
 
         public override void OnStopServer()
         {
+            m_OffMesh = false;
             if (m_NavPath != null)
             {
                 m_NavPath.Dispose();
@@ -345,6 +378,236 @@ namespace VersusD.Gameplay.GameplayObjects.Character
         /// <summary>
         /// Retrieves the speed for this character's class.
         /// </summary>
+        // ── Salto y movimiento fuera de la navegacion ────────────────────────────────────────
+
+        /// <summary>
+        /// Server: arranca un salto de verdad. Devuelve false si no puede (ya esta en el aire, o
+        /// en medio de una carga o un empujon).
+        /// </summary>
+        public bool Jump()
+        {
+            if (IsAirborne || IsPerformingForcedMovement()) return false;
+
+            if (!m_OffMesh)
+            {
+                // Seguir lo que venia haciendo: el salto no corta la caminata ni el camino.
+                if (m_MovementState == MovementState.PathFollowing) m_NavPath.Clear();
+                if (m_MovementState == MovementState.PathFollowing) m_MovementState = MovementState.Idle;
+                m_NavMeshAgent.enabled = false;
+                m_OffMesh = true;
+            }
+
+            m_Grounded = false;
+            m_VerticalSpeed = MovementRules.JumpVelocity;
+            m_OffMeshSince = Time.time;
+            return true;
+        }
+
+        /// <summary>Vuelve a la navegacion, en el punto navegable mas cercano.</summary>
+        void ReturnToMesh()
+        {
+            if (!m_OffMesh) return;
+            m_OffMesh = false;
+            m_Grounded = true;
+            m_VerticalSpeed = 0f;
+            m_NavMeshAgent.enabled = true;
+            if (NavMesh.SamplePosition(transform.position, out var hit, 3f, NavMesh.AllAreas))
+            {
+                m_NavMeshAgent.Warp(hit.position);
+            }
+
+            m_Rigidbody.position = transform.position;
+        }
+
+        /// <summary>
+        /// Un paso fuera de la navegacion: lo horizontal con choques (como en el piso, mismas
+        /// velocidades), y lo vertical con gravedad hasta apoyar en algo.
+        /// </summary>
+        void PerformOffMesh()
+        {
+            var horizontal = OffMeshHorizontal();
+            var position = transform.position;
+            if (horizontal.sqrMagnitude > 0.0000001f) position = SlideMove(position, horizontal);
+
+            if (m_Grounded)
+            {
+                // Arriba de algo: sigue apoyado (con escalones chicos) o se cae por el borde.
+                if (ProbeSupport(position, MovementRules.StepHeight, out float supportY, out var support))
+                {
+                    position.y = supportY;
+                    if (IsFloor(support, position)) { Place(position, horizontal); ReturnToMesh(); return; }
+                }
+                else
+                {
+                    m_Grounded = false;
+                    m_VerticalSpeed = 0f;
+                    m_OffMeshSince = Time.time;
+                }
+            }
+
+            if (!m_Grounded)
+            {
+                float dy = MovementRules.FallStep(ref m_VerticalSpeed, Time.fixedDeltaTime);
+                if (dy > 0f && HitsCeiling(position, dy)) { m_VerticalSpeed = 0f; dy = 0f; }
+
+                // Solo se aterriza bajando: subiendo se atraviesa el borde de lo que se pasa.
+                if (m_VerticalSpeed <= 0f
+                    && ProbeSupport(position, -dy + k_Skin, out float landY, out var landedOn)
+                    && position.y + dy <= landY + k_Skin)
+                {
+                    position.y = landY;
+                    m_Grounded = true;
+                    m_VerticalSpeed = 0f;
+                    if (IsFloor(landedOn, position)) { Place(position, horizontal); ReturnToMesh(); return; }
+                }
+                else
+                {
+                    position.y += dy;
+                }
+
+                // Se cayo por donde no hay nada (no deberia pasar con las paredes de la arena).
+                if (Time.time - m_OffMeshSince > k_MaxAirSeconds) { Place(position, horizontal); ReturnToMesh(); return; }
+            }
+
+            Place(position, horizontal);
+        }
+
+        /// <summary>Lo que se mueve en horizontal este paso, segun el estado: igual que en el piso.</summary>
+        Vector3 OffMeshHorizontal()
+        {
+            float dt = Time.fixedDeltaTime;
+            switch (m_MovementState)
+            {
+                case MovementState.DirectMoving:
+                    return m_DirectMoveDirection * (GetBaseMovementSpeed() * dt);
+                case MovementState.Charging:
+                case MovementState.Knockback:
+                    m_SpecialModeDurationRemaining -= dt;
+                    if (m_SpecialModeDurationRemaining <= 0f)
+                    {
+                        m_MovementState = MovementState.Idle;
+                        return Vector3.zero;
+                    }
+
+                    var along = m_MovementState == MovementState.Charging ? transform.forward : m_KnockbackVector;
+                    along.y = 0f;
+                    return along.normalized * (m_ForcedSpeed * dt);
+                case MovementState.PathFollowing:
+                    // Seguir un camino necesita la navegacion: arriba de una caja no hay. Se
+                    // corta; lo que lo pidio (una persecucion) lo vuelve a pedir al bajar.
+                    m_NavPath.Clear();
+                    m_MovementState = MovementState.Idle;
+                    return Vector3.zero;
+                default:
+                    return Vector3.zero;
+            }
+        }
+
+        void Place(Vector3 position, Vector3 horizontal)
+        {
+            transform.position = position;
+            if (Time.time < m_FacingLockUntil)
+            {
+                transform.rotation = Quaternion.LookRotation(m_FacingLockDirection);
+            }
+            else if (horizontal.sqrMagnitude > 0.000001f)
+            {
+                transform.rotation = Quaternion.LookRotation(horizontal);
+            }
+
+            m_Rigidbody.position = transform.position;
+            m_Rigidbody.rotation = transform.rotation;
+        }
+
+        float Radius => m_NavMeshAgent != null ? Mathf.Max(0.2f, m_NavMeshAgent.radius * 0.8f) : 0.4f;
+        float Height => m_NavMeshAgent != null ? Mathf.Max(1.2f, m_NavMeshAgent.height) : 1.8f;
+
+        /// <summary>
+        /// Mueve en horizontal frenando contra las paredes y resbalando por ellas. La capsula
+        /// arranca un escalon arriba de los pies, asi un borde bajo no frena: se sube.
+        /// </summary>
+        Vector3 SlideMove(Vector3 position, Vector3 move)
+        {
+            for (int pass = 0; pass < 2 && move.sqrMagnitude > 0.0000001f; pass++)
+            {
+                float distance = move.magnitude;
+                var direction = move / distance;
+                float r = Radius;
+                var bottom = position + Vector3.up * (MovementRules.StepHeight + r);
+                var top = position + Vector3.up * Mathf.Max(MovementRules.StepHeight + r, Height - r);
+                if (!Physics.CapsuleCast(bottom, top, r, direction, out var hit, distance + k_Skin, m_SolidMask,
+                        QueryTriggerInteraction.Ignore))
+                {
+                    return position + move;
+                }
+
+                float allowed = Mathf.Max(0f, hit.distance - k_Skin);
+                position += direction * allowed;
+                var normal = hit.normal;
+                normal.y = 0f;
+                if (normal.sqrMagnitude < 0.0001f) return position;
+                normal.Normalize();
+                // Lo que falta, sin la parte que empuja contra la pared.
+                var rest = direction * (distance - allowed);
+                move = rest - normal * Vector3.Dot(rest, normal);
+            }
+
+            return position;
+        }
+
+        /// <summary>
+        /// Lo que hay bajo los pies, buscando desde un escalon arriba hasta
+        /// <paramref name="below"/> metros abajo.
+        /// </summary>
+        bool ProbeSupport(Vector3 position, float below, out float supportY, out Collider support)
+        {
+            float r = Radius * 0.75f;
+            float start = MovementRules.StepHeight + r;
+            var origin = position + Vector3.up * start;
+            int count = Physics.SphereCastNonAlloc(origin, r, Vector3.down, m_CastHits, start - r + Mathf.Max(0f, below),
+                m_SolidMask, QueryTriggerInteraction.Ignore);
+
+            supportY = float.MinValue;
+            support = null;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = m_CastHits[i];
+                // distance 0 es una forma que ya estaba encimada al arrancar: una pared, no un piso.
+                if (hit.distance <= 0f || hit.normal.y < 0.6f) continue;
+                if (hit.point.y > supportY)
+                {
+                    supportY = hit.point.y;
+                    support = hit.collider;
+                }
+            }
+
+            return support != null;
+        }
+
+        bool HitsCeiling(Vector3 position, float rise)
+        {
+            float r = Radius;
+            return Physics.SphereCast(position + Vector3.up * (Height - r), r * 0.9f, Vector3.up, out _, rise + k_Skin,
+                m_SolidMask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>
+        /// Si lo que se pisa es el piso (y se vuelve a la navegacion) o un objeto (y se sigue a
+        /// mano). Piso es la capa Ground o algo grande, y siempre con navegacion debajo; una caja,
+        /// un barril o un contenedor no lo son, aunque tengan un pedacito navegable arriba: ahi la
+        /// navegacion encerraria al personaje y no lo dejaria bajarse caminando.
+        /// </summary>
+        bool IsFloor(Collider support, Vector3 position)
+        {
+            if (support == null) return false;
+            bool ground = support.gameObject.layer == LayerMask.NameToLayer("Ground");
+            var size = support.bounds.size;
+            bool big = size.x >= MovementRules.PropMaxFootprint && size.z >= MovementRules.PropMaxFootprint;
+            if (!ground && !big) return false;
+            return NavMesh.SamplePosition(position, out var hit, 0.6f, NavMesh.AllAreas)
+                   && Mathf.Abs(hit.position.y - position.y) < 0.4f;
+        }
+
         private float GetBaseMovementSpeed()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -371,6 +634,15 @@ namespace VersusD.Gameplay.GameplayObjects.Character
             {
                 speed *= ZoneRules.SpeedMultiplier;
             }
+
+            // Las zapatillas del bolso de extraccion.
+            speed *= LoadoutRules.SpeedMultiplier(m_CharLogic.Loadout);
+
+            // La ropa (bermuda, botines). Neutra fuera de la extraccion.
+            speed *= m_CharLogic.WardrobeBonus.Speed;
+
+            // Corriendo (Shift): mientras dure el aguante, que lleva ServerCharacter.
+            if (m_CharLogic.IsSprinting) speed *= MovementRules.SprintMultiplier;
 
             return speed;
         }

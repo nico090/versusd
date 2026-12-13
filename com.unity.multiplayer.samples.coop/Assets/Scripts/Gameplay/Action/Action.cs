@@ -111,6 +111,15 @@ namespace VersusD.Gameplay.Actions
         /// Called each frame (before OnUpdate()) for the active ("blocking") Action, asking if it should become a background Action.
         /// </summary>
         /// <returns>true to become a non-blocking Action, false to remain a blocking Action</returns>
+        /// <summary>
+        /// Si caminar corta esta accion (y si al empezar frena al personaje). Es el
+        /// <c>ActionInterruptible</c> del asset, menos el tiro cargado: cargar el cascotazo
+        /// caminando es lo que lo hace un tiro de movimiento y no una torreta. Se decide aca y
+        /// no en el .asset para no depender de que Unity lo grabe.
+        /// </summary>
+        public bool InterruptedByMovement =>
+            Config.ActionInterruptible && Config.Logic != ActionLogic.ChargedLaunchProjectile;
+
         public virtual bool ShouldBecomeNonBlocking()
         {
             return Config.BlockingMode == BlockingModeType.OnlyDuringExecTime ? TimeRunning >= Config.ExecTimeSeconds : false;

@@ -34,5 +34,7 @@ namespace VersusD.Gameplay.Bots
             ServerBotManager.EnsureInstance()?.BeginCharSelect(charSelectState);
 
         public void EndCharSelect() => ServerBotManager.Instance?.EndCharSelect();
+
+        public bool HoldSessionOpen() => ServerBotManager.Instance != null && ServerBotManager.Instance.HoldSessionOpen();
     }
 }

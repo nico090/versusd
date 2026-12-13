@@ -104,7 +104,62 @@ namespace VersusD.MasterServer
         public Task<StatsResponse> GetStatsAsync(string playerId) =>
             GetAsync<StatsResponse>($"/stats/{playerId}");
 
+        // ── Progresion de extraccion ──────────────────────────────────────────
+
+        public Task<ProfileResponse> GetProfileAsync() => GetAsync<ProfileResponse>("/profile/me");
+
+        public Task<ProfileResponse> BuyAsync(string item) =>
+            PostAsync<ProfileResponse>("/profile/me/buy", JsonUtility.ToJson(new BuyRequest { item = item }));
+
+        public Task<ProfileResponse> SetLoadoutAsync(string[] items) =>
+            SendJsonAsync<ProfileResponse>("PUT", "/profile/me/loadout", JsonUtility.ToJson(new LoadoutRequest { items = items }));
+
+        public Task<ProfileResponse> BuyGarmentAsync(string item) =>
+            PostAsync<ProfileResponse>("/profile/me/wardrobe/buy", JsonUtility.ToJson(new BuyRequest { item = item }));
+
+        public Task<ProfileResponse> SetOutfitAsync(string slot, string item) =>
+            SendJsonAsync<ProfileResponse>("PUT", "/profile/me/outfit",
+                JsonUtility.ToJson(new OutfitRequest { slot = slot, item = item ?? "" }));
+
+        public Task<ProfileResponse> SetWeaponAsync(string weapon) =>
+            SendJsonAsync<ProfileResponse>("PUT", "/profile/me/weapon",
+                JsonUtility.ToJson(new WeaponRequest { weapon = weapon ?? "" }));
+
+        /// <summary>Servidor dedicado: lo que tiene puesto cada jugador, en cualquier modo.</summary>
+        public Task<OutfitsResponse> GetOutfitsAsync(string[] playerIds) =>
+            PostAsync<OutfitsResponse>("/profile/outfits", JsonUtility.ToJson(new OutfitsRequest { player_ids = playerIds }));
+
+        public Task<LeaderboardResponse> GetLeaderboardAsync(int limit = 10) =>
+            GetAsync<LeaderboardResponse>($"/profile/leaderboard?limit={limit}");
+
+        /// <summary>Partida por relay: este jugador arranca su incursion; su equipo sale del bolso.</summary>
+        public Task<PlayerLoadout> MyRaidStartAsync(string raidId) =>
+            PostAsync<PlayerLoadout>("/profile/me/raid-start", JsonUtility.ToJson(new MyRaidStartRequest { raid_id = raidId }));
+
+        /// <summary>Partida por relay: este jugador cierra su incursion. El master aplica topes.</summary>
+        public Task<ProfileResponse> MyRaidResultAsync(MyRaidResultRequest req) =>
+            PostAsync<ProfileResponse>("/profile/me/raid-result", JsonUtility.ToJson(req));
+
+        /// <summary>Servidor dedicado: arranca una incursion y saca del bolso el equipo de cada uno.</summary>
+        public Task<RaidStartResponse> RaidStartAsync(RaidStartRequest req) =>
+            PostAsync<RaidStartResponse>("/profile/raid-start", JsonUtility.ToJson(req));
+
+        /// <summary>Servidor dedicado: cierra una incursion y paga lo que se saco.</summary>
+        public Task RaidResultAsync(RaidResultRequest req) =>
+            PostAsync<object>("/profile/raid-result", JsonUtility.ToJson(req));
+
         // ── HTTP helpers ──────────────────────────────────────────────────────
+
+        async Task<T> SendJsonAsync<T>(string method, string path, string json)
+        {
+            using var req = new UnityWebRequest(m_BaseUrl + path, method);
+            req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+            req.downloadHandler = new DownloadHandlerBuffer();
+            req.SetRequestHeader("Content-Type", "application/json");
+            AddAuthHeader(req);
+            await SendAsync(req);
+            return JsonUtility.FromJson<T>(req.downloadHandler.text);
+        }
 
         async Task<T> GetAsync<T>(string path)
         {

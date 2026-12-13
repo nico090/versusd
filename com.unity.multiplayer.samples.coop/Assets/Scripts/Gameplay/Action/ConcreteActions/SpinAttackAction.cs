@@ -124,6 +124,7 @@ namespace VersusD.Gameplay.Actions
                 : new[] { "NPCs" };
 
             var colliders = Physics.OverlapSphere(centre, SpinRadius, LayerMask.GetMask(layers));
+            VersusD.Gameplay.GameState.ServerImpacts.Blast(centre, SpinRadius, parent, VersusD.Gameplay.VisualEffects.ClientMayhem.Kind.Slash);
 
             // A character contributes several colliders, so the same victim can appear more than
             // once in one sweep. Without this they would take the tick two or three times over,

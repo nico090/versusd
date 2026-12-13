@@ -1,6 +1,7 @@
 using VersusD.CameraUtils;
 using VersusD.Gameplay.UserInput;
 using VersusD.Gameplay.VisualEffects;
+using VersusD.Gameplay.UI.Style;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -65,30 +66,46 @@ namespace VersusD.Gameplay.UI
             // Primero el restyler: pinta los canvas, y todo lo que se cuelgue encima
             // conviene que aparezca sobre una UI ya repintada.
             ToonMenuRestyler.Install();
+            UIStyleSweep.Install();
 
             // Pantallas y paneles.
             PauseMenuUI.Install();
-            ControlsHintPanel.Install();
-            HowToPlayWizard.Install();
-            TutorialReplayButton.Install();
-            WarmupTutorial.Install();
+            // Sin tutoriales (ni el asistente, ni la guia del calentamiento, ni el cartel de
+            // controles): se sacaron a pedido. Los archivos quedan por si vuelven.
+            ModeSelectorUI.Install();
+            ClubSelectorUI.Install();
+            BolsoUI.Install();
+            ClientRaidReporter.Install();
+            InicioScreen.Install();
+            VestuarioScreen.Install();
 
             // HUD de partida y señales del mundo.
             ZoneIndicatorHUD.Install();
             DeathmatchHUD.Install();
+            RaidHUD.Install();
             ClientZoneVisuals.Install();
+            ClientLootVisuals.Install();
+            ClientArenaVisuals.Install();
+            ClientArenaRestyle.Install();
+            ClientStadiumVisuals.Install();
+            ClientBarraTint.Install();
+            ClientSceneLighting.Install();
 
             // Cámara, antes que el input que la mueve.
             CameraOrbitYaw.Install();
             MouseCameraOrbit.Install();
             TouchCameraOrbit.Install();
+            ShoulderCamera.Install();
+            MovementHUD.Install();
+            ArenaMapUI.Install();
 
             // Controles en pantalla. Cada uno decide por su cuenta si esta plataforma
             // los quiere.
             MobileMovementJoystick.Install();
             MobileZoomBar.Install();
             TouchSkillAim.Install();
-            AimIndicator.Install();
+            // AimIndicator (la linea en el piso hacia donde va el tiro) no se instala mas: con la
+            // camara al hombro la mira es la cruz del centro (pedido del 2026-12-11).
 
             // Último lo que se dibuja encima de todo.
             UIClickDiagnostics.Install();

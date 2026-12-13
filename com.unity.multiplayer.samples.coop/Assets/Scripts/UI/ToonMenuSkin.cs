@@ -23,105 +23,112 @@ namespace VersusD.Gameplay.UI
     /// prefab wiring to lose, nothing for the Editor's asset cache to serve stale, and a look
     /// change is an edit here instead of a re-import.</para>
     ///
-    /// <para><b>The look.</b> A ruined Egyptian interior lit by two dying neon tubes. Four things
-    /// carry it, and all four are cheap — a few stretched child images and a
-    /// <see cref="Shadow"/> per widget:</para>
+    /// <para><b>Transmision (direccion A).</b> Desde diciembre de 2026 la UI es la de un partido
+    /// por TV: botones en placa inclinada de esquinas vivas (<see cref="k_Skew"/>), paneles
+    /// #16244A con una franja de oro arriba, sombra dura en diagonal y nada de brillo, grabado ni
+    /// volutas (sus colores quedan en alfa 0). Lo de abajo describe el estilo anterior y sigue
+    /// valiendo para la paleta.</para>
+    ///
+    /// <para><b>El look.</b> Lo manda <c>docs/ARTE.md</c> ("Potrero y Fileteado"). Acá eso se
+    /// traduce en cuatro cosas, todas baratas: unas imágenes hijas estiradas y un
+    /// <see cref="Shadow"/> por widget.</para>
     /// <list type="number">
-    /// <item><description><b>Cut corners, not round ones.</b> Every plate is a chamfered box — the
-    /// batter of a pylon wall read at UI scale. Round corners are what made the menus look like a
-    /// mobile toy; a 45° cut on the same silhouette reads as cut stone.</description></item>
-    /// <item><description><b>An incised double line.</b> A thin brass frame set <i>inside</i> the
-    /// contour, the way a border is carved inside the edge of a stela rather than drawn on
-    /// it.</description></item>
-    /// <item><description><b>Grain.</b> A tiled noise wash over the fill, so a card is a slab and
-    /// not a flat colour.</description></item>
-    /// <item><description><b>Two lights.</b> A blue tube along the top edge and a red one along the
-    /// bottom, each with a soft halo. That is what gives a flat plate a top and a bottom, and it is
-    /// the only saturated colour on the screen.</description></item>
+    /// <item><description><b>Esquinas redondeadas.</b> Cada placa es una caja redondeada limpia;
+    /// el parámetro <c>chamfer</c> de <see cref="Bake"/> conserva el nombre de cuando las esquinas
+    /// iban cortadas a 45°, pero hoy es el radio.</description></item>
+    /// <item><description><b>Filo claro.</b> Una línea fina crema sobre el contorno, en vez del
+    /// contorno grueso de tinta.</description></item>
+    /// <item><description><b>Fileteado.</b> Volutas doradas finas en las esquinas, solo en las
+    /// cards grandes; nunca en botones ni en el HUD.</description></item>
+    /// <item><description><b>Color plano.</b> Sin grano ni trama: el fondo es Noche y la única
+    /// acción en oro es la principal.</description></item>
     /// </list>
     /// </remarks>
     public static class ToonMenuSkin
     {
         // ── Palette ───────────────────────────────────────────────────────────────────────────
-        // Stone first, light second. Every surface is basalt with a violet cast, and the only
-        // colour in the room is the blue tube above and the violet one below. Nothing here is
-        // warm: a single warm value in the field would read as dirt on the screen rather than as
-        // part of the palette.
+        // Sale de la paleta maestra de docs/ARTE.md. Los nombres de campo (Violet, Lapis,
+        // Amethyst...) son de estilos anteriores y se mantienen porque los usan muchos archivos:
+        // lo que vale es el color que tienen hoy, anotado al lado.
 
         /// <summary>The contour colour. Not pure black — pure black reads as a hole, not ink.</summary>
-        public static readonly Color Ink = new Color(0.026f, 0.023f, 0.045f, 1f);
+        public static readonly Color Ink = new Color(0.03f, 0.05f, 0.12f, 1f);
 
-        /// <summary>Card / dialog ground: basalt.</summary>
-        public static readonly Color CardFill = new Color(0.062f, 0.056f, 0.098f, 0.96f);
+        /// <summary>Fondo de cards y diálogos: Noche.</summary>
+        public static readonly Color CardFill = new Color(0.086f, 0.141f, 0.290f, 0.96f);   // Panel #16244A
 
         /// <summary>Button ground, a step lighter than a card so it lifts off it.</summary>
-        public static readonly Color ButtonFill = new Color(0.112f, 0.104f, 0.175f, 1f);
+        public static readonly Color ButtonFill = new Color(0.106f, 0.247f, 0.545f, 1f);   // Azul Boca #1B3F8B
 
-        /// <summary>Button under the pointer — as if one of the tubes had found it.</summary>
-        public static readonly Color ButtonHighlight = new Color(0.190f, 0.185f, 0.300f, 1f);
+        /// <summary>Botón bajo el puntero: Azul Boca un escalón más claro.</summary>
+        public static readonly Color ButtonHighlight = new Color(0.17f, 0.34f, 0.68f, 1f);
 
         /// <summary>Button being pressed — darker, which sells the push together with the squash.</summary>
-        public static readonly Color ButtonPressed = new Color(0.064f, 0.058f, 0.104f, 1f);
+        public static readonly Color ButtonPressed = new Color(0.06f, 0.15f, 0.36f, 1f);
 
         /// <summary>Greyed-out button.</summary>
-        public static readonly Color ButtonDisabled = new Color(0.098f, 0.096f, 0.130f, 0.55f);
+        public static readonly Color ButtonDisabled = new Color(0.30f, 0.34f, 0.40f, 0.6f);
 
         /// <summary>Input fields sink instead of lifting, so they get the darkest ground.</summary>
-        public static readonly Color InputFill = new Color(0.034f, 0.030f, 0.058f, 0.95f);
+        public static readonly Color InputFill = new Color(0.03f, 0.06f, 0.15f, 0.95f);
 
-        /// <summary>Chrome accent, the cold tube. Shared with the HUD on purpose.</summary>
+        /// <summary>El acento: Oro. Es el mismo del HUD a propósito.</summary>
         public static readonly Color Accent = HudSkin.AccentBlue;
 
-        /// <summary>The violet tube: the second light, and the colour of anything going wrong.</summary>
+        /// <summary>Segundo acento: Celeste, para información.</summary>
         public static readonly Color Violet = HudSkin.AccentViolet;
 
-        /// <summary>Lapis — what the carved lines in the stone are filled with.</summary>
+        /// <summary>Celeste (nombre heredado).</summary>
         public static readonly Color Lapis = HudSkin.Lapis;
 
-        /// <summary>Amethyst — the ornament cut into the band along the top of a card.</summary>
+        /// <summary>Celeste (nombre heredado).</summary>
         public static readonly Color Amethyst = HudSkin.Amethyst;
 
         /// <summary>Accent at card strength: present, not shouting.</summary>
         public static readonly Color AccentSoft = new Color(Accent.r, Accent.g, Accent.b, 0.30f);
 
-        /// <summary>The incised frame line set inside a plate's contour.</summary>
-        public static readonly Color InlayColor = new Color(Lapis.r, Lapis.g, Lapis.b, 0.42f);
+        /// <summary>La línea interior de una placa, casi invisible.</summary>
+        public static readonly Color InlayColor = new Color(1f, 1f, 1f, 0f);   // transmision: sin linea grabada
 
-        /// <summary>
-        /// The cornice band along the top of a card. Amethyst, not lapis: the band and the line
-        /// touch each other, and two cuts of the same stone would read as one smudge.
-        /// </summary>
-        /// <summary>The corner scroll: amethyst, held back so it decorates without shouting.</summary>
-        public static readonly Color FiligreeColor = new Color(Amethyst.r, Amethyst.g, Amethyst.b, 0.55f);
+        /// <summary>Las volutas de las esquinas: fileteado porteño en oro, un poco apagado.</summary>
+        public static readonly Color FiligreeColor = new Color(0.95f, 0.72f, 0.02f, 0f);   // transmision: sin volutas
 
-        public static readonly Color CorniceColor = new Color(Amethyst.r, Amethyst.g, Amethyst.b, 0.26f);
+        /// <summary>La franja de arriba de las cards. Apagada: el look es color plano.</summary>
+        public static readonly Color CorniceColor = new Color(1f, 1f, 1f, 0f);
 
-        /// <summary>The stone grain wash. Barely there by design — it is texture, not pattern.</summary>
-        public static readonly Color GrainColor = new Color(0.82f, 0.86f, 1f, 0.055f);
+        /// <summary>El lavado de grano. Apagado por la misma razón.</summary>
+        public static readonly Color GrainColor = new Color(1f, 1f, 1f, 0f);   // toon: color plano, sin grano
 
         /// <summary>The hard cut-out shadow every surface drops.</summary>
-        public static readonly Color ShadowColor = new Color(0f, 0f, 0.01f, 0.6f);
+        public static readonly Color ShadowColor = new Color(0.01f, 0.02f, 0.06f, 0.45f);
 
         /// <summary>Top-edge sheen laid over buttons and cards. Cool, like everything else.</summary>
-        public static readonly Color GlossColor = new Color(0.86f, 0.90f, 1f, 0.06f);
+        public static readonly Color GlossColor = new Color(1f, 1f, 1f, 0f);   // transmision: grafica plana, sin brillo
+
+        /// <summary>
+        /// El borde de cards y botones: una linea clara y fina en vez del contorno de tinta grueso,
+        /// que hacia ver todo como recortado con tijera.
+        /// </summary>
+        public static readonly Color RimColor = new Color(0.96f, 0.91f, 0.82f, 0.10f);   // crema, apenas
 
         // ── Light rig ─────────────────────────────────────────────────────────────────────────
-        // The two tubes as geometry and strength; their colours are Accent and Violet above.
+        // Los "tubos" de luz del estilo neón anterior. Hoy van todos en alfa 0 (color plano);
+        // quedan como perillas por si se quiere volver a encender un borde.
 
         /// <summary>Thickness of the tube itself, in reference pixels.</summary>
-        const float k_TubeThickness = 3f;
+        const float k_TubeThickness = 5f;
 
         /// <summary>How far a tube's halo spills past it.</summary>
-        const float k_TubeHalo = 18f;
+        const float k_TubeHalo = 0f;
 
         /// <summary>Tube brightness on a card.</summary>
-        const float k_CardTubeAlpha = 0.8f;
+        const float k_CardTubeAlpha = 1f;
 
         /// <summary>Tube brightness on a button, where it is a hairline rather than a fixture.</summary>
-        const float k_ButtonTubeAlpha = 0.45f;
+        const float k_ButtonTubeAlpha = 0f;
 
         /// <summary>Height of the cornice band under a card's top tube.</summary>
-        const float k_CorniceHeight = 12f;
+        const float k_CorniceHeight = 14f;
 
         // ── Baked sprites ─────────────────────────────────────────────────────────────────────
 
@@ -167,34 +174,34 @@ namespace VersusD.Gameplay.UI
         static readonly Dictionary<string, Sprite> s_Sprites = new Dictionary<string, Sprite>();
 
         /// <summary>Chamfered ground for buttons and other one-line-tall widgets.</summary>
-        public static Sprite ButtonFillSprite => Get("btn.fill", 64, 11f, 0f, ShapeMode.Fill);
+        public static Sprite ButtonFillSprite => Get("tv.btn.fill", 64, 2f, 0f, ShapeMode.Fill, 0f, k_Skew);
 
         /// <summary>Contour for the same. Thick — this is what makes it read as cut, not drawn.</summary>
-        public static Sprite ButtonOutlineSprite => Get("btn.line", 64, 11f, 4.5f, ShapeMode.Outline);
+        public static Sprite ButtonOutlineSprite => Get("tv.btn.line", 64, 2f, 2.5f, ShapeMode.Outline, 0f, k_Skew);
 
         /// <summary>Sheen for the same.</summary>
-        public static Sprite ButtonGlossSprite => Get("btn.gloss", 64, 11f, 0f, ShapeMode.Gloss);
+        public static Sprite ButtonGlossSprite => Get("tv.btn.gloss", 64, 2f, 0f, ShapeMode.Gloss, 0f, k_Skew);
 
         /// <summary>The incised line inside a button's contour.</summary>
-        public static Sprite ButtonInlaySprite => Get("btn.inlay", 64, 11f, 1.6f, ShapeMode.Outline, 6f);
+        public static Sprite ButtonInlaySprite => Get("tv.btn.inlay", 64, 2f, 1.6f, ShapeMode.Outline, 6f, k_Skew);
 
         /// <summary>Chamfered ground for dialogs and panels — a deeper cut, since they are bigger.</summary>
-        public static Sprite CardFillSprite => Get("card.fill", 96, 20f, 0f, ShapeMode.Fill);
+        public static Sprite CardFillSprite => Get("tv.card.fill", 96, 3f, 0f, ShapeMode.Fill);
 
         /// <summary>Contour for a card.</summary>
-        public static Sprite CardOutlineSprite => Get("card.line", 96, 20f, 5.5f, ShapeMode.Outline);
+        public static Sprite CardOutlineSprite => Get("tv.card.line", 96, 3f, 2.5f, ShapeMode.Outline);
 
         /// <summary>Sheen for a card.</summary>
-        public static Sprite CardGlossSprite => Get("card.gloss", 96, 20f, 0f, ShapeMode.Gloss);
+        public static Sprite CardGlossSprite => Get("tv.card.gloss", 96, 3f, 0f, ShapeMode.Gloss);
 
         /// <summary>The incised line inside a card's contour.</summary>
-        public static Sprite CardInlaySprite => Get("card.inlay", 96, 20f, 2.2f, ShapeMode.Outline, 10f);
+        public static Sprite CardInlaySprite => Get("tv.card.inlay", 96, 3f, 2.2f, ShapeMode.Outline, 10f);
 
         /// <summary>Shallow-chamfer ground for input fields and bars.</summary>
-        public static Sprite InputFillSprite => Get("input.fill", 64, 9f, 0f, ShapeMode.Fill);
+        public static Sprite InputFillSprite => Get("tv.input.fill", 64, 2f, 0f, ShapeMode.Fill);
 
         /// <summary>Contour for an input field — thinner, it is not a thing you press.</summary>
-        public static Sprite InputOutlineSprite => Get("input.line", 64, 9f, 3f, ShapeMode.Outline);
+        public static Sprite InputOutlineSprite => Get("tv.input.line", 64, 2f, 2f, ShapeMode.Outline);
 
         /// <summary>Soft radial light. Sits behind logos, under hovered buttons, and around a tube.</summary>
         public static Sprite GlowSprite => Get("glow", 128, 0f, 0f, ShapeMode.Glow);
@@ -214,8 +221,15 @@ namespace VersusD.Gameplay.UI
         /// <summary>The glow a neon tube throws onto the surface it is mounted on.</summary>
         public static Sprite TubeHaloSprite => Get("tube.halo", 32, 0f, 0f, ShapeMode.Ramp);
 
+        /// <summary>
+        /// Cuanto se corre el borde de arriba respecto del de abajo en un boton, en pixeles del
+        /// bitmap: la placa inclinada de las graficas de transmision. Vive en las columnas del
+        /// 9-slice, asi que el corte se ve igual en un boton chico y en uno ancho.
+        /// </summary>
+        const float k_Skew = 12f;
+
         static Sprite Get(string key, int size, float chamfer, float outline, ShapeMode mode,
-            float inset = 0f)
+            float inset = 0f, float skew = 0f)
         {
             // A leaked domain reload can leave a destroyed texture behind a live dictionary entry,
             // so the check has to be Unity's null, not a plain dictionary hit.
@@ -224,7 +238,7 @@ namespace VersusD.Gameplay.UI
                 return cached;
             }
 
-            var sprite = Bake(key, size, chamfer, outline, mode, inset);
+            var sprite = Bake(key, size, chamfer, outline, mode, inset, skew);
             s_Sprites[key] = sprite;
             return sprite;
         }
@@ -234,13 +248,13 @@ namespace VersusD.Gameplay.UI
         /// 9-slices it so the same bitmap serves a 40px button and a 900px dialog without the
         /// chamfer growing with the widget.
         /// </summary>
-        /// <param name="chamfer">How much of each corner the 45° cut takes off.</param>
+        /// <param name="chamfer">El radio de las esquinas (el nombre quedó de cuando iban cortadas).</param>
         /// <param name="inset">
         /// How far inside the edge an <see cref="ShapeMode.Outline"/> band sits. Zero puts it on
         /// the contour; a positive value carves it into the face, which is the incised frame.
         /// </param>
         static Sprite Bake(string key, int size, float chamfer, float outline, ShapeMode mode,
-            float inset = 0f)
+            float inset = 0f, float skew = 0f)
         {
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
@@ -272,8 +286,10 @@ namespace VersusD.Gameplay.UI
                     {
                         // Two octaves of hashed value noise, biased dark: most of the slab is
                         // untouched and the flecks are what catch the light.
+                        // Fanzine: motas de toner. La potencia alta deja casi todo limpio y unas
+                        // pocas manchas fuertes, que es como ensucia una fotocopiadora.
                         float n = Noise(x, y, 1) * 0.65f + Noise(x, y, 3) * 0.35f;
-                        alpha = Mathf.Pow(Mathf.Clamp01(n), 2.4f);
+                        alpha = Mathf.Pow(Mathf.Clamp01(n), 7f);
                     }
                     else if (mode == ShapeMode.Ramp)
                     {
@@ -288,26 +304,33 @@ namespace VersusD.Gameplay.UI
                         // del rect sea cual sea su tamano.
                         float u = Mathf.Min(x + 0.5f, size - 0.5f - x);
                         float v = Mathf.Min(y + 0.5f, size - 0.5f - y);
-                        alpha = FiligreeAlpha(u, v, size * 0.30f);
+                        alpha = FileteAlpha(u, v, size * 0.34f);
                     }
                     else if (mode == ShapeMode.Cornice)
                     {
-                        // Vertical bars with a gap, fading out towards the bottom of the tile.
-                        float bar = (x % 8) < 3.2f ? 1f : 0.18f;
-                        float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, size * 0.85f, y));
-                        alpha = bar * fade;
+                        // Fanzine: trama de semitono. Puntos en grilla de 6px que se achican
+                        // hacia abajo, como la sombra impresa de una franja de tinta.
+                        const float cell = 6f;
+                        float cx = (x % cell) + 0.5f - cell * 0.5f;
+                        float cy = (y % cell) + 0.5f - cell * 0.5f;
+                        float t = Mathf.InverseLerp(0f, size - 1f, y);
+                        float dotRadius = Mathf.Lerp(0.6f, cell * 0.48f, t);
+                        alpha = Mathf.Clamp01(dotRadius - Mathf.Sqrt(cx * cx + cy * cy) + 0.5f);
                     }
                     else
                     {
-                        // Signed distance to a CHAMFERED box centred on the texture, negative
-                        // inside: the axis-aligned box, cut by the two 45° planes that take the
-                        // corners off. The diagonal term is the whole Egyptian tell — it is what
-                        // turns a rounded sticker into a piece of dressed stone.
-                        float ax = Mathf.Abs(p.x);
-                        float ay = Mathf.Abs(p.y);
-                        float box = Mathf.Max(ax - extent, ay - extent);
-                        float diagonal = (ax + ay - (2f * extent - chamfer)) * 0.70710678f;
-                        float distance = Mathf.Max(box, diagonal);
+                        // Distancia con signo a una caja redondeada centrada en la textura,
+                        // negativa adentro. "chamfer" es el radio de la esquina (y sigue dando el
+                        // tamano del 9-slice).
+                        // Con skew la caja es un paralelogramo: se corre x segun la altura, y se
+                        // achica el ancho para que la punta de arriba no se salga del bitmap.
+                        float radius = Mathf.Min(chamfer, extent);
+                        float extentX = extent - skew * 0.5f;
+                        float sx = p.x - p.y * (skew * 0.5f / extent);
+                        float qx = Mathf.Abs(sx) - (extentX - radius);
+                        float qy = Mathf.Abs(p.y) - (extent - radius);
+                        float distance = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude
+                                         + Mathf.Min(Mathf.Max(qx, qy), 0f) - radius;
 
                         switch (mode)
                         {
@@ -317,10 +340,10 @@ namespace VersusD.Gameplay.UI
                                 alpha = Mathf.Clamp01(outline * 0.5f + 0.75f - Mathf.Abs(distance + inset));
                                 break;
                             case ShapeMode.Gloss:
-                                // Inside the shape, and only near its top edge. The ramp starts
-                                // below the halfway line so the sheen has room to fade out.
-                                float top = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(size * 0.42f, size * 0.99f, y));
-                                alpha = Mathf.Clamp01(0.5f - distance) * top;
+                                // Toon: brillo de borde duro en la mitad de arriba, metido unos
+                                // pixeles adentro del contorno. Sin degrade: dibujo animado.
+                                float top = Mathf.Clamp01(y - size * 0.58f);
+                                alpha = Mathf.Clamp01(0.5f - (distance + 5f)) * top;
                                 break;
                             default:
                                 alpha = Mathf.Clamp01(0.5f - distance);
@@ -345,7 +368,7 @@ namespace VersusD.Gameplay.UI
             // Slice past the chamfer (plus the contour, the inset and the antialiasing) so
             // stretching never distorts the cut. Radial and tiled shapes are not sliced at all.
             int border = chamfer > 0f
-                ? Mathf.Min(size / 2 - 1, Mathf.CeilToInt(chamfer + outline + inset + 3f))
+                ? Mathf.Min(size / 2 - 1, Mathf.CeilToInt(chamfer + outline + inset + 3f + skew))
                 : 0;
 
             return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
@@ -367,6 +390,63 @@ namespace VersusD.Gameplay.UI
         /// lands in the edge band — which is stretched, so the two arc ends smear into a bowed
         /// line running the length of the card instead of four separate ornaments.</para>
         /// </remarks>
+        /// <summary>
+        /// Fanzine: un pedazo de cinta de papel cruzando la esquina, en diagonal. Con el tile
+        /// plegado a un cuadrante, cae en las cuatro esquinas de la card.
+        /// </summary>
+        /// <summary>
+        /// Voluta de fileteado porteno para la esquina: un arco grande que abraza la esquina,
+        /// un rulo que se enrosca hacia adentro y una gota en la punta. Trazo fino, sin relleno.
+        /// </summary>
+        static float FileteAlpha(float u, float v, float radius)
+        {
+            u -= 4f;
+            v -= 4f;
+            if (u < 0f || v < 0f || u > radius || v > radius) return 0f;
+
+            const float stroke = 0.9f;
+            float Ring(float cx, float cy, float r) =>
+                Mathf.Clamp01(stroke - Mathf.Abs(new Vector2(u - cx, v - cy).magnitude - r) + 0.5f);
+
+            // El arco grande, centrado lejos de la esquina: corre paralelo a los dos bordes.
+            float arc = Ring(radius, radius, radius * 0.82f);
+            // El rulo: un circulo chico tangente al arco, del lado de la esquina.
+            float curl = Ring(radius * 0.30f, radius * 0.30f, radius * 0.13f);
+            // La gota en el centro del rulo.
+            float dot = Mathf.Clamp01(radius * 0.05f - new Vector2(u - radius * 0.30f, v - radius * 0.30f).magnitude + 0.5f);
+            // Dos colas cortas que siguen los bordes, como las hojas del filete.
+            float tailU = v < radius * 0.06f + stroke && u > radius * 0.45f && u < radius * 0.95f
+                ? Mathf.Clamp01(stroke - Mathf.Abs(v - 0f) + 0.5f) * (1f - (u - radius * 0.45f) / (radius * 0.5f)) : 0f;
+            float tailV = u < radius * 0.06f + stroke && v > radius * 0.45f && v < radius * 0.95f
+                ? Mathf.Clamp01(stroke - Mathf.Abs(u - 0f) + 0.5f) * (1f - (v - radius * 0.45f) / (radius * 0.5f)) : 0f;
+
+            return Mathf.Max(Mathf.Max(arc, curl), Mathf.Max(dot, Mathf.Max(tailU, tailV)));
+        }
+
+        static float TapeAlpha(float u, float v, float radius)
+        {
+            u -= 2f;
+            v -= 2f;
+            if (u < 0f || v < 0f || u > radius || v > radius)
+            {
+                return 0f;
+            }
+
+            // Coordenadas a lo largo de la diagonal de la esquina y a traves de ella.
+            float along = (u + v) * 0.70710678f;
+            float across = (u - v) * 0.70710678f;
+
+            float centre = radius * 0.62f;
+            float halfWidth = radius * 0.20f;
+            float halfLength = radius * 0.62f;
+
+            // Puntas serruchadas: la cinta se corta con los dientes del dispenser.
+            float teeth = Mathf.Abs(Mathf.Repeat(along * 0.9f, 2f) - 1f) * 1.4f;
+            float body = Mathf.Clamp01(halfWidth - Mathf.Abs(along - centre) + 0.5f);
+            float ends = Mathf.Clamp01(halfLength - teeth - Mathf.Abs(across) + 0.5f);
+            return body * ends;
+        }
+
         static float FiligreeAlpha(float u, float v, float radius)
         {
             // Held off the bitmap edge, where clamping would smear the outermost pixel.
@@ -537,7 +617,8 @@ namespace VersusD.Gameplay.UI
 
             halo.sprite = TubeHaloSprite;
             halo.type = Image.Type.Simple;
-            halo.color = new Color(color.r, color.g, color.b, alpha * 0.30f);
+            // Fanzine: tinta plana, sin halo. Se deja el objeto por si otro estilo lo vuelve a usar.
+            halo.color = k_TubeHalo > 0f ? new Color(color.r, color.g, color.b, alpha * 0.30f) : Color.clear;
 
             var tube = AddOverlayChild(host, suffix);
             var tubeRect = (RectTransform)tube.transform;
@@ -594,7 +675,9 @@ namespace VersusD.Gameplay.UI
             }
 
             shadow.effectColor = ShadowColor;
-            shadow.effectDistance = new Vector2(0f, -distance);
+            // Toon: sombra solida derecho para abajo, como un sticker levantado.
+            // Transmision: sombra dura corrida en diagonal, la de las placas inclinadas.
+            shadow.effectDistance = new Vector2(distance * 0.6f, -distance);
             shadow.useGraphicAlpha = true;
         }
 
@@ -625,13 +708,13 @@ namespace VersusD.Gameplay.UI
 
             var gloss = AddOverlay(image.gameObject, "Gloss", small ? ButtonGlossSprite : CardGlossSprite, GlossColor);
             var inlay = AddOverlay(image.gameObject, "Inlay", small ? ButtonInlaySprite : CardInlaySprite, InlayColor);
-            var ink = AddOverlay(image.gameObject, "Ink", small ? ButtonOutlineSprite : CardOutlineSprite, Ink);
+            var ink = AddOverlay(image.gameObject, "Ink", small ? ButtonOutlineSprite : CardOutlineSprite, RimColor);
 
             gloss.pixelsPerUnitMultiplier = small ? 1.2f : 1f;
             inlay.pixelsPerUnitMultiplier = small ? 1.2f : 1f;
             // Ink is drawn from the same band at a lower multiplier, which is what makes the
             // contour read as thicker than the incised line inside it.
-            ink.pixelsPerUnitMultiplier = small ? 0.85f : 0.62f;
+            ink.pixelsPerUnitMultiplier = small ? 1.6f : 1.5f;
 
             if (!small)
             {
@@ -644,10 +727,12 @@ namespace VersusD.Gameplay.UI
                 filigree.pixelsPerUnitMultiplier = 1f;
             }
 
-            AddTube(image.gameObject, "TubeTop", Accent, k_CardTubeAlpha, top: true);
-            AddTube(image.gameObject, "TubeBottom", Violet, k_CardTubeAlpha * 0.85f, top: false);
+            // Toon: sin franjas (alfa 0); el contorno de tinta ya marca el borde.
+            // Transmision: una franja de oro arriba, como el zocalo de una grafica de TV.
+            AddTube(image.gameObject, "TubeTop", HudSkin.Gold, small ? 0f : k_CardTubeAlpha, top: true);
+            AddTube(image.gameObject, "TubeBottom", Violet, 0f, top: false);
 
-            AddDropShadow(image, small ? 7f : 10f);
+            AddDropShadow(image, small ? 4f : 6f);
         }
 
         /// <summary>
@@ -687,7 +772,7 @@ namespace VersusD.Gameplay.UI
             // pointer, and it is the one piece of the plate that is allowed to be bright.
             var accent = AddOverlay(image.gameObject, "Accent", ButtonOutlineSprite,
                 new Color(Accent.r, Accent.g, Accent.b, 0f));
-            AddOverlay(image.gameObject, "Ink", ButtonOutlineSprite, Ink).pixelsPerUnitMultiplier = 1.1f;
+            AddOverlay(image.gameObject, "Ink", ButtonOutlineSprite, RimColor).pixelsPerUnitMultiplier = 2.2f;
 
             // A hairline of the cold tube, not the full fixture. Buttons repeat down a screen and
             // two lit edges each would turn a menu into a strip of neon.
@@ -773,7 +858,7 @@ namespace VersusD.Gameplay.UI
             if (isLabel || text.fontSize >= 20f)
             {
                 text.outlineColor = Ink;
-                text.outlineWidth = isLabel ? 0.16f : 0.2f;
+                text.outlineWidth = isLabel ? 0.08f : 0.12f;
             }
 
             if (isLabel)
@@ -799,8 +884,8 @@ namespace VersusD.Gameplay.UI
                 outline = text.gameObject.AddComponent<Outline>();
             }
 
-            outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.85f);
-            outline.effectDistance = new Vector2(1.25f, -1.25f);
+            outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.55f);
+            outline.effectDistance = new Vector2(1f, -1f);
         }
 
         /// <summary>

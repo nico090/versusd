@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using VersusD.ConnectionManagement;
+using VersusD.Gameplay.Configuration;
+using VersusD.Gameplay.GameplayObjects;
 using VersusD.Gameplay.GameState;
 using TMPro;
 using Mirror;
@@ -218,6 +220,49 @@ namespace VersusD.Gameplay.UI
             bool hasResults = sorted.Count > 0;
             bool localWon = hasResults && localIndex == 0;
 
+            // Extraccion sin nadie que haya sacado nada: el desempate por kills coronaria a
+            // alguien que tambien se fue con las manos vacias. Ahi no gana nadie.
+            bool emptyRaid = hasResults && sorted[0].Status != RaidStatus.None && sorted[0].Score <= 0;
+            if (emptyRaid)
+            {
+                localWon = false;
+            }
+
+            // Futbol: gana el equipo. El primero de la tabla es del equipo que mas goles hizo
+            // (ver ScoreEntry.CompareForRanking); si el otro hizo los mismos, es empate.
+            string teamHeadline = null;
+            if (hasResults && !emptyRaid && sorted[0].Team != FootballTeams.None)
+            {
+                var top = sorted[0];
+                // Extraccion: lo que se compara es guita.
+                bool money = top.Status != RaidStatus.None;
+                string Value(int v) => money ? ExtractionRules.FormatMoney(v) : v.ToString();
+                int rivalGoals = 0;
+                ScoreEntry? rival = null;
+                foreach (var e in sorted)
+                {
+                    if (e.Team != FootballTeams.None && e.Team != top.Team)
+                    {
+                        rival = e;
+                        rivalGoals = e.TeamScore;
+                        break;
+                    }
+                }
+
+                bool draw = rival.HasValue && rivalGoals == top.TeamScore;
+                string winner = ClubColors.At(top.Club).Name.ToUpperInvariant();
+                byte localTeam = localIndex >= 0 ? sorted[localIndex].Team : FootballTeams.None;
+                localWon = !draw && localTeam == top.Team;
+
+                teamHeadline = draw
+                    ? $"EMPATE {Value(top.TeamScore)} A {Value(rivalGoals)}"
+                    : localTeam == FootballTeams.None
+                        ? $"GANÓ {winner} {Value(top.TeamScore)} A {Value(rivalGoals)}"
+                        : localWon
+                            ? $"¡GANASTE {Value(top.TeamScore)} A {Value(rivalGoals)}!"
+                            : $"PERDISTE {Value(rivalGoals)} A {Value(top.TeamScore)}";
+            }
+
             if (m_SceneLight != null)
                 m_SceneLight.color = localWon ? m_WinLightColor : m_LoseLightColor;
 
@@ -225,13 +270,17 @@ namespace VersusD.Gameplay.UI
             // match what the ranking below says, regardless of the authored asset.
             string loserHeadline = !hasResults
                 ? string.Empty
+                : teamHeadline != null
+                    ? teamHeadline
+                : emptyRaid
+                    ? "NADIE SACÓ NADA"
                 : localIndex > 0
                     ? "PERDISTE"
                     : $"GANÓ {sorted[0].PlayerName}"; // we're not on the board (spectator)
 
             if (m_WinEndMessage != null)
             {
-                m_WinEndMessage.text = "¡GANASTE!";
+                m_WinEndMessage.text = teamHeadline ?? "¡GANASTE!";
                 m_WinEndMessage.gameObject.SetActive(localWon);
             }
 
@@ -243,7 +292,7 @@ namespace VersusD.Gameplay.UI
 
             if (m_RuntimeHeadline != null)
             {
-                m_RuntimeHeadline.text = !hasResults ? string.Empty : localWon ? "¡GANASTE!" : loserHeadline;
+                m_RuntimeHeadline.text = !hasResults ? string.Empty : localWon ? teamHeadline ?? "¡GANASTE!" : loserHeadline;
                 m_RuntimeHeadline.color = localWon ? UIKit.Gold : HudSkin.TextPrimary;
             }
         }
@@ -300,8 +349,10 @@ namespace VersusD.Gameplay.UI
             var names = UIKit.Column(row, "Names", 0f, 0f, TextAnchor.MiddleLeft);
             UIKit.Flexible(names, 52f, expandWidth: true);
 
+            // Cada uno en el color de su barra; el propio sigue en el acento, que es lo que lo
+            // hace encontrable sin leer.
             var name = UIKit.Text(names, entry.PlayerName, UIKit.TextStyle.Body, TextAlignmentOptions.Left,
-                isLocal ? ToonMenuSkin.Accent : HudSkin.TextPrimary);
+                isLocal ? ToonMenuSkin.Accent : ClubColors.ReadableOnDark(ClubColors.At(entry.Club)));
             name.enableWordWrapping = false;
             name.fontStyle = podium || isLocal ? FontStyles.Bold : FontStyles.Normal;
 
@@ -314,7 +365,10 @@ namespace VersusD.Gameplay.UI
             }
 
             // The breakdown is what stops a tie broken on player kills from looking arbitrary.
-            string detail = $"{entry.PlayerKills} jug · {entry.NpcKills} imps";
+            bool extraction = entry.Status != RaidStatus.None;
+            string detail = extraction
+                ? $"{RaidOutcome(entry.Status)} · {entry.PlayerKills} jug · {entry.NpcKills} policías"
+                : $"{entry.PlayerKills} jug · {entry.NpcKills} policías";
             UIKit.Text(names, detail, UIKit.TextStyle.Caption, TextAlignmentOptions.Left);
 
             if (entry.KilledBoss)
@@ -322,18 +376,37 @@ namespace VersusD.Gameplay.UI
                 UIKit.Icon(row, UIIcons.Icon.Skull, UIKit.Gold, 26f);
             }
 
-            var score = UIKit.Text(row, entry.Score.ToString(), UIKit.TextStyle.Heading,
-                TextAlignmentOptions.Right, accent);
+            // En extraccion el puntaje es plata sacada: "$1.250" ya dice la unidad.
+            var score = UIKit.Text(row,
+                extraction ? ExtractionRules.FormatMoney(entry.Score) : entry.Score.ToString(),
+                UIKit.TextStyle.Heading, TextAlignmentOptions.Right, accent);
             score.enableWordWrapping = false;
             var scoreElement = score.GetComponent<LayoutElement>();
-            scoreElement.preferredWidth = 90f;
+            scoreElement.preferredWidth = extraction ? 140f : 90f;
             scoreElement.flexibleWidth = 0f;
+
+            if (extraction)
+            {
+                return;
+            }
 
             var unit = UIKit.Text(row, "pts", UIKit.TextStyle.Caption, TextAlignmentOptions.Left);
             unit.enableWordWrapping = false;
             var unitElement = unit.GetComponent<LayoutElement>();
             unitElement.preferredWidth = 34f;
             unitElement.flexibleWidth = 0f;
+        }
+
+        /// <summary>Como termino cada uno la incursion, dicho en una palabra.</summary>
+        static string RaidOutcome(RaidStatus status)
+        {
+            switch (status)
+            {
+                case RaidStatus.Extracted: return "SALIÓ";
+                case RaidStatus.Down: return "CAYÓ";
+                case RaidStatus.Caught: return "LO AGARRÓ LA CANA";
+                default: return "ADENTRO";
+            }
         }
 
         /// <summary>

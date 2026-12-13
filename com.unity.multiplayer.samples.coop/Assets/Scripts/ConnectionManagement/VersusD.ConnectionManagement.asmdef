@@ -5,6 +5,7 @@
         "Mirror",
         "Mirror.Transports",
         "kcp2k",
+        "SimpleWebTransport",
         "LRM",
         "Unity.Multiplayer.Samples.Utilities",
         "VersusD.Infrastructure",

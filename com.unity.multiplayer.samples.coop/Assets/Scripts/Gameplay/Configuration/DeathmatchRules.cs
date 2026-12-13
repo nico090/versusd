@@ -96,6 +96,16 @@ namespace VersusD.Gameplay.Configuration
         public const float RespawnDelay = 5f;
 
         /// <summary>
+        /// Cuantos metros por debajo de donde aparecio tiene que quedar alguien para darlo por
+        /// caido del escenario. Ahi muere en el acto: si no, queda cayendo para siempre y nunca
+        /// respawnea. Holgado para que bajar de una tarima o un techo no cuente.
+        /// </summary>
+        public const float FallDeathDepth = 6f;
+
+        /// <summary>Si alguien que aparecio a <paramref name="spawnY"/> y esta a <paramref name="y"/> se cayo del escenario.</summary>
+        public static bool FellOff(float y, float spawnY) => y < spawnY - FallDeathDepth;
+
+        /// <summary>
         /// Seconds of damage immunity granted on respawn. Cancelled early the moment the player
         /// uses an offensive action, so it can't be used to open a fight for free.
         /// </summary>

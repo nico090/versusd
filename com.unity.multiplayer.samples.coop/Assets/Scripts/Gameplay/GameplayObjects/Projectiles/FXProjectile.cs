@@ -42,6 +42,13 @@ namespace VersusD.Gameplay.GameplayObjects
             {
                 projectileGO.SetActive(true);
             }
+
+            // Lo que vuela es una molotov. Va dentro del grafico, asi se apaga con el al impactar,
+            // y las piezas de impacto (que no estan en esta lista) quedan como estaban.
+            for (int i = 0; i < m_ProjectileGraphics.Count; i++)
+            {
+                VisualEffects.ClientFootballProjectiles.Arm(m_ProjectileGraphics[i], VisualEffects.ClientFootballProjectiles.Thrown.Molotov, 0.4f, withModel: i == 0);
+            }
         }
 
         public void Cancel()

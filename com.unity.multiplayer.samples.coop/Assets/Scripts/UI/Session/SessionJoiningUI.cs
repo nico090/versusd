@@ -69,13 +69,13 @@ namespace VersusD.Gameplay.UI
             if (lobbies == null)
             {
                 if (m_EmptySessionListLabel) m_EmptySessionListLabel.gameObject.SetActive(true);
-                SetEmptyLabel("No se pudo contactar al servidor.\nComprueba que esté activo y pulsa Actualizar.");
+                SetEmptyLabel("No se pudo contactar al servidor.\nFijate que esté prendido y tocá Actualizar.");
                 return;
             }
 
             bool any = lobbies.Length > 0;
             if (m_EmptySessionListLabel) m_EmptySessionListLabel.gameObject.SetActive(!any);
-            if (!any) SetEmptyLabel("No hay salas públicas ahora mismo.\nCrea una o escribe un código abajo.");
+            if (!any) SetEmptyLabel("No hay salas públicas ahora mismo.\nCreá una o escribí un código abajo.");
 
             foreach (var lobby in lobbies)
             {
@@ -300,7 +300,7 @@ namespace VersusD.Gameplay.UI
             // ── Header ────────────────────────────────────────────────────────
             PlaceText(bg.transform, "Unirse a una sala", y, 540f, 40f, 26, FontStyle.Bold, HudSkin.TextPrimary);
             y -= 44f;
-            PlaceText(bg.transform, "Elige una sala pública o escribe un código abajo", y, 540f, 24f, 12,
+            PlaceText(bg.transform, "Elegí una sala pública o escribí un código abajo", y, 540f, 24f, 12,
                 FontStyle.Italic, HudSkin.TextDim);
             y -= 30f;
             MakeDivider(bg.transform, y);
@@ -323,7 +323,7 @@ namespace VersusD.Gameplay.UI
             emptyGO.transform.SetParent(bg.transform, false);
             var emptyText = emptyGO.AddComponent<Text>();
             emptyText.font = GetFont();
-            emptyText.text = "No hay salas públicas. Pulsa Actualizar o escribe un código.";
+            emptyText.text = "No hay salas públicas. Tocá Actualizar o escribí un código.";
             emptyText.fontSize = 13;
             emptyText.fontStyle = FontStyle.Italic;
             emptyText.color = HudSkin.TextDim;
@@ -339,7 +339,7 @@ namespace VersusD.Gameplay.UI
             y -= 16f;
 
             // ── Session code label ────────────────────────────────────────────
-            PlaceText(bg.transform, "o escribe un código de sala:", y, 520f, 22f, 12,
+            PlaceText(bg.transform, "o escribí un código de sala:", y, 520f, 22f, 12,
                 FontStyle.Normal, HudSkin.TextDim);
             y -= 26f;
             m_JoinCodeField = MakeInputField(bg.transform, "Código de sala", ref y, false, 520f);

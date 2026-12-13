@@ -66,6 +66,9 @@ namespace VersusD.Gameplay.GameplayObjects.Character.AI
                 return;
             }
 
+            // El policia armado: si lo tiene a tiro y sin pared en el medio, se planta y dispara.
+            if (TryShoot()) return;
+
             // see if we're already chasing or attacking our active foe!
             if (m_ServerActionPlayer.GetActiveActionInfo(out var info))
             {
@@ -120,6 +123,49 @@ namespace VersusD.Gameplay.GameplayObjects.Character.AI
         /// (Currently just chooses the foe closest to us in distance)
         /// </summary>
         /// <returns></returns>
+        /// <summary>
+        /// True si este turno lo decide el arma (disparo, o esperar el proximo tiro a tiro).
+        /// False si no tiene arma o el enemigo esta lejos o tapado: ahi lo persigue como siempre.
+        /// </summary>
+        float m_NextShot;
+
+        bool TryShoot()
+        {
+            var me = m_Brain.GetMyServerCharacter();
+            if (me.Weapon == Configuration.Weapon.None) return false;
+            var firearm = GameDataSource.Instance.WeaponPrototype(me.Weapon);
+            if (firearm == null) return false;
+
+            Vector3 from = me.physicsWrapper.Transform.position + Vector3.up * FirearmAction.MuzzleHeight;
+            Vector3 to = m_Foe.physicsWrapper.Transform.position + Vector3.up * 1f;
+            float range = Configuration.WeaponRules.Range(me.Weapon) * Configuration.NpcBalance.ShooterRangeFraction;
+            if ((to - from).sqrMagnitude > range * range) return false;
+            if (Physics.Linecast(from, to, LayerMask.GetMask("Environment"), QueryTriggerInteraction.Ignore)) return false;
+
+            // A tiro: no se acerca mas. Si el arma no esta lista, espera quieto.
+            if (m_ServerActionPlayer.GetActiveActionInfo(out var info)
+                && GameDataSource.Instance.GetActionPrototypeByID(info.ActionID).IsChaseAction)
+            {
+                m_ServerActionPlayer.ClearActions(false);
+            }
+
+            if (!m_ServerActionPlayer.IsReuseTimeElapsed(firearm.ActionID) || Time.time < m_NextShot) return true;
+            m_NextShot = Time.time + firearm.Config.ReuseTimeSeconds * Configuration.NpcBalance.ShooterCadenceFactor
+                         + Random.Range(0f, 0.6f);
+
+            float spread = Configuration.NpcBalance.ShooterSpreadDegrees;
+            var dir = Quaternion.Euler(Random.Range(-spread, spread) * 0.4f, Random.Range(-spread, spread), 0f) * (to - from).normalized;
+            var shot = new ActionRequestData
+            {
+                ActionID = firearm.ActionID,
+                Direction = dir,
+                ShouldClose = false,
+                ShouldQueue = false,
+            };
+            m_ServerActionPlayer.PlayAction(ref shot);
+            return true;
+        }
+
         private ServerCharacter ChooseFoe()
         {
             Vector3 myPosition = m_Brain.GetMyServerCharacter().physicsWrapper.Transform.position;

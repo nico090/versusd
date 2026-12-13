@@ -49,7 +49,7 @@ namespace VersusD.Gameplay.UI
             { "Session code", "Código de sala" },
             { "Password", "Contraseña" },
             { "You will host the match", "Vas a hospedar la partida" },
-            { "Browse public rooms", "Explora las salas públicas" },
+            { "Browse public rooms", "Explorá las salas públicas" },
 
             // Direct-IP popup.
             { "Host", "Crear" },
@@ -64,13 +64,13 @@ namespace VersusD.Gameplay.UI
             // Profiles.
             { "Create New Profile", "Crear perfil" },
             { "Profile Name", "Nombre del perfil" },
-            { "Select a profile or create a new one", "Elige un perfil o crea uno nuevo" },
+            { "Select a profile or create a new one", "Elegí un perfil o creá uno nuevo" },
             { "No profiles found.", "No hay perfiles." },
 
             // Character select.
-            { "Choose your hero!", "¡Elige tu héroe!" },
-            { "Choose your class:", "Elige tu clase:" },
-            { "Get Ready!", "¡Prepárate!" },
+            { "Choose your hero!", "¡Elegí tu jugador!" },
+            { "Choose your class:", "Elegí tu puesto:" },
+            { "Get Ready!", "¡Preparate!" },
             { "READY!", "¡LISTO!" },
             { "Welcome!", "¡Bienvenido!" },
             { "Waiting for other players...", "Esperando a los demás jugadores..." },

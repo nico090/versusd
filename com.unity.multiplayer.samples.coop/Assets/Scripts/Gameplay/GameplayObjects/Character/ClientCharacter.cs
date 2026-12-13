@@ -133,6 +133,8 @@ namespace VersusD.Gameplay.GameplayObjects.Character
             m_ServerCharacter = GetComponentInParent<ServerCharacter>();
 
             m_ServerCharacter.IsStealthyChanged += OnStealthyChanged;
+            m_ServerCharacter.ExtractedChanged += OnExtractedChanged;
+            if (m_ServerCharacter.NetHealthState != null) m_ServerCharacter.NetHealthState.HitPointsChanged += OnHitPointsChangedClient;
             m_ServerCharacter.MovementStatusChanged += OnMovementStatusChanged;
             OnMovementStatusChanged(MovementStatus.Normal, m_ServerCharacter.MovementStatus);
 
@@ -184,6 +186,13 @@ namespace VersusD.Gameplay.GameplayObjects.Character
             // clients (PlayerAvatar's NetworkAnimator is ClientToServer; NPCs have none), so
             // death/faint poses were missing. The SyncVar hook fires on every client, so this
             // is the reliable path — same approach as Action.OnStartClient for attack anims.
+            // Un cliente que entra tarde ve a los que ya salieron: el hook no corre para el valor
+            // inicial, asi que se aplica una vez a mano.
+            if (m_ServerCharacter.IsExtracted)
+            {
+                OnExtractedChanged(true);
+            }
+
             if (m_ServerCharacter.NetLifeState != null)
             {
                 m_ServerCharacter.NetLifeState.LifeStateChanged += OnLifeStateChangedClient;
@@ -194,6 +203,35 @@ namespace VersusD.Gameplay.GameplayObjects.Character
                     OnLifeStateChangedClient(LifeState.Alive, m_ServerCharacter.NetLifeState.LifeState);
                 }
             }
+        }
+
+        /// <summary>
+        /// Extraccion: el que salio por una salida desaparece de la cancha. Se apagan los
+        /// renderers y los canvas (nombre, barra de vida) de todo el personaje, no solo del modelo.
+        /// </summary>
+        void OnExtractedChanged(bool extracted)
+        {
+            if (m_ServerCharacter == null) return;
+
+            foreach (var r in m_ServerCharacter.GetComponentsInChildren<Renderer>(true))
+            {
+                r.enabled = !extracted;
+            }
+
+            foreach (var c in m_ServerCharacter.GetComponentsInChildren<Canvas>(true))
+            {
+                c.enabled = !extracted;
+            }
+        }
+
+        /// <summary>Cada golpe se ve: chispas en el pecho, y sacude la camara si es a uno.</summary>
+        void OnHitPointsChangedClient(int previous, int current)
+        {
+            if (current >= previous || m_ServerCharacter == null || m_ServerCharacter.IsExtracted) return;
+            var chest = m_ServerCharacter.physicsWrapper != null
+                ? m_ServerCharacter.physicsWrapper.Transform.position + Vector3.up * 1.1f
+                : transform.position + Vector3.up * 1.1f;
+            VisualEffects.ClientMayhem.Hurt(chest, previous - current, m_ServerCharacter.isOwned);
         }
 
         void OnLifeStateChangedClient(LifeState previousValue, LifeState newValue)
@@ -219,6 +257,8 @@ namespace VersusD.Gameplay.GameplayObjects.Character
             if (m_ServerCharacter)
             {
                 m_ServerCharacter.IsStealthyChanged -= OnStealthyChanged;
+                m_ServerCharacter.ExtractedChanged -= OnExtractedChanged;
+                if (m_ServerCharacter.NetHealthState != null) m_ServerCharacter.NetHealthState.HitPointsChanged -= OnHitPointsChangedClient;
 
                 if (m_ServerCharacter.NetLifeState != null)
                 {
@@ -334,6 +374,9 @@ namespace VersusD.Gameplay.GameplayObjects.Character
 
             m_ClientActionViz.OnUpdate();
         }
+
+        // El salto ya no es un dibujo del cliente: el servidor sube el cuerpo de verdad y la
+        // posicion llega por el NetworkTransform (ver ServerCharacterMovement.Jump).
 
         void OnAnimEvent(string id)
         {

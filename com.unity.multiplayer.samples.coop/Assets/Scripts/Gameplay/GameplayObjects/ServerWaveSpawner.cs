@@ -22,6 +22,10 @@ namespace VersusD.Gameplay.GameplayObjects
         [Tooltip("Each spawned enemy appears at one of the points in this list")]
         List<Transform> m_SpawnPositions;
 
+        /// <summary>Donde aparecen los enemigos, para que el mapa de cada modo los deje libres.</summary>
+        public IReadOnlyList<Transform> SpawnPositions =>
+            m_SpawnPositions != null ? (IReadOnlyList<Transform>)m_SpawnPositions : System.Array.Empty<Transform>();
+
         [Tooltip("Select which layers will block visibility.")]
         [SerializeField]
         LayerMask m_BlockingMask;
@@ -154,9 +158,16 @@ namespace VersusD.Gameplay.GameplayObjects
             m_IsSpawnerEnabled = isEnabledNow;
         }
 
+        /// <summary>
+        /// Server-only: con esto prendido ningun spawner larga monstruos. Lo prende el futbol, donde
+        /// solo juegan personas y bots-jugadores; un portal que se repara no lo puede saltear.
+        /// </summary>
+        public static bool SuppressedByMode { get; set; }
+
         void StartWaveSpawning()
         {
             StopWaveSpawning();
+            if (SuppressedByMode) return;
             m_WatchForPlayers = StartCoroutine(TriggerSpawnWhenPlayersNear());
         }
 

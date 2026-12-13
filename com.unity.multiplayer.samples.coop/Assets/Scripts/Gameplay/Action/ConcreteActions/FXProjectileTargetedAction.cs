@@ -80,6 +80,8 @@ namespace VersusD.Gameplay.Actions
                 m_ImpactedTarget = true;
                 if (m_DamageableTarget != null)
                 {
+                    VersusD.Gameplay.GameState.ServerImpacts.Blast(m_DamageableTarget.transform.position, Mathf.Max(1f, Config.Radius), clientCharacter);
+
                     // PvP balance pass: the Mage's bolt hits for -15%. Its radius is untouched —
                     // the area is the class's role.
                     m_DamageableTarget.ReceiveHitPoints(clientCharacter,

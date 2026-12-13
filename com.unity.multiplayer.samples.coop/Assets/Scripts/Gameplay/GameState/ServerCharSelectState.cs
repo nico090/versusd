@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Mirror;
+using VersusD.Gameplay.Configuration;
 using VersusD.ConnectionManagement;
 using VersusD.Gameplay.GameplayObjects;
 using VersusD.Infrastructure;
@@ -151,6 +152,10 @@ namespace VersusD.Gameplay.GameState
                     return; // nope, at least one player isn't locked in yet!
             }
 
+            // El que se pone listo rapido no puede arrancar sin los bots: si todavia no entraron,
+            // entran ahora y la sala espera a que ellos tambien esten listos.
+            if (BotDirector.HoldSessionOpen()) return;
+
             // everybody's ready at the same time! Lock it down!
             networkCharSelection.IsSessionClosed = true;
 
@@ -175,6 +180,10 @@ namespace VersusD.Gameplay.GameState
 
         void SaveSessionResults()
         {
+            // El modo elegido en la sala viaja a la arena por aca: la escena cambia y
+            // NetworkCharSelection se destruye, MatchSettings no.
+            MatchSettings.Mode = networkCharSelection.Mode;
+
             foreach (NetworkCharSelection.SessionPlayerState playerInfo in networkCharSelection.sessionPlayers)
             {
                 var playerNetworkObject = NetworkServer.connections[(int)(uint)playerInfo.ClientId]?.identity?.gameObject;

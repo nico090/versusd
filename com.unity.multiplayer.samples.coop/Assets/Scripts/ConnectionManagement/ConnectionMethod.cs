@@ -91,6 +91,15 @@ namespace VersusD.ConnectionManagement
         {
             SetConnectionPayload(GetPlayerId(), m_PlayerName, m_JoinToken, m_SessionId);
 
+            // En el navegador no hay UDP: se entra por WebSocket al mismo servidor, en el puerto
+            // que corresponde a este (ver WebSocketTransports).
+            if (WebSocketTransports.IsBrowser)
+            {
+                WebSocketTransports.ActivateBrowserClient(m_Port);
+                Mirror.NetworkManager.singleton.networkAddress = m_Ipaddress;
+                return;
+            }
+
             // IP/dedicated is direct KCP. Force KCP active in case a previous session used the
             // relay transport (Transport.active is process-global).
             RelayTransport.ActivateKcp();

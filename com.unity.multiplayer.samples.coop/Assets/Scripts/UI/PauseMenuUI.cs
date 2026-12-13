@@ -175,6 +175,8 @@ namespace VersusD.Gameplay.UI
 
             UIKit.Button(card, "Reanudar", UIKit.Role.Primary, Close, UIIcons.Icon.Play);
             UIKit.Button(card, "Ajustes", UIKit.Role.Secondary, OpenSettings, UIIcons.Icon.Gear);
+            UIKit.Button(card, "Controles", UIKit.Role.Secondary, VersusD.Gameplay.UserInput.ControlsSettingsUI.Open,
+                UIIcons.Icon.Signal);
             UIKit.Button(card, "Abandonar partida", UIKit.Role.Danger, LeaveMatch, UIIcons.Icon.Exit);
 
             UIKit.Spacer(card, UIKit.Unit * 0.5f);
@@ -207,6 +209,28 @@ namespace VersusD.Gameplay.UI
         }
 
         // ── Actions ───────────────────────────────────────────────────────────────────────────
+
+        static PauseMenuUI s_Current;
+        static UISettingsCanvas s_Settings;
+
+        /// <summary>
+        /// True si hay un menu de pausa abierto. La camara al hombro suelta el cursor mientras
+        /// tanto, para poder tocar los botones.
+        /// </summary>
+        public static bool IsAnyOpen
+        {
+            get
+            {
+                if (s_Current == null) s_Current = FindAnyObjectByType<PauseMenuUI>();
+                if (s_Current != null && s_Current.m_Panel != null && s_Current.m_Panel.activeInHierarchy) return true;
+
+                // Ajustes y Controles se abren cerrando la pausa: tambien cuentan, si no el
+                // cursor vuelve a esconderse y no se puede tocar ningun control.
+                if (VersusD.Gameplay.UserInput.ControlsSettingsUI.IsOpen) return true;
+                if (s_Settings == null) s_Settings = FindAnyObjectByType<UISettingsCanvas>(FindObjectsInactive.Include);
+                return s_Settings != null && s_Settings.IsSettingsOpen;
+            }
+        }
 
         /// <summary>Opens the menu.</summary>
         public void Open()

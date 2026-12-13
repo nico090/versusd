@@ -46,14 +46,6 @@ namespace VersusD.Gameplay.UI
         ServerCharacter m_Local;
         bool m_Shown;
 
-        static readonly Dictionary<ZoneKind, (string Title, string Detail)> k_Copy = new()
-        {
-            [ZoneKind.Heal] = ("ZONA DE CURACIÓN", "Recuperás vida mientras estés adentro"),
-            [ZoneKind.Speed] = ("ZONA DE VELOCIDAD", "Velocidad aumentada por 30 s"),
-            [ZoneKind.Damage] = ("ZONA DE PODER", "Daño doble por 30 s"),
-            [ZoneKind.Hazard] = ("ZONA TÓXICA", "Perdés vida mientras estés adentro"),
-        };
-
         public static void Install()
         {
             if (s_Instance != null)
@@ -194,17 +186,12 @@ namespace VersusD.Gameplay.UI
 
         void Show(ZoneKind kind)
         {
-            if (!k_Copy.TryGetValue(kind, out var copy))
-            {
-                return;
-            }
-
             Color colour = ZoneRules.ColorFor(kind);
 
             m_Swatch.color = colour;
-            m_Label.text = copy.Title;
+            m_Label.text = ZoneRules.TitleFor(kind);
             m_Label.color = colour;
-            m_Detail.text = copy.Detail;
+            m_Detail.text = ZoneRules.DetailFor(kind);
             m_Shown = true;
         }
 

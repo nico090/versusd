@@ -303,7 +303,7 @@ namespace VersusD.Gameplay.Bots
                     SeatDecisionSeconds = 1.6f,
                     SeatLockInSeconds = 1.8f,
                     SeatIndecisionChance = 0.1f,
-                    NamePool = new[] { "Tomi", "Rulo", "Bruno", "Kaji", "Nacho" },
+                    NamePool = new[] { "Rulo", "Tano", "Pelado", "Cabezón", "Toto" },
                 },
                 new BotProfile
                 {
@@ -328,7 +328,7 @@ namespace VersusD.Gameplay.Bots
                     SeatDecisionSeconds = 3.2f,
                     SeatLockInSeconds = 3.5f,
                     SeatIndecisionChance = 0.2f,
-                    NamePool = new[] { "Lira", "Sombra", "Vex", "Miru", "Calder" },
+                    NamePool = new[] { "Flaco", "Chueco", "Lucho", "Pato", "Mono" },
                 },
                 new BotProfile
                 {
@@ -353,7 +353,7 @@ namespace VersusD.Gameplay.Bots
                     SeatDecisionSeconds = 2.4f,
                     SeatLockInSeconds = 2.6f,
                     SeatIndecisionChance = 0.45f,
-                    NamePool = new[] { "Zorro", "Pipa", "Kess", "Duna", "Milo" },
+                    NamePool = new[] { "Rata", "Pipa", "Pocho", "Colo", "Lagarto" },
                 },
                 new BotProfile
                 {
@@ -378,7 +378,7 @@ namespace VersusD.Gameplay.Bots
                     SeatDecisionSeconds = 2.8f,
                     SeatLockInSeconds = 3.2f,
                     SeatIndecisionChance = 0.15f,
-                    NamePool = new[] { "Muro", "Otto", "Bastian", "Ren", "Goliat" },
+                    NamePool = new[] { "Ruso", "Gordo", "Tata", "Nene", "Toro" },
                 },
                 new BotProfile
                 {
@@ -407,7 +407,7 @@ namespace VersusD.Gameplay.Bots
                     SeatDecisionSeconds = 4.5f,
                     SeatLockInSeconds = 4.5f,
                     SeatIndecisionChance = 0.7f,
-                    NamePool = new[] { "Fede", "Luchi", "Pepo", "Yuki", "Tato" },
+                    NamePool = new[] { "Fede", "Pepo", "Tato", "Bocha", "Chiqui" },
                 },
             };
 

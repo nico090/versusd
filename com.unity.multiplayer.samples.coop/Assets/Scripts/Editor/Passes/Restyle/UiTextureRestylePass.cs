@@ -179,6 +179,17 @@ namespace VersusD.Editor
         [MenuItem("Boss Room/Style/10. Restyle UI Textures")]
         public static void Apply()
         {
+            // Retirado: los PNG de Assets/Textures/UI ahora los dibuja Tools/ui-textures/redondear.py
+            // con la paleta de docs/ARTE.md. Este pase pintaria encima el estilo violeta viejo, y
+            // su Revert los devolveria a los del sample. Se deja el codigo por historia.
+            if (!EditorUtility.DisplayDialog("Pase retirado",
+                    "Los sprites de UI ahora salen de Tools/ui-textures/redondear.py.\n\n" +
+                    "Correr este pase los vuelve a pintar con el estilo violeta viejo. ¿Seguro?",
+                    "Correrlo igual", "Cancelar"))
+            {
+                return;
+            }
+
             EnsureFolder(k_BackupFolder);
 
             int done = 0;
@@ -219,6 +230,14 @@ namespace VersusD.Editor
         [MenuItem("Boss Room/Style/Revert UI Textures")]
         public static void Revert()
         {
+            if (!EditorUtility.DisplayDialog("Pase retirado",
+                    "Esto devuelve los sprites de UI a los originales del sample y pisa los de " +
+                    "Tools/ui-textures/redondear.py. Para deshacer ese script, usar git. ¿Seguro?",
+                    "Revertir igual", "Cancelar"))
+            {
+                return;
+            }
+
             int restored = 0;
 
             foreach (var entry in BuildTable())

@@ -185,6 +185,7 @@ namespace VersusD.Gameplay.Actions
                 : new[] { "NPCs" };
 
             var colliders = Physics.OverlapSphere(Data.Position, StrikeRadius, LayerMask.GetMask(layers));
+            VersusD.Gameplay.GameState.ServerImpacts.Blast(Data.Position, StrikeRadius * 1.3f, parent);
 
             m_Victims.Clear();
             for (int i = 0; i < colliders.Length; i++)
@@ -332,6 +333,9 @@ namespace VersusD.Gameplay.Actions
 
             var body = GameObject.Instantiate(prefab, m_FallStart, Quaternion.identity);
             body.transform.localScale *= FxScale();
+
+            // Nada de meteorito: es una molotov grande que cae del cielo.
+            VisualEffects.ClientFootballProjectiles.Arm(body, VisualEffects.ClientFootballProjectiles.Thrown.Molotov, 1.2f);
 
             foreach (var system in body.GetComponentsInChildren<ParticleSystem>(true))
             {

@@ -52,7 +52,7 @@ namespace VersusD.Gameplay.UI
                     PopupManager.ShowPopupPanel("No se pudo conectar", "Iniciaste sesión en otro lado con la misma cuenta. Si querés conectarte igual, elegí otro perfil con el botón 'Cambiar perfil'.");
                     break;
                 case ConnectStatus.IncompatibleBuildType:
-                    PopupManager.ShowPopupPanel("No se pudo conectar", "Las versiones del servidor y del cliente no son compatibles. Una build de release no se puede conectar a una de desarrollo ni al Editor.");
+                    PopupManager.ShowPopupPanel("No se pudo conectar", "Las versiones del servidor y del cliente no son compatibles. Actualizá el juego a la última versión y probá de nuevo.");
                     break;
                 case ConnectStatus.GenericDisconnect:
                     PopupManager.ShowPopupPanel("Se cortó la conexión", "Se perdió la conexión con la partida.");
@@ -82,11 +82,11 @@ namespace VersusD.Gameplay.UI
             }
             else if (m_CurrentReconnectPopup != null)
             {
-                m_CurrentReconnectPopup.SetupPopupPanel("Connection lost", $"Attempting to reconnect...\nAttempt {message.CurrentAttempt + 1}/{message.MaxAttempt}", closeableByUser: false);
+                m_CurrentReconnectPopup.SetupPopupPanel("Se cortó la conexión", $"Reconectando…\nIntento {message.CurrentAttempt + 1} de {message.MaxAttempt}", closeableByUser: false);
             }
             else
             {
-                m_CurrentReconnectPopup = PopupManager.ShowPopupPanel("Connection lost", $"Attempting to reconnect...\nAttempt {message.CurrentAttempt + 1}/{message.MaxAttempt}", closeableByUser: false);
+                m_CurrentReconnectPopup = PopupManager.ShowPopupPanel("Se cortó la conexión", $"Reconectando…\nIntento {message.CurrentAttempt + 1} de {message.MaxAttempt}", closeableByUser: false);
             }
         }
 

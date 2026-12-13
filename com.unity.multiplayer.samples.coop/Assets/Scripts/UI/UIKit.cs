@@ -1,4 +1,5 @@
 using TMPro;
+using VersusD.Gameplay.UI.Style;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -90,16 +91,16 @@ namespace VersusD.Gameplay.UI
         /// on a blue-violet screen, and pure red on this palette reads as an error dialog from
         /// another program.
         /// </summary>
-        public static readonly Color Danger = new Color(0.92f, 0.28f, 0.55f, 1f);
+        public static readonly Color Danger = new Color(0.84f, 0.22f, 0.18f, 1f);   // Rojo filete #D6382D
 
         /// <summary>Success / available / ready. Held to teal so it stays inside the cold half.</summary>
-        public static readonly Color Positive = new Color(0.34f, 0.82f, 0.72f, 1f);
+        public static readonly Color Positive = new Color(0.24f, 0.61f, 0.31f, 1f); // Verde cancha #3E9B4F
 
         /// <summary>Rewards, winners, and anything else worth a medal. The one warm colour left.</summary>
         public static readonly Color Gold = HudSkin.Gold;
 
         /// <summary>Text laid on top of a filled accent or danger plate.</summary>
-        public static readonly Color OnAccent = new Color(0.035f, 0.030f, 0.060f, 1f);
+        public static readonly Color OnAccent = new Color(0.04f, 0.055f, 0.10f, 1f);   // Tinta #0A0E1A
 
         // ── Canvases ──────────────────────────────────────────────────────────────────────────
 
@@ -324,6 +325,33 @@ namespace VersusD.Gameplay.UI
 
         // ── Text ──────────────────────────────────────────────────────────────────────────────
 
+        /// <summary>
+        /// Un icono de Tabler (<see cref="UIGlyphs"/>) como texto: escala sin pixelarse y toma
+        /// cualquier color. Para los iconos nuevos; <see cref="Icon"/> queda para los dibujados.
+        /// </summary>
+        public static TextMeshProUGUI Glyph(Transform parent, string glyph, Color color, float size)
+        {
+            var rect = NewRect(parent, "Glifo");
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = UIFonts.Icons;
+            text.text = glyph;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
+            text.enableWordWrapping = false;
+            if (parent != null && parent.GetComponent<LayoutGroup>() != null)
+            {
+                Flexible(rect, size * 1.2f, size * 1.2f);
+            }
+            else
+            {
+                rect.sizeDelta = new Vector2(size * 1.2f, size * 1.2f);
+            }
+
+            return text;
+        }
+
         /// <summary>A line (or block) of text in one of the kit's sizes.</summary>
         public static TextMeshProUGUI Text(Transform parent, string content, TextStyle style,
             TextAlignmentOptions alignment = TextAlignmentOptions.Center, Color? color = null)
@@ -337,6 +365,8 @@ namespace VersusD.Gameplay.UI
             text.richText = true;
             text.fontSize = FontSize(style);
             text.color = color ?? DefaultColor(style);
+
+            ApplyFont(text, style);
 
             switch (style)
             {
@@ -361,6 +391,13 @@ namespace VersusD.Gameplay.UI
                     break;
             }
 
+            // Anton ya es pesada: la negrita falsa de TMP la empasta.
+            if (UIFonts.Display != null && text.font == UIFonts.Display)
+            {
+                text.fontStyle &= ~FontStyles.Bold;
+                text.characterSpacing = 2f;
+            }
+
             text.enableWordWrapping = true;
 
             // A layout group asks its children how tall they want to be. TMP answers that
@@ -374,6 +411,32 @@ namespace VersusD.Gameplay.UI
             element.minHeight = FontSize(style) * 1.45f;
 
             return text;
+        }
+
+        /// <summary>
+        /// La letra de cada estilo (docs/ARTE.md): Anton para lo que se lee de un vistazo
+        /// (titulos y encabezados), Barlow SemiBold para botones y etiquetas, Barlow para el resto.
+        /// Si las fuentes no cargaron queda la de TextMeshPro.
+        /// </summary>
+        static void ApplyFont(TextMeshProUGUI text, TextStyle style)
+        {
+            TMP_FontAsset font;
+            switch (style)
+            {
+                case TextStyle.Display:
+                case TextStyle.Title:
+                case TextStyle.Heading:
+                    font = UIFonts.Display;
+                    break;
+                case TextStyle.Label:
+                    font = UIFonts.BodyStrong;
+                    break;
+                default:
+                    font = UIFonts.Body;
+                    break;
+            }
+
+            if (font != null) text.font = font;
         }
 
         static float FontSize(TextStyle style)

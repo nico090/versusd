@@ -63,6 +63,37 @@ namespace VersusD.Gameplay.GameState
 
         public readonly SyncList<SessionPlayerState> sessionPlayers = new SyncList<SessionPlayerState>();
 
+        /// <summary>
+        /// El equipo que eligio cada jugador, por PlayerId. Aparte de <see cref="sessionPlayers"/>
+        /// porque ese struct se rearma entero en cada cambio de asiento y perderia el campo.
+        /// </summary>
+        public readonly SyncDictionary<string, byte> clubChoices = new SyncDictionary<string, byte>();
+
+        /// <summary>
+        /// Un jugador elige su equipo. Como con el asiento, quien es sale del que manda el comando,
+        /// no de un id que mande el cliente; y el indice se valida contra la lista de barras.
+        /// </summary>
+        [Command(requiresAuthority = false)]
+        public void CmdSetClub(byte club, NetworkConnectionToClient sender = null)
+        {
+            if (!ClubColors.IsValid(club) || m_IsSessionClosed) return;
+
+            ulong clientId = (ulong)(uint)(sender?.connectionId ?? 0);
+            foreach (var player in sessionPlayers)
+            {
+                if (player.ClientId != clientId || string.IsNullOrEmpty(player.PlayerId)) continue;
+                clubChoices[player.PlayerId] = club;
+                ClubSettings.Set(player.PlayerId, club);
+                return;
+            }
+        }
+
+        /// <summary>El equipo de un jugador de la sala: el elegido, o el de su numero.</summary>
+        public byte ClubOf(SessionPlayerState player) =>
+            !string.IsNullOrEmpty(player.PlayerId) && clubChoices.TryGetValue(player.PlayerId, out byte club)
+                ? club
+                : ClubColors.DefaultFor(player.PlayerNumber);
+
         public Avatar[] AvatarConfiguration;
 
         [SyncVar]
@@ -81,6 +112,81 @@ namespace VersusD.Gameplay.GameState
         /// Server notification when a client requests a different session-seat, or locks in their seat choice
         /// </summary>
         public event Action<ulong, int, bool> OnClientChangedSeat;
+
+        /// <summary>
+        /// Modo de la proxima partida. Lo elige el lider de la sala (ver <see cref="LeaderPlayerId"/>)
+        /// y todos lo ven. Sin hook: la UI lo lee cada frame y el servidor lo copia a
+        /// <see cref="MatchSettings.Mode"/> en el mismo Command que lo cambia.
+        /// </summary>
+        [SyncVar]
+        GameMode m_Mode = MatchSettings.DefaultMode;
+
+        public GameMode Mode => m_Mode;
+
+        /// <summary>
+        /// PlayerId del master server de quien puede elegir el modo: el humano con el numero de
+        /// jugador mas bajo. Un PlayerId y no un connectionId, porque un cliente remoto no conoce
+        /// su propio connectionId (siempre ve 0).
+        /// </summary>
+        [SyncVar]
+        string m_LeaderPlayerId;
+
+        public string LeaderPlayerId => m_LeaderPlayerId;
+
+        float m_NextLeaderCheck;
+
+        public override void OnStartServer()
+        {
+            // El proceso recuerda el ultimo modo elegido: la revancha arranca en el mismo modo.
+            m_Mode = MatchSettings.Mode;
+        }
+
+        void Update()
+        {
+            if (!isServer || UnityEngine.Time.unscaledTime < m_NextLeaderCheck) return;
+            m_NextLeaderCheck = UnityEngine.Time.unscaledTime + 0.5f;
+
+            string leader = FindLeaderPlayerId(out _);
+            if (leader != m_LeaderPlayerId)
+            {
+                m_LeaderPlayerId = leader;
+            }
+        }
+
+        /// <summary>Server-only: el humano con el numero de jugador mas bajo.</summary>
+        string FindLeaderPlayerId(out ulong leaderClientId)
+        {
+            leaderClientId = ulong.MaxValue;
+            int best = int.MaxValue;
+            string id = null;
+            foreach (var p in sessionPlayers)
+            {
+                if (BotDirector.IsBot(p.ClientId)) continue;
+                if (p.PlayerNumber < best)
+                {
+                    best = p.PlayerNumber;
+                    id = p.PlayerId;
+                    leaderClientId = p.ClientId;
+                }
+            }
+
+            return id;
+        }
+
+        [Command(requiresAuthority = false)]
+        public void CmdSetMode(GameMode mode, NetworkConnectionToClient sender = null)
+        {
+            // SECURITY: el byte viene del cliente; un valor fuera del enum no se acepta.
+            if (!Enum.IsDefined(typeof(GameMode), mode)) return;
+            if (m_IsSessionClosed) return;
+
+            ulong clientId = (ulong)(uint)(sender?.connectionId ?? 0);
+            FindLeaderPlayerId(out ulong leaderClientId);
+            if (clientId != leaderClientId) return;
+
+            m_Mode = mode;
+            MatchSettings.Mode = mode;
+        }
 
         /// <summary>
         /// Command to notify the server that a client has chosen a seat. The calling client's identity is

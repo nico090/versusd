@@ -164,6 +164,9 @@ namespace VersusD.Gameplay.UI
             m_HostTabButtonTabBlockerTinter.SetToColor(1);
         }
 
+        /// <summary>Si la ventana de IP directa esta a la vista.</summary>
+        public bool IsShown => m_CanvasGroup != null && m_CanvasGroup.alpha > 0.5f;
+
         public void Show()
         {
             m_CanvasGroup.alpha = 1f;

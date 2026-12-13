@@ -140,13 +140,13 @@ namespace VersusD.Gameplay.Configuration
         /// Tank's "control" nerf: the class has no stun, its damage mitigation is the thing that
         /// had to be put on a real timer.
         /// </summary>
-        const float k_TankShieldReuseSeconds = 12f;
+        const float k_TankShieldReuseSeconds = 8f;
 
         /// <summary>
         /// Minimum cooldown on Stealth. It ships at 0, so the Rogue could drop out of a fight and
         /// re-enter it seconds later, forever. A full cooldown means one stealth per fight.
         /// </summary>
-        const float k_StealthReuseSeconds = 12f;
+        const float k_StealthReuseSeconds = 8f;
 
         /// <summary>
         /// Hard cap on how long Stealth can last. It ships with DurationSeconds 0, which the action
@@ -160,6 +160,9 @@ namespace VersusD.Gameplay.Configuration
         /// </summary>
         public static float GetReuseTime(CharacterTypeEnum characterType, ActionLogic logic, float configuredReuseTime)
         {
+            // Mas frenetico (pedido del 2026-12-11): todo vuelve antes. Los pisos de abajo son los
+            // que valen ya con este ritmo.
+            configuredReuseTime *= Tempo;
             switch (logic)
             {
                 case ActionLogic.StealthMode:
@@ -184,15 +187,15 @@ namespace VersusD.Gameplay.Configuration
 
         /// <summary>Twisting Slash. Multi-tick area damage the Rogue can walk around with, so it
         /// has to be a commitment rather than something to spam between basic attacks.</summary>
-        const float k_SpinAttackReuseSeconds = 9f;
+        const float k_SpinAttackReuseSeconds = 5.5f;
 
         /// <summary>Meteor. Telegraphed, avoidable, and hits a crowd — long enough that landing one
         /// on somebody is an event.</summary>
-        const float k_MeteorStrikeReuseSeconds = 14f;
+        const float k_MeteorStrikeReuseSeconds = 8f;
 
         /// <summary>Frost Nova. This is the only hard control in the game; the cooldown is what
         /// stops the Tank from chain-freezing a target out of the match entirely.</summary>
-        const float k_FrostNovaReuseSeconds = 16f;
+        const float k_FrostNovaReuseSeconds = 10f;
 
         /// <summary>Long enough for the 1.5s fall plus a tail for the burst to start on time.</summary>
         const float k_MeteorDurationSeconds = 1.9f;
@@ -201,6 +204,11 @@ namespace VersusD.Gameplay.Configuration
         /// The duration actually enforced for an ability. Returns 0 for "indefinite", matching the
         /// ActionConfig sentinel.
         /// </summary>
+        /// <summary>
+        /// El ritmo de la partida: cuanto del cooldown del asset se cobra. Menos es mas frenetico.
+        /// </summary>
+        public const float Tempo = 0.65f;
+
         public static float GetDuration(ActionLogic logic, float configuredDuration)
         {
             // The meteor's fall was given a code-side floor (MeteorStrikeAction), and the action

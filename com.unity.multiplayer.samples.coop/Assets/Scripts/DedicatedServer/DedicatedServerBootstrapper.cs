@@ -17,6 +17,9 @@ namespace VersusD.DedicatedServer
     ///   SERVER_IP                public IP of this VPS
     ///   SERVER_PORT              UDP port this instance listens on (default 9999)
     ///   SERVER_SHARED_SECRET     shared secret for privileged master-server endpoints
+    /// Optional:
+    ///   WS_SSL_CERT_JSON         cert.json de SimpleWebTransport para servir wss (WebGL por https)
+    /// El WebSocket escucha en SERVER_PORT + WebSocketTransports.PortOffset (TCP).
     /// </summary>
     public class DedicatedServerBootstrapper : MonoBehaviour
     {
@@ -67,22 +70,9 @@ namespace VersusD.DedicatedServer
 
             if (NetworkManager.singleton != null)
             {
-                var transport = Transport.active;
-                if (transport != null)
-                {
-                    // Mirror transports (KcpTransport, Telepathy, …) expose Port as a
-                    // *property* backed by a lowercase `port` field. GetField("Port")
-                    // returns null (it only finds fields), so the assignment used to
-                    // silently no-op and the server kept listening on the default 7777.
-                    // Set the property; fall back to the lowercase field.
-                    var t = transport.GetType();
-                    var portProp = t.GetProperty("Port");
-                    if (portProp != null && portProp.CanWrite)
-                        portProp.SetValue(transport, (ushort)port);
-                    else
-                        t.GetField("port")?.SetValue(transport, (ushort)port);
-                    Debug.Log($"[DS] Transport listening on port {port}");
-                }
+                // KCP para el cliente nativo y WebSocket (puerto + 10000) para el de navegador,
+                // los dos sobre el mismo servidor. WS_SSL_CERT_JSON, si esta, sirve wss directo.
+                WebSocketTransports.ActivateDedicatedServer((ushort)port, Env("WS_SSL_CERT_JSON"));
                 NetworkManager.singleton.StartServer();
             }
 

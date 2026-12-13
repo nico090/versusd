@@ -74,6 +74,22 @@ namespace VersusD.Gameplay.UI
         static readonly Dictionary<Icon, Sprite> s_Sprites = new Dictionary<Icon, Sprite>();
 
         /// <summary>The sprite for <paramref name="icon"/>, baked on first use and cached after.</summary>
+        /// <summary>Que icono es un sprite (si salio de <see cref="Get"/>). Para cambiarlo por su glifo de Tabler.</summary>
+        public static bool TryIdentify(Sprite sprite, out Icon icon)
+        {
+            foreach (var pair in s_Sprites)
+            {
+                if (pair.Value == sprite)
+                {
+                    icon = pair.Key;
+                    return true;
+                }
+            }
+
+            icon = default;
+            return false;
+        }
+
         public static Sprite Get(Icon icon)
         {
             // A domain reload can leave a destroyed texture behind a live dictionary entry, so the

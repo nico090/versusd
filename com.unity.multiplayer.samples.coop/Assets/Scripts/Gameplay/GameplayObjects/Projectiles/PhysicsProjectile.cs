@@ -63,10 +63,11 @@ namespace VersusD.Gameplay.GameplayObjects
             m_DestroyAtSec = Time.fixedTime + (m_ProjectileInfo.Range / m_ProjectileInfo.Speed_m_s);
             m_NpcLayer = LayerMask.NameToLayer("NPCs");
             m_PcLayer  = LayerMask.NameToLayer("PCs");
-            m_BlockerMask = LayerMask.GetMask("Default", "Environment");
+            // El piso tambien frena: ahora se puede tirar para abajo.
+            m_BlockerMask = LayerMask.GetMask("Default", "Environment", "Ground");
             m_CollisionMask = GameDataSource.IsPvPMode
-                ? LayerMask.GetMask("NPCs", "PCs", "Default", "Environment")
-                : LayerMask.GetMask("NPCs", "Default", "Environment");
+                ? LayerMask.GetMask("NPCs", "PCs", "Default", "Environment", "Ground")
+                : LayerMask.GetMask("NPCs", "Default", "Environment", "Ground");
         }
 
         public override void OnStartClient()
@@ -75,6 +76,9 @@ namespace VersusD.Gameplay.GameplayObjects
             m_Visualization.parent = null;
             m_PositionLerper = new PositionLerper(transform.position, k_LerpTime);
             m_Visualization.transform.rotation = transform.rotation;
+
+            // Las flechas del arquero: lo que vuela es una piedra.
+            VisualEffects.ClientFootballProjectiles.Arm(m_Visualization.gameObject, VisualEffects.ClientFootballProjectiles.Thrown.Piedra, 0.3f);
         }
 
         public override void OnStopServer()
@@ -88,6 +92,22 @@ namespace VersusD.Gameplay.GameplayObjects
             m_Visualization.parent = transform;
         }
 
+        /// <summary>El personaje que tiro el proyectil, si sigue en pie.</summary>
+        VersusD.Gameplay.GameplayObjects.Character.ServerCharacter Spawner()
+        {
+            if (m_Spawner == null || m_SpawnerFor != m_SpawnerId)
+            {
+                m_SpawnerFor = m_SpawnerId;
+                var identity = NetworkIdentityUtils.FindByNetId((uint)m_SpawnerId);
+                m_Spawner = identity != null ? identity.GetComponent<VersusD.Gameplay.GameplayObjects.Character.ServerCharacter>() : null;
+            }
+
+            return m_Spawner;
+        }
+
+        VersusD.Gameplay.GameplayObjects.Character.ServerCharacter m_Spawner;
+        ulong m_SpawnerFor = ulong.MaxValue;
+
         void FixedUpdate()
         {
             if (!m_Started || !isServer)
@@ -99,7 +119,15 @@ namespace VersusD.Gameplay.GameplayObjects
                 return;
             }
 
+            var from = transform.position;
             transform.position += transform.forward * (m_ProjectileInfo.Speed_m_s * Time.fixedDeltaTime);
+
+            // La pelota no es un collider: se la empuja aparte, la primera vez que la cruza.
+            if (!m_IsDead)
+            {
+                VersusD.Gameplay.GameState.ServerFootballDirector.Projectile(netId, from, transform.position,
+                    m_OurCollider != null ? m_OurCollider.radius : 0.3f, Spawner());
+            }
 
             if (!m_IsDead)
                 DetectCollisions();
@@ -146,6 +174,7 @@ namespace VersusD.Gameplay.GameplayObjects
                 {
                     m_ProjectileInfo.Speed_m_s = 0;
                     m_IsDead = true;
+                    VersusD.Gameplay.GameState.ServerImpacts.Boom(position, 0.6f, VersusD.Gameplay.VisualEffects.ClientMayhem.Kind.Impact);
                     m_DestroyAtSec = Time.fixedTime + k_WallLingerSec;
                     return;
                 }
@@ -156,6 +185,7 @@ namespace VersusD.Gameplay.GameplayObjects
                 {
                     m_HitTargets.Add(m_CollisionCache[i].gameObject);
 
+                    VersusD.Gameplay.GameState.ServerImpacts.Boom(position, 0.8f, VersusD.Gameplay.VisualEffects.ClientMayhem.Kind.Impact);
                     if (m_HitTargets.Count >= m_ProjectileInfo.MaxVictims)
                     {
                         m_DestroyAtSec = Time.fixedTime + k_EnemyLingerSec;

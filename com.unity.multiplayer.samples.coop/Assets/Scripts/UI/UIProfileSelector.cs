@@ -61,7 +61,7 @@ namespace VersusD.Gameplay.UI
             }
             else
             {
-                PopupManager.ShowPopupPanel("Could not create new Profile", "A profile already exists with this same name. Select one of the already existing profiles or create a new one.");
+                PopupManager.ShowPopupPanel("No se pudo crear el perfil", "Ya hay un perfil con ese nombre. Elegí uno de los que ya existen o creá uno con otro nombre.");
             }
         }
 

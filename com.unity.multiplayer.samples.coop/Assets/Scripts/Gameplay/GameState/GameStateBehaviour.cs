@@ -54,6 +54,11 @@ namespace VersusD.Gameplay.GameState
         /// </summary>
         private static GameObject s_ActiveStateGO;
 
+        /// <summary>
+        /// Nombre de la escena virtual donde Unity deja lo que sobrevive un cambio de escena.
+        /// </summary>
+        const string k_DontDestroyOnLoadScene = "DontDestroyOnLoad";
+
         protected override void Awake()
         {
             base.Awake();
@@ -62,6 +67,42 @@ namespace VersusD.Gameplay.GameState
             {
                 Parent.Container.Inject(this);
             }
+        }
+
+        /// <summary>
+        /// Resuelve el scope padre —el ApplicationController— en codigo, sin depender del
+        /// <c>parentReference.TypeName</c> que los prefab de estado tienen serializado.
+        /// </summary>
+        /// <remarks>
+        /// Ese TypeName es un string, y el rename de <c>Unity.BossRoom.*</c> a <c>VersusD.*</c>
+        /// no lo toco: VContainer lo resuelve a null, el scope se arma huerfano y cada
+        /// <c>[Inject]</c> de la escena muere con "No such registration". VContainer consulta
+        /// este metodo antes que el TypeName, asi que alcanza con contestar aca.
+        ///
+        /// El padre es el unico LifetimeScope que sobrevive los cambios de escena y no es un
+        /// estado: el ApplicationController, que se manda a DontDestroyOnLoad en su Start.
+        /// No se puede nombrar su tipo porque VersusD.ApplicationLifecycle depende de
+        /// VersusD.Gameplay y la referencia al reves seria un ciclo de assembly.
+        /// </remarks>
+        protected override LifetimeScope FindParent()
+        {
+            var scopes = FindObjectsByType<LifetimeScope>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var scope in scopes)
+            {
+                // Los estados tambien viven en DontDestroyOnLoad cuando Persists es true, y un
+                // scope todavia sin Container no puede ser padre de nadie.
+                if (scope == this || scope is GameStateBehaviour || scope.Container == null)
+                {
+                    continue;
+                }
+
+                if (scope.gameObject.scene.name == k_DontDestroyOnLoadScene)
+                {
+                    return scope;
+                }
+            }
+
+            return null;
         }
 
         // Start is called before the first frame update
