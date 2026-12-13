@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Mirror;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -94,14 +95,75 @@ namespace VersusD.Gameplay.UI
         bool m_WasConnected;
         float m_ConnectedSince;
 
+        // Rendimiento: contadores del Profiler que tambien funcionan en builds de release, asi la
+        // linea de base del plan de optimizacion se toma en el celular y no solo en el Editor.
+        ProfilerRecorder m_MainThread;
+        ProfilerRecorder m_DrawCalls;
+        ProfilerRecorder m_Batches;
+        ProfilerRecorder m_SetPass;
+        ProfilerRecorder m_Triangles;
+        ProfilerRecorder m_GcAlloc;
+
         void OnEnable()
         {
             Application.logMessageReceived += OnLogMessage;
+
+            // 15 muestras: el promedio del tiempo de CPU no salta con un frame suelto.
+            m_MainThread = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", 15);
+            m_DrawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            m_Batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+            m_SetPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            m_Triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            m_GcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
         }
 
         void OnDisable()
         {
             Application.logMessageReceived -= OnLogMessage;
+
+            m_MainThread.Dispose();
+            m_DrawCalls.Dispose();
+            m_Batches.Dispose();
+            m_SetPass.Dispose();
+            m_Triangles.Dispose();
+            m_GcAlloc.Dispose();
+        }
+
+        /// <summary>Promedio de las muestras guardadas, en la unidad del contador.</summary>
+        static double Average(ProfilerRecorder recorder)
+        {
+            int count = recorder.Valid ? recorder.Count : 0;
+            if (count == 0) return 0;
+
+            double sum = 0;
+            for (int i = 0; i < count; i++) sum += recorder.GetSample(i).Value;
+            return sum / count;
+        }
+
+        /// <summary>
+        /// La linea de rendimiento: ms de CPU del hilo principal, dibujado y basura por frame.
+        /// Un contador que esta build no tiene se muestra como "-".
+        /// </summary>
+        void AppendPerformance()
+        {
+            m_Builder.Append('\n');
+            m_Builder.Append("cpu=");
+            if (m_MainThread.Valid) m_Builder.Append((Average(m_MainThread) * 1e-6).ToString("F1")).Append("ms");
+            else m_Builder.Append('-');
+            AppendCounter("  draws=", m_DrawCalls, 1);
+            AppendCounter("  batches=", m_Batches, 1);
+            AppendCounter("  setpass=", m_SetPass, 1);
+            AppendCounter("  tris=", m_Triangles, 1000);
+            if (m_Triangles.Valid) m_Builder.Append('k');
+            AppendCounter("  gc=", m_GcAlloc, 1024);
+            if (m_GcAlloc.Valid) m_Builder.Append("KB/frame");
+        }
+
+        void AppendCounter(string label, ProfilerRecorder recorder, long divisor)
+        {
+            m_Builder.Append(label);
+            if (recorder.Valid) m_Builder.Append(recorder.LastValue / divisor);
+            else m_Builder.Append('-');
         }
 
         void OnLogMessage(string condition, string stackTrace, LogType type)
@@ -249,6 +311,7 @@ namespace VersusD.Gameplay.UI
             m_Builder.Append(role).Append("  transport=").Append(transportName);
             m_Builder.Append("  fps=").Append(Mathf.RoundToInt(1f / Mathf.Max(Time.unscaledDeltaTime, 0.0001f)));
             m_Builder.Append("  sendRate=").Append(NetworkServer.sendRate);
+            AppendPerformance();
 
             if (NetworkClient.isConnected)
             {
