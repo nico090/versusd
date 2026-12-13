@@ -1,0 +1,8 @@
+# Finales de linea: el repo guarda LF y cada maquina saca lo suyo (core.autocrlf).
+# Sin esto git avisaba "LF will be replaced by CRLF" en decenas de archivos y algunos
+# quedaban mezclados. Los binarios y el LFS del proyecto Unity siguen en su propio
+# .gitattributes (com.unity.multiplayer.samples.coop/.gitattributes).
+* text=auto
+*.cs diff=csharp
+*.ps1 text eol=crlf
+*.sh text eol=lf
